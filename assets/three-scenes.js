@@ -391,7 +391,7 @@ function dagScene(el) {
     let verdict;
     if (S.adjM) verdict = `<span class="bad">${tr('Overadjustment', 'Sobrecontrol')}:</span> ${tr('conditioning on the mediator M blocks exactly the effect we want to measure.', 'condicionar en el mediador M bloquea justo el efecto que queremos medir.')}`;
     else if (S.doT) verdict = `<span class="ok">${tr('Graph surgery', 'Cirugía del grafo')}:</span> ${tr('arrows into T are deleted. No backdoor remains — this is what randomization does.', 'se borran las flechas hacia T. No queda ninguna puerta trasera; es lo que hace un experimento aleatorizado.')}`;
-    else if (bd2) verdict = `<b>U</b> ${tr('is unobserved: no backdoor adjustment identifies the effect. The <b>frontdoor</b> path via M does.', 'no se observa: ningún ajuste por puerta trasera identifica el efecto. La <b>puerta frontal</b> vía M sí lo identifica.')}`;
+    else if (bd2) verdict = `<b>U</b> ${tr('is unobserved: no backdoor adjustment identifies the effect.', 'no se observa: ningún ajuste por puerta trasera identifica el efecto. La <b>puerta frontal</b> vía M sí lo identifica.')}`;
     status.innerHTML = `
       <div>${tr('Backdoor', 'Puerta trasera')} T ← X → Y: ${tag(bd1)}</div>
       <div>${tr('Backdoor', 'Puerta trasera')} T ← U → Y: ${tag(bd2)}</div>

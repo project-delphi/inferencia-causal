@@ -32,9 +32,9 @@ Every method in the deck answers that question. Each one is one stage of the sam
 
 | Section | What you learn |
 |:--|:--|
-| 1. Foundations | The problem as random variables, seeing vs. doing, Pearl's ladder of causation, and Simpson's paradox on real data |
-| 2. Potential outcomes | Causal effects as comparisons of two worlds, ATE/ATT/CATE, selection bias, why randomization works, ignorability and positivity |
-| 3. Causal graphs | DAGs and structural models, `do(·)` as graph surgery, chains/forks/colliders, d-separation, the backdoor and frontdoor criteria |
+| 1. Foundations | The problem as random variables; inputs, outputs and unobserved variables; seeing vs. doing (`T = 1` vs. `do(T = 1)`, and what decides `T`); and Simpson's paradox on real data (kidney stones, Berkeley admissions) |
+| 2. Potential outcomes | Causal effects as comparisons of two worlds, Pearl's ladder of causation, ATE/ATT/CATE, selection bias, why randomization works, ignorability and positivity |
+| 3. Causal graphs | DAGs and structural models, `do(·)` as graph surgery, how `do(T)` and potential outcomes `Y(t)` are the same idea, chains/forks/colliders, d-separation, the backdoor and frontdoor criteria |
 | 4. Classical estimation | Regression and g-computation, propensity scores, IPW, matching, doubly robust AIPW, double/debiased ML, confidence intervals |
 | 5. When confounders are unobserved | Difference-in-differences, instrumental variables, regression discontinuity, synthetic control, sensitivity analysis (E-values) |
 | 6. Bayesian causal inference | Missing potential outcomes as unknowns, Bayesian g-computation, priors, BART, diagnostics, decisions from the posterior |
