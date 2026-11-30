@@ -2139,7 +2139,7 @@ $$P(y \mid \operatorname{do}(t)) = \sum_m \underbrace{P(m \mid t)}_{\text{step 1
 [**Honest caveat:** these conditions are strong, and doubtful for real smoking data. Frontdoor designs are rare in practice; the idea matters more than the formula.]{.small}
 
 ::: {.notes}
-Optional slide. Read the formula from the inside out: the inner sum is the effect of setting tar to m (step 2, a backdoor adjustment for T); the outer sum weights it by how likely each tar level is when we set smoking to t (step 1). The 3D graph on the next slide satisfies these conditions too: there, X is observed and U is not, and M carries the whole effect of T. That is why the 3D status box says the frontdoor path via M identifies the effect even though no backdoor adjustment does.
+Optional slide. Read the formula from the inside out: the inner sum is the effect of setting tar to m (step 2, a backdoor adjustment for T); the outer sum weights it by how likely each tar level is when we set smoking to t (step 1). The 3D graph on the next slide satisfies these conditions too: there, X is observed and U is not, and M carries the whole effect of T. That is why the frontdoor route via M can identify the effect in the 3D graph even though no backdoor adjustment does (the status box itself only says no backdoor set works).
 :::
 
 ## Graph surgery in 3D {data-menu-title="DAG 3D"}
@@ -2150,7 +2150,7 @@ Optional slide. Read the formula from the inside out: the inner sum is the effec
 [Two back doors ($T \leftarrow X \to Y$ and $T \leftarrow U \to Y$) and one causal path through the mediator $M$. **Adjust for X** closes one back door; $U$ is unmeasured, so the other stays open. **do(T)** deletes both. **Adjust for M** would block the effect itself. Clicking a node does the same as its button.]{.small .muted}
 
 ::: {.notes}
-Drive this live; it pulls the whole section together. Start with everything open: two orange back doors and the green causal path through M. Click "Adjust for X": the X back door goes gray, but the U back door stays orange — you cannot adjust for what you did not measure, so no backdoor set exists here. Reset and click "do(T)": both back doors vanish because nothing points into T any more; this is why experiments are the gold standard. Then "Adjust for M": the green path is blocked — overadjustment. With everything open, the status box notes that the frontdoor route via M still identifies the effect. Clicking T, X or M toggles the same switches as the buttons. The next slide asks software to confirm all of this.
+Drive this live; it pulls the whole section together. Start with everything open: two orange back doors and the green causal path through M. Click "Adjust for X": the X back door goes gray, but the U back door stays orange — you cannot adjust for what you did not measure, so no backdoor set exists here. Reset and click "do(T)": both back doors vanish because nothing points into T any more; this is why experiments are the gold standard. Then "Adjust for M": the green path is blocked — overadjustment. With everything open, the status box says no backdoor adjustment identifies the effect; if you covered the optional frontdoor slides, point out that the route via M still can. Clicking T, X or M toggles the same switches as the buttons. The next slide asks software to confirm all of this.
 :::
 
 ## In code: identification from the DAG {.deeper}
@@ -2325,7 +2325,7 @@ $$Y = \alpha + \beta_T\, T + X^\top \beta + \varepsilon$$
 ::: {.notes}
 With a 0/1 outcome, OLS is a linear probability model: its coefficients are differences in success rates.
 
-Students have run this regression many times; the new part is the causal reading. The coefficient on T is a causal effect only because we argued, with the DAG, that X closes every backdoor path, and only if the functional form is right. Why OLS with a 0/1 outcome is fine here: the linear probability model estimates differences in probabilities directly, and with T × X interactions (a saturated model, one parameter per cell) its fitted values reproduce the four cell success rates exactly — 93.1, 73.0, 86.7 and 68.75 percent. Keep the reading concrete: on the kidney stones, the regression of success on T and a large-stone dummy returns 5.38 pp. The small print at the bottom is a promise: shortly (after the optional FWL slide) we see what the coefficient means when the effect differs across groups.
+Students have run this regression many times; the new part is the causal reading. The coefficient on T is a causal effect only because we argued, with the DAG, that X closes every backdoor path, and only if the functional form is right. Why OLS with a 0/1 outcome is fine here: the linear probability model estimates differences in probabilities directly, and with T × X interactions (a saturated model, one parameter per cell) its fitted values reproduce the four cell success rates exactly — 93.1, 73.0, 86.7 and 68.75 percent. Keep the reading concrete: on the kidney stones, the regression of success on T and a large-stone dummy returns 5.38 pp. The small print states the catch: when the effect differs across groups, the coefficient weights them by size × e(x)(1 − e(x)); the optional slide 'When the coefficient is not the ATE' works this through.
 :::
 
 ## Under the hood: Frisch–Waugh–Lovell {.deeper}
@@ -2479,6 +2479,7 @@ Plot.plot({
   width: 700, height: 260, marginTop: 24,
   fx: {label: null}, x: {axis: null, domain: [-1, 25]}, y: {axis: null, domain: [14.5, -0.5]},
   color: {domain: ["small", "large"], range: ["#7d9cc9", "#14213d"], legend: true},
+  r: {type: "identity"},   // radius in pixels as given: area ∝ weight
   marks: [
     Plot.dot(ipwDots, {fx: "arm", x: "col", y: "row", fill: "size", r: d => ipwOn ? 2.1 * Math.sqrt(d.w) : 2.6, fillOpacity: 0.85})
   ]
@@ -2515,7 +2516,7 @@ Plot.plot({
 ::::
 
 ::: {.notes}
-Toggle the weights on and off a few times before saying anything. Unweighted, the A panel is mostly navy (large stones) and the B panel mostly orange (small stones): that is the case mix the doctors created. With the weights on, the rare-for-their-type patients swell up: small stones on A and large stones on B each count about four times, while the common ones count about 1.3 times. Count with the readout: each arm now represents 357 small and 343 large patients, the population's mix. The weighted success rates are 83.3 % and 77.9 %, the same as standardization and g-computation. Nobody's outcome was changed; only how much each patient counts.
+Toggle the weights on and off a few times before saying anything. Unweighted, the A panel is mostly navy (large stones) and the B panel mostly light blue (small stones): that is the case mix the doctors created. With the weights on, the rare-for-their-type patients swell up: small stones on A and large stones on B each count about four times, while the common ones count about 1.3 times. Count with the readout: each arm now represents 357 small and 343 large patients, the population's mix. The weighted success rates are 83.3 % and 77.9 %, the same as standardization and g-computation. Nobody's outcome was changed; only how much each patient counts.
 :::
 
 ## Inverse probability weighting in general
@@ -2644,7 +2645,7 @@ Press "Size = IPW weight" first, so each dot is drawn in proportion to its weigh
 ::: {.notes}
 A third remedy, moved off the slide: ATT weights. Treated units get weight 1; controls get the odds e-hat/(1 − e-hat), which reweights them to the treated group's case mix. Kidney stones: B-small 0.32, B-large 3.29 turn B's 270 small / 80 large into 87 / 263, exactly A's mix; ATT = +4.8 pp.
 
-Three standard fixes, each with a cost. Hájek weights normalize within each arm; they trade a tiny bias for much lower variance and can never produce an average outside the range of the outcomes (Horvitz–Thompson can, when weights are large). On the kidney stones both versions give 5.37 pp because the weights already sum to 700 in each arm. Trimming is a legitimate fix but it quietly changes the question: you are now estimating the effect among people who could plausibly have received either treatment. The ATT weights answer "what was the effect for the people who actually got A?". Check the arithmetic aloud: 270 × 0.322 = 87 and 80 × 3.29 = 263, so the reweighted B group has exactly A's 87 small and 263 large patients. ATT weights only require that every kind of A patient has comparable B patients.
+Two fixes on the slide, plus ATT weights (above, notes only), each with a cost. Hájek weights normalize within each arm; they trade a tiny bias for much lower variance and can never produce an average outside the range of the outcomes (Horvitz–Thompson can, when weights are large). On the kidney stones both versions give 5.37 pp because the weights already sum to 700 in each arm. Trimming is a legitimate fix but it quietly changes the question: you are now estimating the effect among people who could plausibly have received either treatment. The ATT weights answer "what was the effect for the people who actually got A?". Check the arithmetic aloud: 270 × 0.322 = 87 and 80 × 3.29 = 263, so the reweighted B group has exactly A's 87 small and 263 large patients. ATT weights only require that every kind of A patient has comparable B patients.
 :::
 
 ## Matching: find each treated unit a twin
@@ -2700,7 +2701,7 @@ $$
 - If the outcome model is biased, the weighted residuals estimate that bias **for the whole population** (as long as the weights are right) and cancel it.
 :::
 
-- AIPW = *augmented* inverse probability weighting (Robins, Rotnitzky & Zhao, 1994).
+- AIPW = *augmented* inverse probability weighting (Robins, Rotnitzky & Zhao, 1994). Each bracketed term, $\hat\psi_i$, is one unit's contribution.
 - Kidney stones: **+5.4 pp** again, with standard error 3.36 pp.
 
 ::: {.notes}
@@ -3435,9 +3436,10 @@ Plot.plot({
       {k: "Naive: veterans − non-veterans", v: iv.naive}, {k: "Numerator: drafted − not drafted", v: iv.itt},
       {k: "IV = numerator ÷ complier share", v: iv.wald}, {k: "Truth for compliers", v: ivTau}],
       {y: "k", x: "v", fill: d => d.k.startsWith("Truth") ? "#2e8b57" : d.k.startsWith("IV") ? "#c8742b" : "#9aa3b5"}),
-    Plot.text([{k: "Naive: veterans − non-veterans", v: iv.naive}, {k: "Numerator: drafted − not drafted", v: iv.itt},
-      {k: "IV = numerator ÷ complier share", v: iv.wald}, {k: "Truth for compliers", v: ivTau}],
-      {y: "k", x: d => Math.max(-7.4, Math.min(5.4, d.v)), text: d => d.v.toFixed(2), dx: d => d.v >= 0 ? 20 : -20, fontWeight: 600}),
+    ...[[d => d.v >= 0, 20], [d => d.v < 0, -20]].map(([keep, dx]) => Plot.text([
+      {k: "Naive: veterans − non-veterans", v: iv.naive}, {k: "Numerator: drafted − not drafted", v: iv.itt},
+      {k: "IV = numerator ÷ complier share", v: iv.wald}, {k: "Truth for compliers", v: ivTau}].filter(keep),
+      {y: "k", x: d => Math.max(-7.4, Math.min(5.4, d.v)), text: d => d.v.toFixed(2), dx, fontWeight: 600})),
     Plot.ruleX([0])
   ]
 })
@@ -4046,7 +4048,7 @@ tau <- drop(B %*% dif);  quantile(tau, c(.025, .5, .975))               # 4000 p
 [Complete, verified script in base R (comments in Spanish): [`code/inferencia_causal.R`](code/inferencia_causal.R).]{.code-note}
 
 ::: {.notes}
-All three tabs do the same two steps: get posterior draws of the outcome model, then average mu_1 minus mu_0 over the sample for each draw. In brms, posterior_epred returns an S by n matrix of conditional means; rowMeans gives one tau per draw. In PyMC, with a linear model the average of mu_1 minus mu_0 is tau plus g times the mean of X, so we can compute it directly. The base-R tab uses the conjugate formula from two slides ago, with sigma squared plugged in from OLS — a shortcut that slightly understates uncertainty.
+All three tabs do the same two steps: get posterior draws of the outcome model, then average mu_1 minus mu_0 over the sample for each draw. In brms, posterior_epred returns an M by n matrix of conditional means (M draws); rowMeans gives one tau per draw. In PyMC, with a linear model the average of mu_1 minus mu_0 is bT (the coefficient on T) plus g times the mean of X, so we can compute it directly. The base-R tab uses the matrix conjugate formula given in the notes of the outcome-model slide, with sigma squared plugged in from OLS — a shortcut that slightly understates uncertainty.
 :::
 
 ## Choosing priors {.deeper}
