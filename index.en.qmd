@@ -811,7 +811,7 @@ We cannot $\operatorname{do}(\text{gender})$ to a person, but we can to a file: 
 :::
 
 ::: {.notes}
-This is the slide that makes Berkeley more than a second copy of the kidney stones. In the kidney-stone story, stone size is settled before the doctor chooses and pushes on both the choice and the outcome: a confounder, so we compare within sizes. Here the arrow runs the other way: an applicant's gender influences which department they apply to, and the department influences the chance of admission. Department sits on a path from gender to admission, so it is a mediator, exactly like post-operative blood pressure in Story 2 of the previous slide, but this time with real data. Neither number is wrong; they answer different questions. The overall gap is the total effect of being a woman applicant at Berkeley in 1973, through every route, including choice of department. The within-department comparison targets the direct effect: what happens to a file when you change only the gender on it, holding the department fixed. A discrimination case is about the direct effect, which is why Bickel and colleagues concluded the departments were not biased against women. Two cautions, both from Pearl and Mackenzie's The Book of Why (2018, chapter 9). First, the within-department comparison is a clean direct effect only if nothing unrecorded affects both the choice of department and admission; preparation or interests could do that, and then conditioning on department reintroduces bias, a collider problem Section 3 explains. Second, the total effect may still matter for policy: why are the departments women prefer the ones with the fewest places? That is a question about how resources are shared among departments, not about how files are judged. Connect back to the roles slide: gender is an input nobody can set on a person, which is why the sensible intervention is on the application file, and the danger is again an unrecorded input with arrows into two places.
+This is the slide that makes Berkeley more than a second copy of the kidney stones. In the kidney-stone story, stone size is settled before the doctor chooses and pushes on both the choice and the outcome: a confounder, so we compare within sizes. Here the arrow runs the other way: an applicant's gender influences which department they apply to, and the department influences the chance of admission. Department sits on a path from gender to admission, so it is a mediator, exactly like post-operative blood pressure in Story 2 on the slide "So which number is right?", but this time with real data. Neither number is wrong; they answer different questions. The overall gap is the total effect of being a woman applicant at Berkeley in 1973, through every route, including choice of department. The within-department comparison targets the direct effect: what happens to a file when you change only the gender on it, holding the department fixed. A discrimination case is about the direct effect, which is why Bickel and colleagues concluded the departments were not biased against women. Two cautions, both from Pearl and Mackenzie's The Book of Why (2018, chapter 9). First, the within-department comparison is a clean direct effect only if nothing unrecorded affects both the choice of department and admission; preparation or interests could do that, and then conditioning on department reintroduces bias, a collider problem Section 3 explains. Second, the total effect may still matter for policy: why are the departments women prefer the ones with the fewest places? That is a question about how resources are shared among departments, not about how files are judged. Connect back to the roles slide: gender is an input nobody can set on a person, which is why the sensible intervention is on the application file, and the danger is again an unrecorded input with arrows into two places.
 :::
 
 ## Recap: Foundations {.recap}
@@ -957,10 +957,10 @@ symInfo = {
     "P(Y=1 | do(T=1))": {cells: all.map(i => [i, "y1"]), val: "0.75", words: "Pearl's way of writing the same number: set T to 1 for everyone, then look at Y.", ok: false, same: "E[Y(1)], the same cells and the same number"},
     "E[Y | T=1]": {cells: tr.map(i => [i, "y"]), val: "0.50", words: "Seeing: the observed success rate among patients who actually got A (4–7).", ok: true, same: "P(Y=1 | T=1) = E[Y(1) | T=1]"},
     "E[Y(1) | T=1]": {cells: tr.map(i => [i, "y1"]), val: "0.50", words: "Y(1), averaged only over A's patients. For them Y(1) was observed, so this equals E[Y | T=1].", ok: true, same: "E[Y | T=1], by consistency"},
-    "E[Y(0) | T=1]": {cells: tr.map(i => [i, "y0"]), val: "0.00", words: "How A's patients would have done on B. All four cells are missing: no data can show it.", ok: false, same: "the missing half of the ATT (next slide)"},
+    "E[Y(0) | T=1]": {cells: tr.map(i => [i, "y0"]), val: "0.00", words: "How A's patients would have done on B. All four cells are missing: no data can show it.", ok: false, same: "the missing half of the ATT (see *Causal estimands*)"},
     "ATE = E[Y(1) − Y(0)]": {cells: all.flatMap(i => [[i, "y1"], [i, "y0"]]), val: "0.375", words: "Average effect over everyone: both full columns.", ok: false, same: "E[Y(1)] − E[Y(0)] = P(Y=1 | do(T=1)) − P(Y=1 | do(T=0)). From now on the deck writes it τ (no subscript)"},
     "ATT = E[Y(1) − Y(0) | T=1]": {cells: tr.flatMap(i => [[i, "y1"], [i, "y0"]]), val: "0.50", words: "Average effect among the patients who got A.", ok: false, same: "effect on the treated"},
-    "Naive: E[Y | T=1] − E[Y | T=0]": {cells: all.map(i => [i, "y"]), val: "0.50 − 0.75 = −0.25", words: "Seeing: observed A patients versus observed B patients. Always computable, usually not causal.", ok: true, same: "the comparison everyone makes first; three slides on, we split it into the ATT plus a 'head start' term"}
+    "Naive: E[Y | T=1] − E[Y | T=0]": {cells: all.map(i => [i, "y"]), val: "0.50 − 0.75 = −0.25", words: "Seeing: observed A patients versus observed B patients. Always computable, usually not causal.", ok: true, same: "the comparison everyone makes first; on *The naive comparison* slide, we split it into the ATT plus a 'head start' term"}
   };
   return P[symPick];
 }
@@ -2481,7 +2481,7 @@ Plot.plot({
   color: {domain: ["small", "large"], range: ["#7d9cc9", "#14213d"], legend: true},
   r: {type: "identity"},   // radius in pixels as given: area ∝ weight
   marks: [
-    Plot.dot(ipwDots, {fx: "arm", x: "col", y: "row", fill: "size", r: d => ipwOn ? 2.1 * Math.sqrt(d.w) : 2.6, fillOpacity: 0.85})
+    Plot.dot(ipwDots, {fx: "arm", x: "col", y: "row", fill: "size", r: d => ipwOn ? 2.1 * Math.sqrt(d.w) : 2.1, fillOpacity: 0.85})
   ]
 })
 ```
@@ -3048,7 +3048,7 @@ Our **+5.4 pp** rests on "stone size is the only confounder", which the data can
 ::: {.column width="52%"}
 ::: {.block .intuition data-title="Step 2: the E-value (VanderWeele & Ding 2017)"}
 $$\text{E-value} = \text{RR} + \sqrt{\text{RR}\,(\text{RR} - 1)} = 1.32 + \sqrt{1.32 \times 0.32} = 1.97.$$
-A hidden confounder explains the whole effect away only if it is linked to **both** the treatment and the outcome by a risk ratio of at least the E-value, beyond the measured covariates.
+A hidden confounder explains the whole effect away only if it is linked to **both** the treatment and the outcome by a risk ratio of at least the E-value, beyond the measured covariates. (If RR < 1, use 1/RR first.)
 :::
 
 **Kidney stones:** an unrecorded $U$, say frailty, about **twice** as common among B's patients (within each stone size) *and* doubling the risk of failure could erase the effect. That is not far-fetched: the result is fragile. (The CI already includes 0, so for the interval the E-value is 1.)
@@ -3348,7 +3348,7 @@ Make the logic concrete: veterans and non-veterans differ in many unmeasured way
 | Condition | In symbols | In words | Checkable? |
 |:--|:--|:--|:--|
 | **Relevance** | $\operatorname{Cov}(Z, T) \neq 0$ | the nudge actually moves treatment | ✓ yes: look at the data |
-| **Independence** | $Z \perp\!\!\!\perp \big(Y(0), Y(1), T(z{=}0), T(z{=}1)\big)$ | the nudge is as good as random | partly: balance on observed $X$ |
+| **Independence** | $Z \perp\!\!\!\perp \big(Y(t, z) \text{ for all } t, z;\ T(z{=}0), T(z{=}1)\big)$ | the nudge is as good as random | partly: balance on observed $X$ |
 | **Exclusion** | $Y(t, z{=}0) = Y(t, z{=}1)$ for each $t$ | once $T$ is fixed, flipping $Z$ changes nothing: $Z$ affects $Y$ only through $T$ | ✗ no: argued from subject knowledge |
 | **Monotonicity** | $T(z{=}1) \geq T(z{=}0)$ for everyone | nobody is pushed *away* from treatment by the nudge | ✗ no: argued from subject knowledge |
 :::
@@ -3786,7 +3786,7 @@ This is the whole Bayesian workflow in miniature, with no MCMC needed. A-small h
 | $P(\tau > 0 \mid D)$ | — | $0.94$ |
 :::
 
-[The Bayesian interval is a **credible interval**: the middle 95 % of the posterior draws of $\tau$. Why 5.1, not 5.4? The flat prior pulls every success rate slightly toward 50 %, most in the small cells (87 and 80 patients).]{.small}
+[The Bayesian interval is a **credible interval**: the middle 95 % of the posterior draws of $\tau$. Why 5.1, not 5.4? The flat prior pulls every success rate slightly toward 50 %, most in the cells with few patients (A-small, 87; B-large, 80).]{.small}
 
 [**Without** adjusting for stone size, the same Bayesian model gives $P(\text{A better} \mid D) = 0.06$.]{.small}
 :::
