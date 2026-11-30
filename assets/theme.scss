@@ -276,3 +276,24 @@ $presentation-h2-font-size: 1.45em;
   -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20d='M8%200C3.58%200%200%203.58%200%208c0%203.54%202.29%206.53%205.47%207.59.4.07.55-.17.55-.38%200-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01%201.08.58%201.23.82.72%201.21%201.87.87%202.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95%200-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12%200%200%20.67-.21%202.2.82.64-.18%201.32-.27%202-.27.68%200%201.36.09%202%20.27%201.53-1.04%202.2-.82%202.2-.82.44%201.1.16%201.92.08%202.12.51.56.82%201.27.82%202.15%200%203.07-1.87%203.75-3.65%203.95.29.25.54.73.54%201.48%200%201.07-.01%201.93-.01%202.2%200%20.21.15.46.55.38A7.995%207.995%200%200016%208c0-4.42-3.58-8-8-8Z'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20d='M8%200C3.58%200%200%203.58%200%208c0%203.54%202.29%206.53%205.47%207.59.4.07.55-.17.55-.38%200-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01%201.08.58%201.23.82.72%201.21%201.87.87%202.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95%200-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12%200%200%20.67-.21%202.2.82.64-.18%201.32-.27%202-.27.68%200%201.36.09%202%20.27%201.53-1.04%202.2-.82%202.2-.82.44%201.1.16%201.92.08%202.12.51.56.82%201.27.82%202.15%200%203.07-1.87%203.75-3.65%203.95.29.25.54.73.54%201.48%200%201.07-.01%201.93-.01%202.2%200%20.21.15.46.55.38A7.995%207.995%200%200016%208c0-4.42-3.58-8-8-8Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+
+/* Click-to-reveal answers under "Test yourself" prompts */
+.reveal details.answer { font-size: 0.55em; margin-top: 0.3em; background: #eaf4ee; border-left: 4px solid #2e8b57; border-radius: 4px; padding: 0.3em 0.7em; }
+.reveal details.answer summary { cursor: pointer; color: #2e6b4f; font-weight: 600; }
+.reveal details.answer p { margin: 0.4em 0 0.2em; }
+
+/* "One table, many symbols": cells a symbol uses */
+.reveal table.symtab { font-size: 0.6em; margin: 0.3em 0; border-collapse: collapse; }
+.reveal table.symtab td, .reveal table.symtab th { padding: 0.1em 0.7em; text-align: center; border-bottom: 1px solid #e1e6ef; }
+.reveal table.symtab td.use { background: #f8e3cf; font-weight: 700; outline: 2px solid #c8742b; outline-offset: -2px; }
+.reveal table.symtab td.unk { color: #d1495b; font-weight: 700; }
+
+/* "Be the doctor": one button per patient */
+.reveal .docw-pts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35em; }
+.reveal .docw-p { font: inherit; font-size: 0.72em; line-height: 1.25; padding: 0.35em 0.2em; border-radius: 6px; cursor: pointer; border: 2px solid; }
+.reveal .docw-p span { color: #5b6478; }
+.reveal .docw-p.isA { background: #e3e8f2; border-color: #14213d; }
+.reveal .docw-p.isB { background: #f8e3cf; border-color: #c8742b; }
+.reveal .docw-ctrl { margin-top: 0.45em; display: flex; flex-wrap: wrap; gap: 0.35em; }
+.reveal .docw-btn { font: inherit; font-size: 0.66em; padding: 0.3em 0.7em; border-radius: 999px; border: 1px solid #14213d; background: #fff; cursor: pointer; }
+.reveal .docw-btn:hover, .reveal .docw-p:hover { filter: brightness(0.95); }
