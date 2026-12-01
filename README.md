@@ -32,11 +32,11 @@ Every method in the deck answers that question. Each one is one stage of the sam
 
 | Section | What you learn |
 |:--|:--|
-| 1. Foundations | The problem as random variables; inputs, outputs and unobserved variables; seeing vs. doing (`T = 1` vs. `do(T = 1)`, and what decides `T`); and Simpson's paradox on real data (kidney stones, Berkeley admissions) |
+| 1. Foundations | The problem as random variables; inputs, outputs and unobserved variables; seeing vs. doing (`T = 1` vs. `do(T = 1)`, and what decides `T`); Simpson's paradox on real data (kidney stones, Berkeley admissions); and eight real cases to practise naming T, Y, X and U (smoking, search ads, AI coding tools, start-up funding, microcredit, weight and exercise, ultra-processed food, the 2022 gilt crisis) |
 | 2. Potential outcomes | Causal effects as comparisons of two worlds, Pearl's ladder of causation, ATE/ATT/CATE, selection bias, why randomization works, ignorability and positivity |
 | 3. Causal graphs | DAGs and structural models, `do(·)` as graph surgery, how `do(T)` and potential outcomes `Y(t)` are the same idea, chains/forks/colliders, d-separation, the backdoor and frontdoor criteria |
 | 4. Classical estimation | Regression and g-computation, propensity scores, IPW, matching, doubly robust AIPW, double/debiased ML, confidence intervals |
-| 5. When confounders are unobserved | Difference-in-differences, instrumental variables, regression discontinuity, synthetic control, sensitivity analysis (E-values) |
+| 5. When confounders are unobserved | Difference-in-differences, instrumental variables, regression discontinuity, synthetic control, sensitivity analysis (E-values), and a casebook of real programs in Colombia, the UK, France and Germany, plus ECB bond buying and an AI rollout |
 | 6. Bayesian causal inference | Missing potential outcomes as unknowns, Bayesian g-computation, priors, BART, diagnostics, decisions from the posterior |
 | 7. Synthesis | Classical vs. Bayesian, identification vs. estimation, a reusable workflow, common mistakes, where to go next |
 
@@ -69,6 +69,7 @@ Reproduce every number with [`code/kidney_stones.R`](code/kidney_stones.R) (base
 - **3D scenes** (three.js; drag to rotate): `do(T)` graph surgery with backdoor paths, the propensity surface and its IPW
   weights, and a conjugate normal posterior.
 - **Quizzes** ("check your understanding"): which assumption fails, whether to adjust for a variable, which design fits a scenario.
+- **Real-world cases**: click a role (T, Y, X or U) for each variable in a published study, then reveal what went wrong and how the study fixed it. Every number comes from the cited paper.
 - **Code** in R and Python: dagitty, DoWhy, MatchIt, marginaleffects, DoubleML, grf, did, fixest, rdrobust, EValue,
   sensemakr, brms, PyMC, bartCause, CausalImpact. These are snippets to read and adapt. You don't need any of these
   packages to view the deck.

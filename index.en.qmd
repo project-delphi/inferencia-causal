@@ -311,7 +311,7 @@ This slide answers "what exactly is our data?" before we ask anything clever of 
 ```
 
 ::: {.block .alert data-title="The danger: the red arrow"}
-If an unrecorded $U$ pushed on **both** the choice and the outcome, watching $X$, $T$, $Y$ could never tell us what changing $T$ does. We *assume* that arrow is absent.
+Grey $U \to Y$ is harmless: luck makes $Y$ noisy but doesn't make the A and B groups differ. Red is the danger: if $U$ **also** pushed on the doctor's choice, $X$, $T$, $Y$ could never tell us what changing $T$ does. We *assume* it is absent.
 :::
 :::
 ::: {.column width="58%"}
@@ -324,8 +324,8 @@ If an unrecorded $U$ pushed on **both** the choice and the outcome, watching $X$
 | $U$ everything else | unrecorded inputs: frailty, skill, luck | **✗** | No |
 :::
 
-::: {.block .intuition data-title="Seeing versus making a change"}
-**Seeing**: record inputs and outputs as they came out. **Making a change**: *set* one input, $T$, ourselves. $Y$ responds; $X$ and $U$ stay as they were.
+::: {.block .intuition data-title="Seeing versus doing (two slides on)"}
+**Seeing**: record inputs and outputs as they came out. **Doing**: *set* one input, $T$, ourselves. $Y$ responds; $X$ and $U$ stay as they were.
 :::
 :::
 ::::
@@ -336,7 +336,7 @@ This slide sorts the variables by job, which is the vocabulary the rest of the d
 
 ## Each patient's story, as probabilities {data-menu-title="The story as probabilities"}
 
-The chain rule lets us write the joint distribution in the order things happen. **Lower-case letters are values**: $P(x)$ is short for $P(X{=}x)$, $P(t \mid x)$ for $P(T{=}t \mid X{=}x)$, and later $\operatorname{do}(t)$ for $\operatorname{do}(T{=}t)$.
+The chain rule lets us write the joint distribution in the order things happen. **Lower-case letters are values**: $P(x)$ is short for $P(X{=}x)$, and $P(t \mid x)$ for $P(T{=}t \mid X{=}x)$.
 
 $$
 P(x, t, y) \;=\; \underbrace{P(x)}_{\text{stone size}} \;\times\; \underbrace{\color{#d1495b}{P(t \mid x)}}_{\text{the doctor's choice}} \;\times\; \underbrace{P(y \mid t, x)}_{\text{the outcome}}
@@ -361,7 +361,7 @@ Chance of success for each treatment and size.
 ::::
 
 ::: {.block .alert data-title="The question, stated precisely"}
-The overall rates $P(Y{=}1 \mid T{=}t)$ mix in the doctors' habits. Our question: what if **we** chose the treatment? Keep $P(x)$ and $P(y \mid t, x)$, replace $P(t \mid x)$ with "everyone gets A" (or B). The next slide gives this a symbol.
+The overall rates $P(Y{=}1 \mid T{=}t)$ mix in the doctors' habits. Our question: what if **we** chose the treatment? Keep $P(x)$ and $P(y \mid t, x)$, and swap the doctors' rule $P(t \mid x)$ for ours: $P(T{=}1 \mid x) = 1$ for every $x$, "everyone gets A" (or $0$: everyone gets B). The next slide gives this a symbol.
 :::
 
 [This assumes stone size is all that drove both the choice and the outcome; Section 2 names the assumption.]{.tiny .muted}
@@ -394,6 +394,8 @@ Same 700 patients, same mix of cases. Only the doctors' rule for choosing is rep
 ::::
 
 [Seeing describes the world as it is. Doing asks what would happen if we changed one thing. They are different questions, and usually they have different answers.]{.big}
+
+[Shorthand from now on: $\operatorname{do}(t)$ means $\operatorname{do}(T{=}t)$, just as $P(t \mid x)$ means $P(T{=}t \mid X{=}x)$.]{.small .muted}
 
 ::: {.notes}
 This is the single most important distinction in the deck. The symbol do(T = 1) was introduced by Judea Pearl; read it as "set T to 1 for everyone, by intervention". Conditioning on T = 1 means "restrict attention to the people for whom T happened to be 1". If doctors gave A to the sickest patients, then the "seeing" number mixes the effect of A with the effect of being sick. The question mark on the right is deliberate: by the end of this section we will have a number for it.
@@ -460,17 +462,17 @@ Everyone gets A: $T$ is now the **constant** 1, $X$ is untouched, and for patien
 [$T$ is binary, so there are just two worlds to build: $\operatorname{do}(T{=}1)$ and $\operatorname{do}(T{=}0)$. Section 2 calls the [?]{.q} cells *potential outcomes*.]{.small}
 
 ::: {.notes}
-This slide makes the difference between conditioning and intervening concrete with eight patients; they are the same eight that Section 2 uses, so students meet them again there. On the left, "T = 1" is a filter. T is still a random variable decided by the doctors, and conditioning only chooses which rows we look at. Because the doctors sent large stones to A, the rows that survive the filter are three large stones out of four, so the filter quietly changes the case mix as well as the treatment. On the right, "do(T = 1)" changes the world itself. Nobody is dropped: all eight patients are still there with their own stone sizes, but every T is overwritten with 1. T has stopped being random: it no longer depends on anything, because we set it. The price is that Y has to be regenerated: for the four patients who had actually received B, we never saw what A would have done, so those cells are question marks. That is the whole of causal inference in one picture: the doing question needs the question-mark cells, and the data only give us the others. Teaser for Section 2: in the god's-eye table, all four question marks turn out to be 1, so under do(T = 1) 6 of 8 would succeed (75 %), not 50 %. Since T is binary there are only two worlds to build, everyone on A and everyone on B, and every effect in the deck (ATE, ATT, CATE) compares them.
+This slide makes the difference between conditioning and intervening concrete with eight patients; they are the same eight that Section 2 uses, so students meet them again there. On the left, "T = 1" is a filter. T is still a random variable decided by the doctors, and conditioning only chooses which rows we look at. Because the doctors sent large stones to A, the rows that survive the filter are three large stones out of four, so the filter quietly changes the case mix as well as the treatment. On the right, "do(T = 1)" changes the world itself. Nobody is dropped: all eight patients are still there with their own stone sizes, but every T is overwritten with 1. T has stopped being random: it no longer depends on anything, because we set it. The price is that Y has to be regenerated: for the four patients who had actually received B, we never saw what A would have done, so those cells are question marks. That is the whole of causal inference in one picture: the doing question needs the question-mark cells, and the data only give us the others. Teaser for Section 2: in the 8-patient table, all four question marks turn out to be 1, so under do(T = 1) 6 of 8 would succeed (75 %), not 50 %. Since T is binary there are only two worlds to build, everyone on A and everyone on B, and every effect in the deck (ATE, ATT, CATE) compares them.
 :::
 
 ## Association is not causation, formally {data-menu-title="Association vs causation"}
 
 - An **association** is a property of $P(Y \mid T)$: how the distribution of $Y$ differs *between the groups* that happened to receive different treatments.
 - A **causal effect** is a property of $P(Y \mid \operatorname{do}(T))$: how $Y$ would change if we *set* $T$ ourselves. (Section 2 gives an equivalent definition with potential outcomes.)
-- In general $P(y \mid t) \neq P(y \mid \operatorname{do}(t))$. They differ whenever something affects **both** the treatment and the outcome, like a patient's condition affecting both the doctor's choice and the chance of success.
+- In general $P(y \mid t) \neq P(y \mid \operatorname{do}(t))$. They **can** differ whenever something affects **both** the treatment and the outcome, like a patient's condition affecting both the doctor's choice and the chance of success. They are equal when nothing does, for example when a coin decides $T$.
 
 ::: {.block .alert data-title="Guiding principle"}
-The data alone can never tell you which of the two you are looking at. To draw causal conclusions you need causal assumptions about how the data were generated: *"no causes in, no causes out"* (Cartwright, 1989; a theme of Pearl's work).
+Data alone cannot tell you whether an association is also a causal effect. To draw causal conclusions you need causal assumptions about how the data were generated: *"no causes in, no causes out"* (Cartwright, 1989; a theme of Pearl's work).
 :::
 
 ::: {.notes}
@@ -583,15 +585,16 @@ sum(p_size[s] * (rate_A[s] - rate_B[s]) for s in p_size)   # 0.054
 ```
 :::
 
-::: {.block .intuition data-title="In symbols"}
-$P(Y{=}1 \mid \operatorname{do}(T{=}t)) = \sum_x \underbrace{P(X{=}x)}_{\text{population mix}}\, \underbrace{P(Y{=}1 \mid T{=}t, X{=}x)}_{\text{success within size}}$. For A this is $83.3\,\%$, the "?" from *Seeing versus doing*. You will meet this formula again as the identification formula (Section 2) and the backdoor adjustment formula, or g-formula (Section 3); g-computation and IPW (Section 4) are two ways to estimate it.
+::: {.block .intuition data-title="In symbols: same success rates, different weights"}
+**Seeing**, A's own mix: $P(Y{=}1 \mid T{=}1) = \sum_x P(x \mid T{=}1)\,P(Y{=}1 \mid T{=}1, x) = 0.25 \times 93.1 + 0.75 \times 73.0 = 78.0\,\%$\
+**Doing**, everyone's mix: $P(Y{=}1 \mid \operatorname{do}(T{=}1)) = \sum_x P(x)\,P(Y{=}1 \mid T{=}1, x) = 0.51 \times 93.1 + 0.49 \times 73.0 = 83.3\,\%$: the "?", **if stone size is the only common cause**.
 :::
 
 ::: {.notes}
 This is our first adjustment formula, and it answers the "doing" question from earlier: the question mark in P(Y = 1 | do(T = 1)) is about 83.3 %, provided stone size is the only thing that drove both the choice and the outcome. That proviso is an assumption, and Section 2 gives it a name (conditional ignorability). Point out that the weights are the population shares 0.51 and 0.49 (357 small and 343 large stones out of 700), not the shares within each treatment group; using each group's own mix is exactly what produced the misleading 78 % versus 82.6 %. The adjusted effect is +5.4 percentage points in favor of A. Students will meet this formula again under other names: the identification formula (Section 2) and the backdoor adjustment formula, also called the g-formula (Section 3). g-computation and inverse probability weighting (Section 4) are not new formulas but two different ways to estimate this same quantity when there are many covariates.
 :::
 
-## What if $T$ were always 1, or always 0? {data-menu-title="Who decides T?"}
+## Who decides $T$? Three ways treatment gets assigned {data-menu-title="Who decides T?"}
 
 In the world $\operatorname{do}(T{=}1)$, $T$ is always 1. Can real data stand in for it? That depends on **who decides** $T$:
 
@@ -755,7 +758,7 @@ This example is due to Judea Pearl. Imagine the identical table, but the column 
 ::::
 
 ::: {.block .example data-title="Same arithmetic as the kidney stones"}
-Department drives the outcome, and men and women are spread over it very differently. Weight both by the *same* department mix and the gap reverses: **men 38.7 %, women 43.0 %**.
+Department drives the outcome, and men and women are spread over it very differently. Weight both by the *same* department mix and the gap reverses: **men 38.7 %, women 43.0 %**. But is that the right comparison here? The next slide: it depends on the question.
 :::
 
 ::: {.notes}
@@ -807,11 +810,426 @@ Unlike stone size, department comes **after** gender: applicants choose where to
 ::::
 
 ::: {.block .alert data-title="What is the lever, and what can we not see?"}
-We cannot $\operatorname{do}(\text{gender})$ to a person, but we can to a file: change the name, same department. That is the direct effect, and comparing within departments measures it only if no unrecorded $U$ drives **both** where people apply and whether they get in.
+We cannot $\operatorname{do}(\text{gender})$ to a person, but we can to a file: change the name, same department. That is the direct effect, and comparing within departments measures it only if no unrecorded $U$ drives **both** where people apply and whether they get in. (Section 3 shows why: comparing within department can then create a false link between gender and $U$.)
 :::
 
 ::: {.notes}
 This is the slide that makes Berkeley more than a second copy of the kidney stones. In the kidney-stone story, stone size is settled before the doctor chooses and pushes on both the choice and the outcome: a confounder, so we compare within sizes. Here the arrow runs the other way: an applicant's gender influences which department they apply to, and the department influences the chance of admission. Department sits on a path from gender to admission, so it is a mediator, exactly like post-operative blood pressure in Story 2 on the slide "So which number is right?", but this time with real data. Neither number is wrong; they answer different questions. The overall gap is the total effect of being a woman applicant at Berkeley in 1973, through every route, including choice of department. The within-department comparison targets the direct effect: what happens to a file when you change only the gender on it, holding the department fixed. A discrimination case is about the direct effect, which is why Bickel and colleagues concluded the departments were not biased against women. Two cautions, both from Pearl and Mackenzie's The Book of Why (2018, chapter 9). First, the within-department comparison is a clean direct effect only if nothing unrecorded affects both the choice of department and admission; preparation or interests could do that, and then conditioning on department reintroduces bias, a collider problem Section 3 explains. Second, the total effect may still matter for policy: why are the departments women prefer the ones with the fewest places? That is a question about how resources are shared among departments, not about how files are judged. Connect back to the roles slide: gender is an input nobody can set on a person, which is why the sensible intervention is on the application file, and the danger is again an unrecorded input with arrows into two places.
+:::
+
+## Your turn: find $T$, $Y$, $X$ and $U$ in the wild {.smaller data-menu-title="Spot the roles: a checklist"}
+
+Kidney stones and Berkeley were two stories with the same skeleton. Every causal question has it. Ask four questions, **in the order things happen**:
+
+:::: {.columns}
+::: {.column width="55%"}
+1. **$T$, the lever.** What could someone *decide* to change? A drug, an ad, a price, a loan, a law.
+2. **$Y$, the outcome.** What is measured *after* $T$, and why we care.
+3. **$X$, recorded before $T$.** What was written down and settled *before* the decision?
+4. **$U$, never recorded.** What else could push on **both** who got $T$ and on $Y$? Which way would it tilt the naive comparison?
+
+Then two more: **5. What could make the comparison lie?** **6. What would make $T$ as good as random?** A coin, a lottery, a cutoff, a date.
+:::
+::: {.column width="45%"}
+::: {.compact style="font-size: 1.05em"}
+| | Kidney stones | Berkeley |
+|:--|:--|:--|
+| $T$ | A vs B | gender on the file |
+| $Y$ | success | admitted |
+| $X$ | stone size | (department comes *after* $T$: a mediator) |
+| $U$ | frailty | preparation, interests |
+| Lie? | A got the hard cases | where people applied |
+:::
+:::
+::::
+
+::: {.block .example data-title="Coming up: eight real cases. Click a role for each variable, answer the questions, then open the answer"}
+Smoking (UK) · search ads (eBay) · AI coding tools · start-up funding · microcredit · weight and exercise · ultra-processed food (France) · the 2022 gilt crisis (UK). Government programs in Colombia, the UK, France and Germany follow in Section 5, once you have the designs.
+:::
+
+::: {.notes}
+This slide turns the two worked examples into a habit. The order matters: T and Y define the question; X and U are sorted by one test: was it written down, and was it settled before T? A variable settled after T (like Berkeley's department) is not an X at all: it is a mediator or a collider, and Section 3 says what to do with those. Questions 5 and 6 are where the rest of the deck lives: question 5 is the list of ways a comparison can lie (confounding, reverse causation, selection, adjusting for a mediator, spillovers, time trends), and question 6 is the designs of Section 5. In each case slide, students click a role for each variable and get feedback, then answer the questions in pairs before opening the answer. Every number in the cases comes from the published study cited at the bottom of the slide; where a setting is illustrative, the slide says so.
+:::
+
+## Case 1 · Does smoking cause lung cancer? {.smaller .case data-menu-title="Case: smoking"}
+
+[Health · London, UK · 1950]{.casetag}
+
+:::: {.columns}
+::: {.column width="53%"}
+**The data.** Richard Doll and Austin Bradford Hill interviewed **649** men with lung cancer in 20 London hospitals, and **649** men of the same age with other illnesses. Only **2** of the cancer patients had never smoked, against **27** of the others. Heavy smokers (25+ a day): **26 %** of the smokers with cancer, **13.5 %** of the smokers without cancer.
+
+**The objection.** R. A. Fisher, the founder of modern statistics, said a **gene** could make people both crave cigarettes and get cancer. Identical twins, he showed, smoke alike more often than non-identical twins.
+
+**Your turn**
+
+1. Sort the variables on the right.
+2. Draw Fisher's story as a graph. Which arrow is new?
+3. Nobody can randomize people to smoke for 30 years. What evidence could still convince you?
+:::
+::: {.column width="47%"}
+```{ojs}
+roles([
+  {v: "Smoking (cigarettes a day)", a: "T", why: "The exposure a person, or a public-health policy, could change."},
+  {v: "Lung cancer", a: "Y", why: "Comes after years of smoking: the outcome."},
+  {v: "Age group (all these patients were men)", a: "X", why: "Recorded, and fixed before anyone took up smoking; cancer and comparison patients were matched on it."},
+  {v: "Fisher's gene for craving and cancer", a: "U", why: "Never measured. If it existed, it would push on both smoking and cancer."}
+])
+```
+
+<details class="answer"><summary>The problem and how it was resolved</summary>
+
+**Roles.** $T$ = smoking, cigarettes a day · $Y$ = lung cancer · $X$ = age group, sex (cases and comparisons were also matched on hospital, a matching device rather than a pre-$T$ variable) · $U$ = Fisher's genotype (and, he added, an early pre-cancerous irritation that makes people smoke: reverse causation).
+
+**Problem:** a possible hidden common cause, $U \to T$ and $U \to Y$.
+
+**Resolved without an experiment:** (1) **dose-response**: the more you smoke, the higher the risk; (2) a **cohort** of 34,439 British doctors, whose smoking was recorded *before* any cancer (no reverse causation): smokers died about **10 years** younger, and **quitting at 30 avoided almost all** the excess risk (a gene does not switch off when you quit); (3) **Cornfield's argument** (1959): if smokers have 9 times the risk, the gene must be at least **9 times** more common in smokers than in non-smokers. Section 5 turns that idea into the **E-value**.
+
+</details>
+:::
+::::
+
+[Doll & Hill (1950), *BMJ* 2(4682); Doll, Peto, Boreham & Sutherland (2004), *BMJ* 328; Fisher (1958), *Nature* 182; Cornfield et al. (1959), *J. Natl Cancer Inst.* 22.]{.realdata}
+
+::: {.notes}
+This is the most famous causal debate in statistics, and it was about U. Doll and Hill's 1950 case-control study: 2 of 649 male lung-cancer patients were non-smokers (0.3 %) against 27 of 649 matched controls (4.2 %); 26.0 % of the male cancer patients who smoked smoked 25 or more a day, against 13.5 % of the control patients who smoked. Fisher, himself a smoker and a consultant to the tobacco industry, argued in two 1958 letters to Nature that a genotype might cause both smoking and cancer, citing twin data: identical twins are more alike in smoking habits than fraternal twins, so genes do affect smoking. That shows the arrow U to T is real; his story also needs U to Y. He also raised reverse causation: a pre-cancerous condition might make people smoke. The resolution came from several directions at once. The British Doctors Study recorded smoking first and waited for deaths for 50 years, which rules out reverse causation; it found continuing smokers died about ten years younger, and that stopping at 60, 50, 40 or 30 gained about 3, 6, 9 or 10 years of life expectancy. A gene would not respond to quitting. Cornfield and colleagues (1959) showed that a hidden factor explaining a ninefold risk would have to be at least nine times as common among smokers: implausibly strong. VanderWeele and Ding's E-value (Section 5) is the modern form of this argument. The lesson for students: when you cannot randomize, causal conclusions come from a web of evidence, each strand ruling out a different alternative story.
+:::
+
+## Case 2 · Do search ads pay? {.smaller .case data-menu-title="Case: search ads (eBay)"}
+
+[Sales & marketing · eBay · USA]{.casetag}
+
+:::: {.columns}
+::: {.column width="53%"}
+**The setting.** Type "ebay shoes" into a search engine and eBay pays for an ad link at the top, even though eBay's own free link sits just below it. eBay recorded, city by city and week by week, its ad spending and its sales: they rose and fell together.
+
+**The naive number.** Regress sales on ad spending: a return on investment (ROI) of **over 4,100 %**. Add controls for time and region: still **over 1,400 %**.
+
+**Your turn**
+
+1. Sort the variables on the right.
+2. An ad appears only when someone *searches*. Why does someone search for "ebay"? Draw the red arrow.
+3. eBay controls the ads. How would you get a fair number?
+:::
+::: {.column width="47%"}
+```{ojs}
+roles([
+  {v: "eBay's spending on search ads in a city that week", a: "T", why: "eBay sets bids and budgets: the lever. But it pays per click, so spending also rises whenever shoppers search for eBay."},
+  {v: "eBay's sales in that city", a: "Y", why: "Measured after the ads run: the outcome."},
+  {v: "City, season, last year's sales", a: "X", why: "Written down and settled before the ad decision."},
+  {v: "How much each shopper already meant to buy on eBay", a: "U", why: "Never recorded. It drives the searches and clicks eBay pays for, and the purchases."}
+])
+```
+
+<details class="answer"><summary>The problem and the fix</summary>
+
+**Roles.** $T$ = search-ad spending (in the experiment: ads on or off in a city) · $Y$ = eBay sales there · $X$ = city, week, season, past sales · $U$ = shoppers' existing intent to buy on eBay.
+
+**Problem:** shoppers who were going to buy anyway search for eBay, see the ad, and click it. The ad gets credit for sales it did not cause ($U$ → searches → ads, and $U$ → sales).
+
+**Fix:** an experiment. eBay switched off its *non-brand* Google ads (searches like "shoes") for 60 days in 68 randomly chosen cities and kept them in 142 others. (When it paused ads on its own brand name, 99.5 % of the lost clicks came back through the free link.)
+
+**Result:** ROI **−63 %** (95 % CI −124 % to −3 %): the ads lost money, except on new and infrequent users. At Facebook, one campaign looked like **+316 %** naively, **+222 %** after matching on age and gender, and **+73 %** in the randomized test.
+
+</details>
+:::
+::::
+
+[Blake, Nosko & Tadelis (2015), *Econometrica* 83(1); Gordon, Zettelmeyer, Bhargava & Chapsky (2019), *Marketing Science* 38(2), study 4.]{.realdata}
+
+::: {.notes}
+This is the cleanest business example of confounding there is, and it uses real money. eBay's analysts saw ad spending and sales move together and the naive regression said every dollar of ads returned forty. The catch is that the ad is triggered by a search, and people search for eBay when they already intend to buy there. Purchase intent is the U: never recorded, and it pushes both on whether an ad is shown and on whether a sale happens. Ask the room to say which way the bias goes: upward, because the ad is credited with sales intent would have produced anyway. The fix was possible because eBay controlled the lever: it ran a geographic experiment, switching off non-brand Google ads for 60 days in a random 30 % of the 210 US media markets. The return was negative: minus 63 % with a confidence interval from minus 124 % to minus 3 %. The brand-keyword pause is the vivid detail: when eBay stopped buying ads on its own name, 99.5 % of the lost clicks arrived through the free organic link instead. The Facebook numbers (Gordon et al. 2019) show that matching on recorded X does not save you when the important variable is U: matching on age and gender moved the estimate from 316 % only to 222 %, against 73 % in the experiment. In half of their 15 studies, observational methods were off by a factor of three or more.
+:::
+
+## Case 3 · Do AI coding tools make developers faster? {.smaller .case data-menu-title="Case: AI coding tools"}
+
+[Decisions at a frontier AI lab · 2025]{.casetag}
+
+:::: {.columns}
+::: {.column width="53%"}
+**The setting.** You run product at an AI lab. Your dashboard logs each developer, repository and task estimate, and says developers who use the coding assistant close more tasks a week than those who don't, and in a survey they say it makes them faster. Leadership wants to announce "our assistant makes developers faster". [The dashboard is a typical illustration; the study in the answer is real.]{.muted}
+
+**Your turn**
+
+1. Sort the variables on the right.
+2. *Who* chooses to use the assistant, and on *which* tasks? Which way could that tilt the dashboard?
+3. A survey asks people how they *feel*. Is that seeing or doing?
+4. Design a fair test you could run next week.
+:::
+::: {.column width="47%"}
+```{ojs}
+roles([
+  {v: "AI tools allowed on a task", a: "T", why: "Someone decides it, per task: the lever (in the study, a coin did)."},
+  {v: "Time to finish the task", a: "Y", why: "Measured after: the outcome."},
+  {v: "Developer, repository, the task's estimated size", a: "X", why: "Written down before the task starts."},
+  {v: "How hard the task really is; how keen the developer is on new tools", a: "U", why: "Never recorded, and it shapes both who uses the tool and how fast the task goes."}
+])
+```
+
+<details class="answer"><summary>The problem and the fix</summary>
+
+**Roles.** $T$ = AI allowed on the task · $Y$ = time to finish it · $X$ = developer, repository, estimated task size · $U$ = true task difficulty, developer's enthusiasm and skill.
+
+**Problem:** self-selection. Keen, productive developers adopt tools early, and people pick the assistant for some kinds of tasks and not others. A survey records beliefs, not the "what if".
+
+**Fix:** METR randomized at the **task** level: 16 experienced open-source developers listed 246 real tasks, and a coin decided for each task whether AI was allowed. The same developer appears in both arms.
+
+**Result:** developers forecast **24 % faster**; afterwards they *felt* **20 % faster**; in fact AI made them **19 % slower**. One setting (experts, their own large codebases, early-2025 tools): the effect can differ elsewhere.
+
+</details>
+:::
+::::
+
+[Becker, Rush, Barnes & Rein (2025), METR, arXiv:2507.09089.]{.realdata}
+
+::: {.notes}
+This case is chosen because students will meet it at work. Product dashboards compare users who adopted a feature with users who did not; that is a "seeing" comparison, and adopters differ before they adopt. The second trap is the survey: people's sense of their own speed is an outcome of beliefs and expectations, not a measurement of the counterfactual. METR's design is the cleanest fix: randomize at the level of the task, so each developer is their own control and nothing about the developer can confound the comparison. The punchline is the gap between perception and measurement: forecast 24 % faster, felt 20 % faster after the fact, measured 19 % slower. Be careful not to over-generalize: these were experienced maintainers of large open-source repositories using early-2025 tools (mainly Cursor with Claude 3.5 and 3.7 Sonnet). Other randomized and quasi-experimental studies find gains in other settings, for instance customer-support agents (we meet that study in Section 5) and consultants on tasks inside the models' competence. The effect depends on who and what: that is the CATE idea from Section 2. The lesson for a lab is about method, not about the sign: when you control the lever, randomize it.
+:::
+
+## Case 4 · Does angel money make start-ups succeed? {.smaller .case data-menu-title="Case: start-up funding"}
+
+[Tech start-ups · California, USA]{.casetag}
+
+:::: {.columns}
+::: {.column width="53%"}
+**The setting.** Angel investors are wealthy individuals who fund very young companies. At Tech Coast Angels, start-ups pitch and members say whether they are interested; the group records each venture's sector, stage and pitch date. Compared with unfunded start-ups, funded ones were **27 percentage points** more likely to survive four years, grew their web traffic faster, and more often raised venture capital later.
+
+**Your turn**
+
+1. Sort the variables on the right.
+2. Angels try to pick winners. What does that do to the funded-vs-unfunded comparison?
+3. Funding became much more likely once **20 or more** angels said they were interested (38 % vs 17 % just below). How could you use that rule?
+:::
+::: {.column width="47%"}
+```{ojs}
+roles([
+  {v: "Getting angel funding", a: "T", why: "The angels decide it: the lever."},
+  {v: "Still in business four years later", a: "Y", why: "Measured after funding: the outcome."},
+  {v: "Sector, stage, date of the pitch", a: "X", why: "Written down before the funding decision."},
+  {v: "Founder talent and idea quality, as the angels saw it", a: "U", why: "Never recorded in the data, and it drives both the funding and survival."}
+])
+```
+
+<details class="answer"><summary>The problem and the fix</summary>
+
+**Roles.** $T$ = angel funding · $Y$ = survival after four years (also web traffic, later VC) · $X$ = sector, stage, pitch date, number of interested angels · $U$ = founder talent, idea quality.
+
+**Problem:** selection on quality. Angels fund the start-ups they think are best, so the funded group would have done better anyway.
+
+**Fix:** compare start-ups **just above** and **just below** the interest threshold (87 ventures). Near the cutoff, a few angels' votes decide funding; quality is about the same on both sides. This design is a *regression discontinuity* (Section 5).
+
+**Result:** near the cutoff, funding still raised survival and web-traffic growth by similar amounts: those gains look real. But the advantage in raising venture capital later **vanished**: that part was selection.
+
+</details>
+:::
+::::
+
+[Kerr, Lerner & Schoar (2014), *Review of Financial Studies* 27(1).]{.realdata}
+
+::: {.notes}
+This case shows that a design can split a naive gap into a real part and a selection part. The naive comparison says funded start-ups are 27 percentage points more likely to survive four years, have stronger web-traffic growth and are more likely to raise venture capital later. All of that could be selection: angels are paid to pick winners, and founder quality is the U. Kerr, Lerner and Schoar noticed a rule-like feature in how Tech Coast Angels worked: the probability of funding jumped from 17 % to 38 % between ventures with 15 to 19 interested angels and those with 20 to 24. Ventures on either side of that line are of similar quality, so comparing them is close to a coin flip. Near the threshold, the survival and web-traffic effects were similar in direction and size to the naive ones, but the effect on later venture-capital financing disappeared. Point out that the price is precision and scope: 87 ventures, and the answer is about start-ups near the threshold, not about the stars that every angel wanted. That is the regression-discontinuity bargain we meet in Section 5.
+:::
+
+## Case 5 · Do small loans lift people out of poverty? {.smaller .case data-menu-title="Case: microcredit"}
+
+[Poverty · Bosnia, Ethiopia, India, Mexico, Morocco, Mongolia]{.casetag}
+
+:::: {.columns}
+::: {.column width="53%"}
+**The setting.** Microcredit lends small sums, often without collateral, to poor people who want to start or grow a business. Its pioneer, Muhammad Yunus, and his Grameen Bank shared the 2006 Nobel Peace Prize. Lenders' brochures show it: borrowers' businesses grow, and their families eat better.
+
+**Your turn**
+
+1. Sort the variables on the right.
+2. Who *chooses* to borrow? Which way does that tilt "borrowers vs non-borrowers"?
+3. You can't force people to borrow. What *can* you randomize?
+:::
+::: {.column width="47%"}
+```{ojs}
+roles([
+  {v: "Taking a microloan", a: "T", why: "The household decides, given the offer: the lever."},
+  {v: "Household income and business profits a year or two later", a: "Y", why: "Measured after: the outcome."},
+  {v: "Whether the household already ran a business; its size; the village", a: "X", why: "Written down at the start, before any loan."},
+  {v: "Drive, business ideas, appetite for risk", a: "U", why: "Never recorded, and it pushes both on borrowing and on how the business does."}
+])
+```
+
+<details class="answer"><summary>The problem and the fix</summary>
+
+**Roles.** $T$ = taking a microloan · $Y$ = household income, business profits · $X$ = existing business, household size, village · $U$ = drive, business ideas, appetite for risk.
+
+**Problem:** self-selection. People with a good idea and the drive to use it are the ones who borrow, and they would have done better anyway. Borrowers vs non-borrowers credits the loan with the borrower.
+
+**Fix:** randomize **access**, not borrowing: which villages or neighborhoods a lender entered, or which borderline applicants were approved. Six randomized trials, in six countries on four continents.
+
+**Result:** "a consistent pattern of **modestly positive, but not transformative**, effects". Not everyone offered a loan took one, so offer vs no offer understates the effect on borrowers: the IV idea of Section 5.
+
+</details>
+:::
+::::
+
+[Banerjee, Karlan & Zinman (2015), "Six randomized evaluations of microcredit", *AEJ: Applied Economics* 7(1).]{.realdata}
+
+::: {.notes}
+Microcredit is the poverty example where observational evidence and experiments diverged most famously. The case for microcredit was built largely on comparing borrowers with non-borrowers, and borrowers are selected on exactly the qualities (drive, ideas, risk appetite) that make a small business succeed. The experiments could not randomize who borrows, because borrowing is a choice, so they randomized access: which areas a lender expanded into, or which marginal applicants were approved. The six studies, in Bosnia and Herzegovina, Ethiopia, India, Mexico, Morocco and Mongolia, found modest positive effects on business activity and some outcomes, but no transformative effect on household income or consumption on average. Two lessons worth drawing out. First, randomizing the offer gives the effect of being offered a loan (intention to treat); because take-up was partial, the effect on those who borrow is larger, and estimating it is an instrumental-variables problem (Section 5). Second, "modest on average" can hide households that gained a lot and others that gained nothing, which is a question about the CATE.
+:::
+
+## Case 6 · Is being overweight bad for you? Is exercise good? {.smaller .case data-menu-title="Case: weight and exercise"}
+
+[Health · 97 studies, 2.9 million people · 2013]{.casetag}
+
+:::: {.columns}
+::: {.column width="53%"}
+**The surprise.** A meta-analysis pooled 97 studies. Compared with "normal" weight (BMI 18.5–25), people who were **overweight** (BMI 25–30) had a **lower** death rate: hazard ratio **0.94** (95 % CI 0.91–0.96). Headlines: "a few extra pounds may help you live longer".
+
+[BMI = weight in kg ÷ (height in m)². A hazard ratio of 0.94 means a 6 % lower death rate at any given time.]{.muted}
+
+**Your turn**
+
+1. Sort the variables on the right.
+2. Name two ways the *thin* group could be unhealthy for reasons that have nothing to do with weight.
+3. "Lose weight" can mean diet, exercise, illness or smoking. Why does that matter for $T$?
+:::
+::: {.column width="47%"}
+```{ojs}
+roles([
+  {v: "Being overweight (BMI 25–30) rather than normal", a: "T", why: "The exposure we want the effect of. Nobody sets it directly, which is part of the problem."},
+  {v: "Death during follow-up", a: "Y", why: "Measured after: the outcome."},
+  {v: "Age, sex, smoking status (where recorded)", a: "X", why: "Recorded at the start."},
+  {v: "An illness not yet diagnosed that makes people lose weight", a: "U", why: "Never recorded: it lowers weight and raises the risk of death."}
+])
+```
+
+<details class="answer"><summary>The problem and the fix</summary>
+
+**Roles.** $T$ = overweight vs normal BMI · $Y$ = death · $X$ = age, sex, smoking, study · $U$ = undiagnosed illness, frailty, (smoking where unrecorded).
+
+**Problem:** **reverse causation** (illness → weight loss → death) and **confounding** (smokers are thinner and die sooner). Both fill the "normal" group with sick people.
+
+**Fix 1, restrict:** keep only never-smokers without chronic disease who survived 5 years (3.95 million people). Now, against BMI 22.5–25, BMI 25–27.5: HR **1.07**; 27.5–30: HR **1.20**. The "benefit" was bias.
+
+**Fix 2, randomize *how* weight is lost:** Look AHEAD gave 5,145 overweight adults with diabetes diet and exercise coaching or not. They lost 8.6 % vs 0.7 % in a year, but heart attacks and strokes fell little: HR **0.95** (0.83–1.09). "Weight" is not one lever: weight lost through illness, smoking, or diet and exercise are different treatments (Section 2 calls this requirement SUTVA). The effect of *losing* weight differs from the effect of *having* it.
+
+</details>
+:::
+::::
+
+[Flegal, Kit, Orpana & Graubard (2013), *JAMA* 309; Global BMI Mortality Collaboration (2016), *Lancet* 388; Look AHEAD Research Group (2013), *NEJM* 369.]{.realdata}
+
+::: {.notes}
+Flegal and colleagues' 2013 meta-analysis of 97 studies (more than 2.88 million people, 270,000 deaths) reported hazard ratios relative to normal weight of 0.94 for overweight, 0.95 for grade 1 obesity and 1.29 for grades 2 and 3. The causal problem is in who ends up in the "normal" group: people who have lost weight because of illness that has not yet been diagnosed (reverse causation), and smokers, who are thinner on average and die younger (confounding). The Global BMI Mortality Collaboration (2016) pooled individual data on 10.6 million people and, to limit exactly these biases, kept only never-smokers without chronic disease at baseline who survived the first five years: about 3.95 million people. With the reference BMI 22.5 to 25, the hazard ratios were 1.07 for BMI 25 to 27.5 and 1.20 for 27.5 to 30, and they rose steeply for obesity. Look AHEAD randomized the lever that a doctor actually controls: an intensive diet and exercise program. Weight loss was 8.6 % versus 0.7 % at one year and 6.0 % versus 3.5 % at the end, but the trial was stopped for futility after a median 9.6 years: the hazard ratio for cardiovascular events was 0.95 (0.83 to 1.09). This connects to SUTVA's "no hidden versions": "BMI" is not a treatment anyone can set, and weight change from illness, smoking, diet or exercise are different treatments. A Mendelian randomization study (genes as an instrument for BMI) is another route: Dale et al. (2017) found each standard deviation of genetically higher BMI raised the odds of coronary heart disease by 36 %. The obesity paradox in heart patients, a collider story, is in Section 3.
+:::
+
+## Case 7 · Is ultra-processed food bad for your health? {.smaller .case data-menu-title="Case: ultra-processed food"}
+
+[Packaged food · France and the US · 2018–2019]{.casetag}
+
+:::: {.columns}
+::: {.column width="53%"}
+**The data.** The French NutriNet-Santé study followed about **105,000** adults who logged what they ate online. Each **10-point** rise in the share of ultra-processed food (packaged snacks, soft drinks, ready meals, processed meat) came with a **12 %** higher rate of cancer (HR 1.12, 95 % CI 1.06–1.18) and **12 %** higher of heart disease (HR 1.12, 1.05–1.20). They adjusted for age, sex, smoking, alcohol, exercise, education, calories, and BMI.
+
+**Your turn**
+
+1. Sort the variables on the right.
+2. Name a $U$ they could not adjust for. Which way does it tilt the result?
+3. They adjusted for **BMI** and **calories**. If processed food makes people eat more and gain weight, is that right? (Think of Berkeley's departments.)
+4. What experiment could you run, and what would it *not* answer?
+:::
+::: {.column width="47%"}
+```{ojs}
+roles([
+  {v: "Share of the diet that is ultra-processed", a: "T", why: "What a person, or a food policy, could change."},
+  {v: "Cancer or heart disease diagnosed later", a: "Y", why: "Measured after: the outcome."},
+  {v: "Age, smoking, alcohol, exercise, education", a: "X", why: "Recorded at the start and adjusted for."},
+  {v: "Income, time to cook, stress, health-consciousness", a: "U", why: "Not (fully) recorded. They push on what people eat and on their health."}
+])
+```
+
+<details class="answer"><summary>The problem and the fix</summary>
+
+**Roles.** $T$ = % of diet ultra-processed · $Y$ = cancer, heart disease · $X$ = age, sex, smoking, alcohol, exercise, education · $U$ = income, cooking time, stress, health-consciousness · BMI and calorie intake = possibly **mediators** (the trial below shows ultra-processed food makes people eat more), not $X$.
+
+**Problem:** confounding by lifestyle ($U$), and possible over-adjustment for BMI and calories. The authors say causality "remains to be established".
+
+**Fix:** a randomized crossover trial. **20** adults lived in a US research hospital for 4 weeks: 2 weeks of ultra-processed meals, 2 of unprocessed, in random order, with calories, sugar, fat, salt and fiber offered **matched**, eating as much as they liked. On ultra-processed food they ate **508 kcal a day more** and gained **0.9 kg**; on unprocessed food they lost **0.9 kg**.
+
+**Trade-off:** the trial shows a cause (overeating) cleanly, but only for 2 weeks and 20 people; it cannot measure cancer.
+
+</details>
+:::
+::::
+
+[Fiolet et al. (2018), *BMJ* 360:k322; Srour et al. (2019), *BMJ* 365:l1451; Hall et al. (2019), *Cell Metabolism* 30.]{.realdata}
+
+::: {.notes}
+This case shows how observational and experimental evidence complement each other. NutriNet-Santé is a large French web-based cohort. Fiolet et al. (2018, 104,980 adults) found a hazard ratio of 1.12 for overall cancer per 10-point increase in the share of ultra-processed food; Srour et al. (2019, 105,159 adults, median follow-up 5.2 years) found 1.12 for cardiovascular disease. The models adjusted for age, sex, BMI, physical activity, smoking, alcohol, energy intake, family history, education and dietary-quality markers. Two discussion points. First, residual confounding: income, time pressure and general health-consciousness all shape diet and health, and education only partly captures them; the likely direction is to exaggerate harm. Second, adjusting for BMI: if ultra-processed food causes weight gain and weight gain causes disease, BMI is a mediator, and adjusting for it removes part of the effect (the Berkeley and blood-pressure lesson); it biases toward zero. The randomized evidence is Hall et al. (2019): 20 adults in a metabolic ward at the NIH Clinical Center, two weeks on each diet in random order, with meals matched for presented calories, energy density, macronutrients, sugar, sodium and fiber. Participants ate 508 ± 106 kcal a day more on the ultra-processed diet and gained 0.9 kg, against a 0.9 kg loss on the unprocessed diet. It demonstrates a mechanism (overeating) with high internal validity, but it is short, small and cannot speak to cancer. Policy evidence on packaged food comes from natural experiments such as the UK sugar levy (Section 5's casebook) and Chile's 2016 warning labels, after which purchases of high-in labelled drinks fell 23.7 % against pre-law trends (Taillie et al. 2020).
+:::
+
+## Case 8 · Did the Bank of England stop the gilt crash? {.smaller .case data-menu-title="Case: UK gilts 2022"}
+
+[Bond markets · UK · September 2022]{.casetag}
+
+:::: {.columns}
+::: {.column width="53%"}
+**The setting.** After the government's "mini-budget" of 23 September 2022, long-dated UK government bond (gilt) yields rose about **130 basis points in three trading days**. Pension funds had to sell gilts to meet collateral calls, which pushed yields up further. On **28 September** the Bank of England said it would buy long-dated gilts, up to £5 bn a day. That day the 30-year yield fell **more than 100 bp**. In the end the Bank bought only **£19.3 bn**.
+
+[1 basis point (bp) = 0.01 percentage points. A bond's price falls when its yield rises.]{.muted}
+
+**Your turn**
+
+1. Sort the variables on the right.
+2. "Yields fell after the Bank acted" is a before/after comparison. What else could have moved yields that day?
+3. What comparison would convince a skeptical bond trader?
+:::
+::: {.column width="47%"}
+```{ojs}
+roles([
+  {v: "The Bank's announcement that it would buy long gilts", a: "T", why: "The Bank decides it: the lever."},
+  {v: "The 30-year gilt yield", a: "Y", why: "Measured after the announcement: the outcome."},
+  {v: "Yields, prices and trading volumes before the announcement", a: "X", why: "Recorded, and settled before the decision."},
+  {v: "Fear, rumors and other news reaching traders that day", a: "U", why: "Never recorded. It moves yields directly, and it is also why the Bank stepped in."}
+])
+```
+
+<details class="answer"><summary>The problem and the fix</summary>
+
+**Roles.** $T$ = the announcement to buy long gilts · $Y$ = 30-year gilt yield · $X$ = yields, prices and volumes before 28 Sept · $U$ = fear, rumors, other news, pension funds' unseen collateral needs.
+
+**Problem:** the Bank acted *because* the market was in crisis, and crises also end on their own. A day-before vs day-after comparison credits the Bank with everything that happened that day.
+
+**Fix:** narrow the window and add a comparison. Look at prices in the minutes around the announcement (an *event study*), and compare gilts the Bank promised to buy with ones it did not, such as short-dated gilts: a difference in differences (Section 5). Caveat: the same announcement also postponed the Bank's planned gilt sales, so short gilts were not fully untreated.
+
+**Lesson:** the Bank bought £19.3 bn against capacity for £65 bn. If the effect came at the announcement, the *promise* of a big buyer did most of the work: prices react to expected trades.
+
+</details>
+:::
+::::
+
+[Bank of England: Cunliffe letter to the Treasury Committee (5 Oct 2022); *Quarterly Bulletin* 2023, "Financial stability buy/sell tools: a gilt market case study".]{.realdata}
+
+::: {.notes}
+Bond traders see this kind of question daily: did the central bank's announcement move prices, or would they have moved anyway? The facts are from the Bank of England's own accounts. Long-dated gilt yields rose about 130 basis points over three days of trading after the 23 September mini-budget; leveraged liability-driven investment funds used by pension schemes faced collateral calls and sold gilts into a falling market, a fire-sale spiral. On 28 September the Bank announced temporary purchases of long-dated conventional gilts, up to £5 billion a day with capacity of up to £65 billion; the Bank says the announcement led to a more than 100 basis point fall in 30-year yields that day. Purchases ended on 14 October, with £19.3 billion bought (£12.1 billion of long conventional gilts and £7.2 billion of index-linked gilts, which were added later). The causal lesson: the treatment was chosen because of the outcome (the Bank acts when yields spike), which is a form of reverse causation, and crises also tend to reverse on their own, which is regression to the mean. The design fix is to shrink the window to minutes around the announcement, so that little else can change, and to compare instruments that the announcement covered with those it did not. Do not overclaim on the slide: the Bank's documents give the size of the move and the timing; the comparison with short gilts is what an analyst would check, not a result we quote.
+:::
+
+## Eight cases, six ways a comparison can lie {.smaller data-menu-title="Cases: what went wrong"}
+
+::: {.compact style="font-size: 1.12em"}
+| What went wrong | What it means | Seen in | The fix that worked |
+|:--|:--|:--|:--|
+| **Confounding** | an unrecorded $U$ pushes on both $T$ and $Y$ | smoking (a gene?), search ads (intent → searches → ad spending, and intent → sales), processed food (income, lifestyle) | evidence that rules $U$ out one story at a time; an experiment where possible (eBay) |
+| **Selection** | whoever decides $T$ (the person, or an investor) picks those expected to gain | microcredit, AI tools, angel funding | randomize the *offer* (microcredit), the task (AI), or use a cutoff (angels) |
+| **Reverse causation** | $Y$, or early signs of it, drives $T$ | weight (illness → weight loss), the Bank acting *because* of a crisis | drop early deaths and smokers (weight); narrow time window (gilts) |
+| **Adjusting for a mediator** | controlling for something $T$ causes | Berkeley's department, BMI in the food study | draw the story; decide total vs direct effect |
+| **"$T$" has many versions** | the lever isn't well defined | weight (lost by illness, smoking or exercise?) | define the lever someone can pull: a diet and exercise program |
+| **Before vs after** | everything else changed too | gilt yields in September 2022 | a comparison group and a narrow window: Section 5 |
+:::
+
+::: {.block .intuition data-title="The pattern"}
+In every case the naive number came from a comparison where **something other than a coin decided $T$**. Every fix either found a coin (a randomized test, a lottery, a cutoff, a date) or argued, one alternative story at a time, that no $U$ was strong enough.
+:::
+
+::: {.notes}
+Use this slide to consolidate the eight cases. Read the first column as a checklist students can carry into any analysis. Most real problems are combinations: the weight case has confounding by smoking, reverse causation through illness, and a badly defined treatment all at once. Two things to stress. First, the fixes come in two families: find something that makes T as good as random (experiments, lotteries, cutoffs, timing), which is the subject of Section 5's designs, or argue that the alternative stories are implausible (dose-response, prospective timing, Cornfield's bound), which is the subject of sensitivity analysis. Second, adjustment helps only for recorded X; no case was rescued by adding regressors (restricting the weight study worked only because it removed specific, named stories), and the Facebook example in the eBay case showed matching barely moving the naive estimate. Next comes the recap of the section.
 :::
 
 ## Recap: Foundations {.recap}
@@ -820,7 +1238,7 @@ This is the slide that makes Berkeley more than a second copy of the kidney ston
 - **Who decides $T$** matters, not whether $T$ varies: if a coin decides, seeing = doing; if the stone steers the doctor, they differ.
 - **Simpson's paradox**: B looked 4.6 pp better overall only because A got the hard cases. Within each stone size, A wins. Berkeley admissions reversed the same way.
 - **Standardization**, comparing within strata and averaging over the population, gives **+5.4 pp for A**. It is our first adjustment formula.
-- Whether to adjust for a variable is decided by the **causal story**, not by the numbers.
+- Whether to adjust is decided by the **causal story**, not the numbers. Name $T$, $Y$, $X$, $U$ first, as in the eight cases.
 
 [**Test yourself:** Hospital 1 has a higher death rate than Hospital 2 overall, but a lower death rate among mild cases *and* among severe cases. Which hospital would you rather go to, and why?]{.small}
 
@@ -868,7 +1286,7 @@ Suppose we could see every patient's outcome under **both** treatments (1 = succ
 :::
 ::: {.column width="48%"}
 - $\tau_i = Y_i(1) - Y_i(0)$ is patient $i$'s **individual causal effect**. A rescues patients 4, 5 and 8; for the other five it makes no difference.
-- If **everyone** got A, 75 % would succeed; if everyone got B, 37.5 %.
+- If **everyone** got A, 75 % would succeed: that **is** Section 1's $P(Y{=}1 \mid \operatorname{do}(T{=}1))$. Everyone on B: 37.5 %.
 - The **average treatment effect** is the average of the last column: **ATE = 0.375**. A raises the success rate by 37.5 percentage points.
 
 ::: {.block .intuition data-title="In plain words"}
@@ -920,9 +1338,10 @@ Now the realistic view: the same eight patients, but we only see the outcome of 
 For each unit $i$ and binary treatment $T_i \in \{0, 1\}$, the **potential outcomes** $Y_i(1)$ and $Y_i(0)$ are the outcomes unit $i$ would have under treatment ($T{=}1$, A) and under control ($T{=}0$, B). They are fixed attributes of the unit, defined before treatment is assigned.
 :::
 
-::: {.block data-title="Consistency: from potential outcomes to data"}
+::: {.block data-title="Consistency: from potential outcomes to data (not the &quot;consistent estimator&quot; of statistics)"}
 The observed outcome is the potential outcome of the treatment actually received:
 $$Y_i = T_i\, Y_i(1) + (1 - T_i)\, Y_i(0).$$
+It only says: what we see for patient $i$ is the what-if of the treatment $i$ actually got.
 :::
 
 ::: {.block .intuition data-title="In plain words"}
@@ -935,7 +1354,7 @@ This slide just writes the previous two slides in symbols. Neyman introduced pot
 
 ## One table, many symbols {.smaller data-menu-title="Reading the symbols"}
 
-[**How to read the symbols.** Subscript $i$ = a patient. **Parentheses right after $Y$** = a *what-if*: $Y(1)$ is $Y$ if $T$ were **set** to $1$ (other parentheses, like $e(x)$, are ordinary function arguments). A bar "$\mid T{=}1$" = *among the patients who actually got* $T{=}1$. $\mathbb{E}[\cdot]$ = an average; with 0/1 outcomes, an average is a probability.]{style="font-size: 0.92em"}
+[**How to read the symbols.** Subscript $i$ = a patient. **Parentheses right after $Y$** = a *what-if*: $Y(1)$ is $Y$ if $T$ were **set** to $1$ (other parentheses, like $f(x)$, are ordinary function arguments). A bar "$\mid T{=}1$" = *among the patients who actually got* $T{=}1$. $\mathbb{E}[\cdot]$ = an average; with 0/1 outcomes, an average is a probability.]{style="font-size: 0.92em"}
 
 :::: {.columns}
 ::: {.column width="52%"}
@@ -984,7 +1403,7 @@ symInfo = {
 html`<div class="readout" style="font-size:0.95em">
   <b style="font-size:1.15em">${symPick}</b><br><br>
   ${symInfo.words}<br><br>
-  Value in the god's-eye table: <b>${symInfo.val}</b><br>
+  Value in the 8-patient table: <b>${symInfo.val}</b><br>
   Computable from the data alone? ${symInfo.ok ? "<b style='color:#2e8b57'>✓ yes</b>: it uses only seen cells" : "<b style='color:#d1495b'>✗ no</b>: it needs <span style='color:#d1495b;font-weight:700'>?</span> cells"}<br>
   Also written: <i>${symInfo.same}</i>
 </div>`
@@ -1022,7 +1441,7 @@ Rung 1 is ordinary statistics and machine learning: prediction from patterns. Ru
 An **estimand** is the precise quantity we are after. Different questions call for different averages of $\tau_i$. Without a subscript, $\tau$ means the ATE.
 
 ::: {.compact style="font-size: 1.1em"}
-| Estimand | Definition | The question it answers | Toy table | Kidney stones |
+| Estimand | Definition | The question it answers | 8-patient table | Kidney stones |
 |:----|:------------|:-------------|:------:|:--------:|
 | ATE | $\mathbb{E}[Y(1) - Y(0)]$ | What if *everyone* got A instead of B? | 0.375 | +5.4 pp |
 | ATT | $\mathbb{E}[Y(1) - Y(0) \mid T = 1]$ | Did A help the patients who *actually got* A? | 0.5 | +4.8 pp |
@@ -1030,13 +1449,13 @@ An **estimand** is the precise quantity we are after. Different questions call f
 | CATE$(x)$, also $\tau(x)$ | $\mathbb{E}[Y(1) - Y(0) \mid X = x]$ | What is the effect for patients *like this one*? | small 0.25, large 0.5 | small +6.4, large +4.3 |
 :::
 
-- The pieces fit together: $\text{ATE} = P(T=1)\,\text{ATT} + P(T=0)\,\text{ATC}$. Toy table: 0.5 × 0.5 + 0.5 × 0.25 = 0.375.
+- The pieces fit together: $\text{ATE} = P(T=1)\,\text{ATT} + P(T=0)\,\text{ATC}$. 8-patient table: 0.5 × 0.5 + 0.5 × 0.25 = 0.375.
 - Choose the **estimand before the estimator**: "give A to everyone?" needs the ATE; "was the program worth it for those enrolled?" needs the ATT.
 
-[Kidney-stone values are estimates that assume stone size is the only confounder — we justify that assumption later in this section.]{.tiny .muted}
+[Kidney-stone values assume stone size is the only confounder (called *conditional ignorability* later in this section; it cannot be tested from the data). ATT and ATC weight the within-size effects (+6.4, +4.3) by each group's own size mix: ATT = 0.25 × 6.4 + 0.75 × 4.3 = 4.8 pp; ATC = 0.77 × 6.4 + 0.23 × 4.3 = 5.9 pp.]{.tiny .muted}
 
 ::: {.notes}
-"pp" means percentage points. Walk through the four questions in words before looking at the formulas — each formula is just "average of tau over a particular group". Toy numbers: ATT averages tau over patients 4 to 7, ATC over patients 1, 2, 3 and 8, and CATE over small-stone patients (1 to 4) or large-stone patients (5 to 8). The ATE identity is just the law of total expectation. Effects can also be expressed on other scales, such as the risk ratio E[Y(1)]/E[Y(0)] (2.0 in the toy table) or as differences in quantiles; the choice of scale is part of choosing the estimand.
+"pp" means percentage points. Walk through the four questions in words before looking at the formulas — each formula is just "average of tau over a particular group". On the 8-patient table: ATT averages tau over patients 4 to 7, ATC over patients 1, 2, 3 and 8, and CATE over small-stone patients (1 to 4) or large-stone patients (5 to 8). The ATE identity is just the law of total expectation. Effects can also be expressed on other scales, such as the risk ratio E[Y(1)]/E[Y(0)] (2.0 in the 8-patient table) or as differences in quantiles; the choice of scale is part of choosing the estimand.
 :::
 
 ## SUTVA: a treatment must mean one thing, for one person
@@ -1070,13 +1489,16 @@ SUTVA is easy to skip past, but without it the notation does not even make sense
 
 ## The naive comparison = effect + selection bias
 
-Start from the naive difference, replace $Y$ by potential outcomes (consistency), then add and subtract $\mathbb{E}[Y(0) \mid T=1]$:
+Two steps: (1) A's patients reveal $Y(1)$ and B's reveal $Y(0)$ (consistency); (2) add and subtract the same missing term, $\mathbb{E}[Y(0) \mid T{=}1]$:
 
-::: {style="font-size: 0.88em"}
+::: {style="font-size: 0.8em"}
 $$
-\underbrace{\mathbb{E}[Y \mid T=1] - \mathbb{E}[Y \mid T=0]}_{\text{naive difference}}
-= \underbrace{\mathbb{E}[Y(1) - Y(0) \mid T=1]}_{\text{ATT: the effect}}
-+ \underbrace{\mathbb{E}[Y(0) \mid T=1] - \mathbb{E}[Y(0) \mid T=0]}_{\text{selection bias}}
+\begin{aligned}
+\underbrace{\mathbb{E}[Y \mid T{=}1] - \mathbb{E}[Y \mid T{=}0]}_{\text{naive difference}}
+&= \mathbb{E}[Y(1) \mid T{=}1] - \mathbb{E}[Y(0) \mid T{=}0] && \text{(1) consistency} \\
+&= \underbrace{\mathbb{E}[Y(1) \mid T{=}1] - \mathbb{E}[Y(0) \mid T{=}1]}_{\text{ATT: the effect}}
++ \underbrace{\mathbb{E}[Y(0) \mid T{=}1] - \mathbb{E}[Y(0) \mid T{=}0]}_{\text{selection bias}} && \text{(2) } \pm\,\mathbb{E}[Y(0) \mid T{=}1]
+\end{aligned}
 $$
 :::
 
@@ -1098,7 +1520,7 @@ This decomposition is the most useful identity in the section; it holds exactly,
 :::: {.columns}
 ::: {.column width="58%"}
 ```{ojs}
-viewof kSel = Inputs.range([-2, 2], {value: 1, step: 0.05, label: "k: how much health H decides who is treated"})
+viewof kSel = Inputs.range([-2, 2], {value: 1, step: 0.05, label: "k: who gets treated (+ healthy, − sick, 0 = health ignored)"})
 viewof aleat = Inputs.toggle({label: "A coin decides T (randomize)", value: false})
 ```
 
@@ -1131,14 +1553,12 @@ Plot.plot({
 })
 ```
 
-[20 000 simulated units. $\varepsilon, \eta$ are just noise, $\sim \mathcal{N}(0, 1)$.]{.small .muted}
-
 **Try:** (1) $k = 1$: the healthy are treated, bias **positive**, the naive difference overstates. (2) $k = -1$, the kidney-stone case: bias negative, it understates. (3) Tick **A coin decides T**: the bias vanishes for every $k$. Each time, check naive = ATT + bias on the bars.
 :::
 ::: {.column width="42%"}
 ::: {.block .example data-title="The model in two lines"}
 **Kidney stones ≈ $k < 0$**: the sicker patients (large stones) were sent to A.<br>
-$H$ = health at the start (new letter). $Y(0) = H + \varepsilon$, $Y(1) = Y(0) + 1$: true effect **1** for everyone. Treated if $kH + \eta > 0$.
+20 000 simulated units. $H \sim \mathcal{N}(0,1)$ = health at the start (new letter). Here $Y$ is a **continuous** health score, not 0/1: $Y(0) = H + \varepsilon$, $Y(1) = Y(0) + 1$, so the true effect is **1** for everyone. Treated if $kH + \eta > 0$; $\varepsilon, \eta \sim \mathcal{N}(0,1)$ are noise.
 :::
 
 **$k$ = who gets treated.** $k > 0$: the healthy. $k < 0$: the sick. $k = 0$: health plays no role. Healthy units would do well **even untreated**.
@@ -1220,7 +1640,7 @@ viewof doc = {
 
 **Try:** (1) Make A look as **good** as you can, then as **bad** as you can. (2) Press **Flip coins 20×** a few times and watch the average.
 
-[Navy = gets A, orange = gets B. Click a patient to switch. Each button shows the outcome we would **see**, taken from the god's-eye table. The coins give A to 4 of the 8 patients at random.]{.small .muted}
+[Navy = gets A, orange = gets B. Click a patient to switch. Each button shows the outcome we would **see**, taken from the 8-patient table. The coins give A to 4 of the 8 patients at random.]{.small .muted}
 :::
 ::: {.column width="42%"}
 ```{ojs}
@@ -1344,7 +1764,7 @@ Here Y and T are vectors of outcomes and 0/1 treatment indicators. The permutati
 
 ::: {.block data-title="Definition 3 (Conditional ignorability)"}
 $$(Y(0), Y(1)) \perp\!\!\!\perp T \mid X$$
-Within each level of the covariates $X$, treatment is independent of the potential outcomes. **Not** the same as $Y \perp\!\!\!\perp T \mid X$: the observed $Y$ *does* depend on $T$ when the treatment works. Ignorability is about the what-ifs.
+Within each level of the covariates $X$, treatment is independent of the potential outcomes ("ignorable": once we know $X$, we can ignore *how* $T$ was assigned). **Not** the same as $Y \perp\!\!\!\perp T \mid X$: the observed $Y$ *does* depend on $T$ when the treatment works. Ignorability is about the what-ifs.
 :::
 
 ::: {.block .example data-title="Running example: kidney stones"}
@@ -1354,7 +1774,7 @@ With $X$ = stone size: within each size group, A's and B's patients are comparab
 [Also called *unconfoundedness* or *no unmeasured confounding*. It **cannot be tested** from data — it is a claim about the [?]{.q} cells — so it must be argued from subject knowledge. Causal graphs (next section) are the tool for that.]{.small .muted}
 
 ::: {.notes}
-This is the assumption that replaces the coin flip. It says: once you know X, knowing which treatment someone got tells you nothing more about their potential outcomes. A variable that affects both treatment and outcome and is not in X — like unrecorded frailty — breaks it. Stress the honest part: no statistical test can confirm it, because it is a statement about outcomes we never observe. All the observational methods in this deck rest on it (or on a design-based replacement for it, which we meet later).
+This is the assumption that replaces the coin flip. It says: once you know X, knowing which treatment someone got tells you nothing more about their potential outcomes. A variable that affects both treatment and outcome and is not in X — like unrecorded frailty — breaks it. Stress the honest part: no statistical test can confirm it, because it is a statement about outcomes we never observe. All the observational methods in this deck rest on it (or on a design-based replacement for it, which we meet later). Sharp students will try it on the 8-patient table and find it fails there: among small stones, A's patient 4 has Y(0) = 0 but B's patients 1 to 3 have Y(0) = 1, so standardizing that table gives 0.17, not the ATE of 0.375. With 8 patients, chance alone upsets balance; ignorability is a claim about the population the 700 patients came from, not about 8 rows.
 :::
 
 ## Positivity: everyone needs a chance of either treatment
@@ -1379,18 +1799,19 @@ Positivity is the "you need someone to compare with" assumption. Within every ty
 ## Identification: turning a "what-if" into a formula
 
 ::: {.block .theorem data-title="Theorem 5 (Identifying the ATE)"}
-Under SUTVA, conditional ignorability, and positivity,
-$$\text{ATE} = \mathbb{E}_X\big[\,\mathbb{E}[Y \mid T=1, X] - \mathbb{E}[Y \mid T=0, X]\,\big].$$
+Under SUTVA (which includes consistency), conditional ignorability, and positivity,
+$$\underbrace{\mathbb{E}[Y(1) - Y(0)]}_{\text{ATE: needs the ? cells}} = \underbrace{\mathbb{E}_X\big[\,\mathbb{E}[Y \mid T{=}1, X] - \mathbb{E}[Y \mid T{=}0, X]\,\big]}_{\text{observed data only}}$$
+where $\mathbb{E}_X$ averages over the population's mix of $X$.
 :::
 
 ::: {.block .intuition data-title="In plain words"}
-Compare treated and untreated units **within** each group of similar units, then **average** the differences, weighting each group by how common it is. The left side involves unobservable potential outcomes; the right side only observable data. That is what **identification** means.
+Compare treated and untreated units **within** each group of similar units, then **average** the differences, weighting each group by how common it is. Unobservable left side, observable right side: that is **identification**.
 :::
 
 ::: {.block .example data-title="Running example: kidney stones"}
 This is exactly the calculation on *Comparing like with like: standardization*: within-size differences of +6.4 and +4.3 pp, weighted by 0.51 and 0.49, give **+5.4 pp**.
 
-[$\mathbb{E}_X$ = average over the population's $X$. With a 0/1 outcome, $\mathbb{E}[Y \mid T{=}1, X] = P(Y{=}1 \mid T{=}1, X)$: the Foundations formula, written with $\mathbb{E}$.]{.tiny .muted}
+[With a 0/1 outcome, $\mathbb{E}[Y \mid T{=}1, X] = P(Y{=}1 \mid T{=}1, X)$: the Foundations formula, written with $\mathbb{E}$.]{.tiny .muted}
 :::
 
 ::: {.notes}
@@ -1471,14 +1892,14 @@ Give the room a minute per question, ideally discussing in pairs before clicking
 
 <details class="answer"><summary>Show the answer</summary>
 
-The ATT averages over the patients who got A (4–7), so you need their missing $Y(0)$ cells: four [?]{.q}. Their $Y(1)$ are seen (1, 1, 0, 0: mean 0.5); in the god's-eye table their $Y(0)$ are all 0, so $\text{ATT} = 0.5 - 0 = 0.5$.
+The ATT averages over the patients who got A (4–7), so you need their missing $Y(0)$ cells: four [?]{.q}. Their $Y(1)$ are seen (1, 1, 0, 0: mean 0.5); in the 8-patient table their $Y(0)$ are all 0, so $\text{ATT} = 0.5 - 0 = 0.5$.
 
 </details>
 
 ::: {.notes}
 Read the five lines and pause on the last one: the theory so far says "condition on the right X", but it does not tell us which X is right. Adding the wrong covariate can create bias rather than remove it. That is the job of the next section, on causal graphs.
 
-Test-yourself answer: the ATT averages the effect over the treated patients (4–7, who got A), so we need their missing Y(0) cells — four question marks. Their Y(1) values are observed (1, 1, 0, 0, mean 0.5) and, from the god's-eye table, their Y(0) values are all 0, so ATT = 0.5 − 0 = 0.5.
+Test-yourself answer: the ATT averages the effect over the treated patients (4–7, who got A), so we need their missing Y(0) cells — four question marks. Their Y(1) values are observed (1, 1, 0, 0, mean 0.5) and, from the 8-patient table, their Y(0) values are all 0, so ATT = 0.5 − 0 = 0.5.
 :::
 
 # Causal Graphs and Structural Models {#causal-graphs .section-title background-color="#14213d"}
@@ -1550,7 +1971,7 @@ Read the kidney-stone graph aloud: doctors look at the stone size X before choos
 An SCM has three ingredients:
 
 1. the variables we model (here $X$, $T$, $Y$);
-2. background factors $U$ with a distribution $P(U)$: everything we leave out of the model;
+2. background factors $U_X, U_T, U_Y$ with a distribution $P(U)$: each variable's own unrecorded causes;
 3. one assignment per modeled variable $V$, ${V := f_V(\mathrm{pa}_V, U_V)}$, where $\mathrm{pa}_V$ are the **parents** (direct causes) of $V$.
 :::
 :::
@@ -1567,7 +1988,7 @@ ${P(x, t, y) = P(x)\,P(t \mid x)\,P(y \mid t, x)}$
 ::::
 
 ::: {.block .intuition data-title="In plain words"}
-Each line is a **mechanism**: read ":=" as "is produced by", not as an equation to rearrange; its arguments are the arrows into $V$. With independent background factors (no hidden common cause: no "red arrow"), the joint distribution **factorizes along the graph**: one factor per variable, given its parents.
+Each line is a **mechanism**: read ":=" as "is produced by"; its arguments are the arrows into $V$. With independent background factors (no "red arrow"), the joint distribution **factorizes along the graph**, one **separate mechanism** per factor, so an intervention can swap one and keep the rest (next slide).
 :::
 
 ::: {.notes}
@@ -1717,7 +2138,7 @@ This widget is the previous slide's formula, made physical. In the seeing world 
 | | **Seeing**: the world as it was | **Doing**: the world under $\operatorname{do}(T{=}1)$ |
 |:--|:--|:--|
 | Who sets $T$? | the doctors: $T := f_T(X, U_T)$ | we do: $T := 1$ for everyone |
-| The data | only the rows with $T = 1$ | every row, with the $T$ column rewritten to 1 |
+| The data | only the rows with $T = 1$ | every row, $T$ rewritten to 1 **and $Y$ replaced by $Y(1)$**, mostly unseen |
 | The graph | arrow $X \to T$ kept | arrows into $T$ cut |
 | Probability | $P(Y{=}1 \mid T{=}1) = 78.0\,\%$ | $P(Y{=}1 \mid \operatorname{do}(T{=}1)) = 83.3\,\%$ |
 | Potential outcomes | $\mathbb{E}[Y(1) \mid T{=}1]$: A's patients only | $\mathbb{E}[Y(1)]$: everyone |
@@ -1780,7 +2201,7 @@ This is a consolidation slide: no new ideas, just the connections. Students have
 | … after conditioning on the middle variable? | no — path **blocked** | no — path **blocked** | **yes — path opened** |
 :::
 
-[Every path in every DAG is built from these three pieces. The first two behave the way intuition expects; the collider is the one that surprises people.]{.small}
+[**Conditioning** on a variable = holding it fixed: looking within one level of it, adding it to a regression, or keeping only units with certain values of it. Every path in every DAG is built from these three pieces; the collider is the one that surprises people.]{.small}
 
 ::: {.notes}
 Conditioning means holding the middle variable fixed: stratifying on it, adjusting for it in a regression, or selecting only certain values of it. Chain: once you know the tar level, smoking tells you nothing more about cancer — and that is bad news if you wanted smoking's effect, because the effect runs through tar. Fork: on days with the same weather, ice-cream sales tell you nothing about drownings — conditioning on a confounder removes the spurious association, which is exactly what we want. Collider: talent and looks are unrelated in the population, but once you know someone is famous, learning they have little talent tells you they must be very good-looking. Next slide makes the collider concrete.
@@ -1843,9 +2264,69 @@ Analyzing only survivors, only hospitalized patients, or only people who answere
 Flip the toggle. The navy regression line through everyone is flat; the orange line through the famous slopes down. Nothing causal connects talent and looks — the association is manufactured by selection. Berkson (1946) noticed the same thing in hospital data: two unrelated diseases both send people to hospital, so among inpatients they look negatively related. The lesson for causal inference: filtering or conditioning on a common effect of T and Y biases the estimate, and it can happen silently, through how the sample was collected.
 :::
 
+## Collider bias in real data: the obesity paradox {.smaller .case data-menu-title="Case: obesity paradox"}
+
+[Health · USA · NHANES III, 17,636 adults]{.casetag}
+
+:::: {.columns}
+::: {.column width="52%"}
+Among **all** adults, obesity raised the risk of death (risk ratio **1.24**). Among adults **with heart disease**, obese patients died *less* often: risk ratio **0.79** (95 % CI 0.68–0.91). Should cardiologists tell heart patients to gain weight?
+
+**Your turn:** name $T$, $Y$, $X$ and $U$, and find the collider.
+
+```{ojs}
+viewof opQ = Inputs.radio(["Obesity protects heart patients", "Heart disease is a collider: selecting on it creates the paradox", "Heart disease is a confounder we should adjust for"], {value: null})
+```
+```{ojs}
+quiz(opQ, "Heart disease is a collider: selecting on it creates the paradox", {
+  "Obesity protects heart patients": "Possible, but the same reversal appears even if obesity is harmful for everyone: look at what causes heart disease.",
+  "Heart disease is a collider: selecting on it creates the paradox": "Obesity → heart disease ← other causes (genes, diet history, smoking) → death. Among heart patients, the thin ones must have got heart disease from something else, and those other causes also kill. Exactly the talent–looks–fame picture.",
+  "Heart disease is a confounder we should adjust for": "It comes *after* obesity and is partly caused by it, so it isn't a confounder. Stratifying on it opens a path."})
+```
+:::
+::: {.column width="48%"}
+```{=html}
+<svg viewBox="0 0 460 250" width="100%" style="font-family:'Source Sans 3',sans-serif;font-size:18px" role="img" aria-label="Obesity points to heart disease and to death; an unrecorded U points to heart disease and to death; heart disease is boxed because we select on it, which links obesity and U">
+  <defs><marker id="opAh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#14213d"/></marker>
+  <marker id="opAhG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6478"/></marker></defs>
+  <rect x="150" y="92" width="140" height="54" rx="6" fill="#f8e3cf" stroke="#c8742b" stroke-width="3"/>
+  <g stroke-width="2.2" fill="#eef1f7" stroke="#14213d"><rect x="10" y="200" width="130" height="40" rx="20"/><rect x="320" y="200" width="130" height="40" rx="20"/></g>
+  <rect x="300" y="10" width="150" height="40" rx="20" fill="#fff" stroke="#5b6478" stroke-width="2.2" stroke-dasharray="6 5"/>
+  <g stroke-width="2.4" fill="none">
+    <line x1="90" y1="200" x2="178" y2="149" stroke="#14213d" marker-end="url(#opAh)"/>
+    <line x1="140" y1="220" x2="316" y2="220" stroke="#14213d" marker-end="url(#opAh)"/>
+    <line x1="330" y1="50" x2="266" y2="89" stroke="#5b6478" marker-end="url(#opAhG)"/>
+    <line x1="385" y1="50" x2="385" y2="196" stroke="#5b6478" marker-end="url(#opAhG)"/>
+  </g>
+  <path d="M40 198 C 40 60, 120 30, 296 30" fill="none" stroke="#d1495b" stroke-width="2.4" stroke-dasharray="6 5"/>
+  <g fill="#14213d" text-anchor="middle" dominant-baseline="central">
+    <text x="75" y="220">Obesity (T)</text><text x="385" y="220">Death (Y)</text><text x="220" y="110">Heart disease</text>
+    <text x="375" y="30" fill="#5b6478" font-size="16">U: genes, diet history</text>
+    <text x="220" y="131" font-size="13" fill="#c8742b">we only look here</text>
+    <text x="175" y="68" font-size="14" fill="#d1495b">link created inside the box</text>
+  </g>
+</svg>
+```
+
+<details class="answer"><summary>Roles and the fix</summary>
+
+**Roles.** $T$ = obesity · $Y$ = death · $X$ = age, sex, smoking · $U$ = genes, diet history, other unmeasured causes of heart disease · **heart disease = collider** ($C$).
+
+**Fix:** don't select on the collider. Ask the question in everyone (RR **1.24**), or measure the other causes of heart disease and adjust for them. Restricting to people *without* heart disease (RR **1.30**) also selects on the collider, only less severely.
+
+</details>
+:::
+::::
+
+[Banack & Kaufman (2014), *Preventive Medicine* 62.]{.realdata}
+
+::: {.notes}
+This is the collider slide with real data. Banack and Kaufman used NHANES III (17,636 adults). Obesity's adjusted risk ratio for death was 1.24 in the general population and 1.30 among people without cardiovascular disease, but 0.79 among people with cardiovascular disease: an "obesity paradox". Their explanation is collider stratification bias. Heart disease is caused by obesity and by other factors, such as smoking or genes, that also cause death. Among people who have heart disease, a non-obese patient is more likely to have got it from one of those other causes, so within this group thinness is associated with the other, deadly causes. That is the same logic as talent and looks among the famous. Similar paradoxes appear for diabetes (Carnethon et al. 2012: normal-weight adults with new-onset diabetes had about twice the mortality of overweight or obese ones, HR 2.08). The lesson: "among patients with disease D" is a selection, and if the exposure causes D, the selection is on a collider. Point students back to the weight case in Foundations: there, reverse causation and confounding by smoking produced the paradox; here, it is selection.
+:::
+
 ## d-separation: reading independence off the graph
 
-A path between two variables (say $T$ and $Y$) is **blocked** by a set $S$ of variables we condition on (a new letter: $S$ can be any set, for example $S = \{\text{stone size}\}$) if it contains
+A **path** between $T$ and $Y$ is any route through the graph along arrows, **ignoring their direction** ($T \leftarrow X \to Y$ counts). Let $S$ be the set of variables we condition on (e.g. $S = \{X\}$). A path is **blocked** by $S$ if it contains
 
 - a chain $\to V \to$ or a fork $\leftarrow V \to$ whose middle variable $V$ **is in** $S$, or
 - a collider $\to V \leftarrow$ such that **neither $V$ nor any descendant of $V$** is in $S$ (a *descendant* of $V$ is anything $V$ causes, directly or indirectly).
@@ -1853,7 +2334,7 @@ A path between two variables (say $T$ and $Y$) is **blocked** by a set $S$ of va
 $T$ and $Y$ are **d-separated** by $S$ if *every* path between them is blocked.
 
 ::: {.block .theorem data-title="Theorem 7 (d-separation implies independence)"}
-If $T$ and $Y$ are d-separated by $S$ in the graph $G$, then $T \perp\!\!\!\perp Y \mid S$ in every distribution compatible with $G$.
+If $T$ and $Y$ are d-separated by $S$ in the graph $G$, then $T \perp\!\!\!\perp Y \mid S$ in every distribution generated by an SCM with graph $G$ (independent background factors, as on the SCM slide).
 :::
 
 ::: {.block .intuition data-title="In plain words"}
@@ -1942,7 +2423,7 @@ Suggested sequence: start on Chain — the cloud is tilted (T really affects Y t
 
 ## The backdoor criterion
 
-A **backdoor path** from $T$ to $Y$ is any path that starts with an arrow **into** $T$ ($T \leftarrow \cdots$). It carries association that is not causation.
+A **backdoor path** from $T$ to $Y$ is a path (arrows in either direction) whose first arrow points **into** $T$ ($T \leftarrow \cdots$). If it is open, it carries association that is not causation.
 
 ::: {.block data-title="Definition 8 (Backdoor criterion)"}
 A set $S$ of observed variables satisfies the backdoor criterion for $(T, Y)$ if
@@ -1973,8 +2454,8 @@ $$P(y \mid \operatorname{do}(t)) = \sum_x P(y \mid t, x)\, P(x).$$
 **Compare treated and untreated within each level of $X$, then average over the whole population's $X$.** Everything on the right is observable: the causal question has become a statistical one.
 :::
 
-- Kidney stones, $X$ = stone size: this is the standardization we did by hand, **+5.4 pp** for A.
-- It guarantees conditional ignorability, $(Y(0), Y(1)) \perp\!\!\!\perp T \mid X$, and justifies regression, IPW and matching.
+- This is the "doing" formula from *Comparing like with like*. What is new: the criterion tells you **which** $X$ makes it valid. Kidney stones, $X$ = stone size: **+5.4 pp** for A.
+- In potential-outcome language it delivers conditional ignorability, $(Y(0), Y(1)) \perp\!\!\!\perp T \mid X$. Section 4's estimators (regression, weighting, matching) all rest on it.
 
 ::: {.notes}
 Callback to the opening hospital example: "were they already sicker?" is exactly the back door T ← severity → Y, and this formula is how you close it. For continuous X the sum becomes an integral. Point out that we have now derived the same formula three ways: by intuition (compare like with like), from potential outcomes (the identification theorem), and from the graph (truncated factorization plus the backdoor criterion). That convergence is the reassurance that these frameworks agree. The practical payoff: ignorability was an assumption stated in the abstract; the backdoor criterion lets you argue for it with an explicit story that colleagues can criticize arrow by arrow. Regression, IPW and matching are the estimators of Section 4.
@@ -1988,8 +2469,8 @@ Callback to the opening hospital example: "were they already sicker?" is exactly
 | **Confounder** $X$ | $T \leftarrow X \to Y$ | ✓ yes | closes an open back door |
 | **Mediator** $M$ | $T \to M \to Y$ | ✗ no | blocks part of the effect you want (overadjustment) |
 | **Collider** $C$ | $T \to C \leftarrow Y$ | ✗ no | opens a spurious path (collider bias) |
-| **Pre-treatment collider** $C$ | $T \leftarrow U_1 \to C \leftarrow U_2 \to Y$ | ✗ no | *M-bias* (from the M shape): opens a path via $U_1$ and $U_2$ |
-| **Cause of $T$ only** $Z$ | $Z \to T \to Y$ | no need | adds variance; can amplify unmeasured confounding |
+| **Pre-treatment collider** $C$ | $T \leftarrow U_1 \to C \leftarrow U_2 \to Y$ | ✗ no | *M-bias* (named for the M the graph makes with $U_1, U_2$ drawn on top, not for a mediator): adjusting for $C$ opens the path |
+| **Cause of $T$ only** $Z$ | $Z \to T \to Y$ | no need | adds variance; and if some $U$ still confounds $T$ and $Y$, adjusting for $Z$ makes that bias **larger** |
 :::
 
 - **Mediator:** for a stroke drug that lowers blood pressure, comparing patients with equal *post-treatment* pressure hides that part of its effect.
@@ -2068,13 +2549,14 @@ viewof grQZ = Inputs.radio(grOpts, {label: "Z · doctor on call", value: null})
     ["M", grQM, "Must not adjust", "a mediator (a descendant of T): conditioning blocks part of the effect."],
     ["C", grQC, "Must not adjust", "a collider: T → C ← Y. Even analyzing only those who came back opens a spurious path."],
     ["W", grQW, "Optional", "affects only Y, so no back door runs through it. Adjusting is unbiased and usually sharpens the estimate."],
-    ["Z", grQZ, "Optional", "affects only T, so it is not needed. Better left out: it adds variance and can amplify bias from unmeasured confounders."]
+    ["Z", grQZ, "Optional", "affects only T, so it is not needed; adjusting adds no bias by itself. Usually better left out, though: it adds variance and can amplify bias from unmeasured confounders.", "Must not adjust"]
   ];
   const done = items.filter(d => d[1] != null);
   if (!done.length) return html`<div class="readout quiz">Make a call for each variable to see feedback.</div>`;
-  const ok = done.filter(d => d[1] === d[2]).length;
+  const right = d => d[1] === d[2] || d[1] === d[4];
+  const ok = done.filter(right).length;
   return html`<div class="readout quiz ${ok === done.length ? "good" : "bad"}">
-    ${done.map(d => `<div>${d[1] === d[2] ? `✓ <b>${d[0]}: ${d[2].toLowerCase()}</b>` : `✗ <b>${d[0]}: the answer is “${d[2].toLowerCase()}”</b>`} — ${d[3]}</div>`).join("")}
+    ${done.map(d => `<div>${right(d) ? `✓ <b>${d[0]}: ${d[2].toLowerCase()}</b>` : `✗ <b>${d[0]}: the answer is “${d[2].toLowerCase()}”</b>`} — ${d[3]}</div>`).join("")}
     <div style="margin-top:4px"><b>${ok} of ${done.length}</b> correct${done.length < 5 ? " so far" : ""}.</div>
   </div>`;
 }
@@ -2314,13 +2796,13 @@ $$Y = \alpha + \beta_T\, T + X^\top \beta + \varepsilon$$
 [We call the coefficient $\beta_T$, not $\tau$: whether it equals the ATE $\tau$ is exactly the question.]{.small .muted}
 
 - $\hat\beta_T$ compares treated and untreated units **with the same $X$**, using the linear model to line them up.
-- Kidney stones: success on $T$ plus a large-stone dummy gives $\hat\beta_T = 5.4$ pp.
+- Kidney stones: OLS of success (0/1) on $T$ and a large-stone dummy. With a 0/1 outcome this is a *linear probability model*, so coefficients are differences in success rates: $\hat\beta_T = 5.4$ pp.
 
 ::: {.block .intuition data-title="In plain words"}
 *If* ignorability holds given $X$, comparing units with the same $X$ is fair. Regression makes that comparison with a formula instead of by splitting the data into strata, but it **cannot tell you** whether ignorability holds: that comes from the graph.
 :::
 
-[When effects vary, $\hat\beta_T$ weights each group by its size × $e(x)(1 - e(x))$, not by its size alone. Kidney stones: 5.38 vs the ATE's 5.37, close; it can be far off. **g-computation** (next) targets the ATE directly.]{.small .muted}
+[Catch: when effects differ between strata, $\hat\beta_T$ over-weights strata where treatment is split near 50/50 (weight ∝ size × $e(x)(1 - e(x))$), so it is not the population average. Kidney stones: 5.38 vs the ATE's 5.37, close; it can be far off. **g-computation** (next) targets the ATE directly.]{.small .muted}
 
 ::: {.notes}
 With a 0/1 outcome, OLS is a linear probability model: its coefficients are differences in success rates.
@@ -2563,6 +3045,7 @@ Optional slide. Every step uses something students already know. Line 1: for tre
 
 :::: {.columns}
 ::: {.column width="42%"}
+- Simulation: $X_1, X_2 \sim \mathcal N(0,1)$; $P(T{=}1 \mid X) = \text{expit}(\gamma(0.7X_1 + 0.9X_2))$, where $\text{expit}(z) = 1/(1+e^{-z})$ is the logistic function. $\gamma = 0$: a coin flip; large $\gamma$: $X$ nearly decides $T$.
 - If some units have $\hat e(X)$ near 0 or 1, their weights $1/\hat e$ or $1/(1-\hat e)$ are **huge**: a few units dominate the estimate and its variance explodes. This is a *near*-violation of positivity.
 - **Diagnose** with three numbers and one plot: the histogram of $\hat e$ in each group (do they overlap?), the largest weight, and the **effective sample size**
   $$\text{ESS} = \frac{\big(\sum_i w_i\big)^2}{\sum_i w_i^2},$$
@@ -2798,7 +3281,7 @@ labND = debounce(viewof labN)
 60 simulated datasets, true effect $\tau = 2$:<br>
 $T \sim \text{Bernoulli}\big(\text{expit}(\gamma\,(0.7X_1 + 0.9X_2))\big)$<br>
 $Y = 1 + 2T + X_1 + 1.5X_2 + \varepsilon$<br>
-**Bias** = average estimate − 2 (systematic error) · **SD** = spread across datasets (noise)
+expit$(z) = 1/(1+e^{-z})$, the logistic function · **Bias** = average estimate − 2 (systematic error) · **SD** = spread across datasets (noise)
 :::
 
 ```{ojs}
@@ -3037,13 +3520,15 @@ Our **+5.4 pp** rests on "stone size is the only confounder", which the data can
 
 :::: {.columns}
 ::: {.column width="48%"}
-**Step 1: switch to a risk ratio.** Adjusted success: A 83.3 %, B 77.9 %, so adjusted **failure** is 16.7 % vs 22.1 %. We use failure, B ÷ A (success, A ÷ B = 1.07, gives E-value 1.34: the ratios aren't reciprocals, so always say which you used):
+**Step 1: turn the effect into a risk ratio above 1.** The E-value is defined for a ratio, not a difference. Adjusted success: A 83.3 %, B 77.9 %, so adjusted **failure** is 16.7 % vs 22.1 %, and RR = B ÷ A:
 
 | Adjusted for stone size | Failure risk |
 |:--|:--:|
 | A (open) | 16.7 % |
 | B (keyhole) | 22.1 % |
 | **Risk ratio (RR) = B ÷ A** | **1.32**: B fails 1.32× as often |
+
+[Using success instead (A ÷ B = 83.3 / 77.9 = 1.07) gives E-value 1.34. The two ratios are not reciprocals, so always say which outcome you used.]{.tiny .muted}
 :::
 ::: {.column width="52%"}
 ::: {.block .intuition data-title="Step 2: the E-value (VanderWeele & Ding 2017)"}
@@ -3315,7 +3800,7 @@ Why does TWFE go wrong? A unit treated in 2015 serves as a "control" for a unit 
   </g>
   <g fill="#5b6478" text-anchor="middle" font-size="17">
     <text x="400" y="4">unmeasured (e.g. ambition)</text>
-    <text x="70" y="196">drafted</text><text x="260" y="196">served</text><text x="530" y="196">earnings</text>
+    <text x="70" y="196">draft-eligible</text><text x="260" y="196">served</text><text x="530" y="196">earnings</text>
   </g>
   <g fill="#d1495b" text-anchor="middle" font-size="17" font-weight="600">
     <text x="300" y="234">✗ no direct path from Z to Y</text>
@@ -3324,7 +3809,7 @@ Why does TWFE go wrong? A unit treated in 2015 serves as a "control" for a unit 
 ```
 
 ::: {.block .example data-title="Example: the Vietnam-era draft lottery (Angrist 1990)"}
-A lottery on birth dates decided who could be **drafted**; being drafted is the instrument $Z$. Comparing drafted vs. non-drafted men — not veterans vs. non-veterans — avoids "who volunteers?" confounding.
+A lottery on birth dates gave each man a draft number; a low number made him **draft-eligible**. Eligibility is the instrument $Z$ (actual induction was not random: medical exams, deferments). Comparing eligible vs. ineligible men — not veterans vs. non-veterans — avoids "who volunteers?" confounding.
 :::
 :::
 ::: {.column width="46%"}
@@ -3337,7 +3822,7 @@ The variation in $T$ caused by $Z$ is then "clean": a randomized experiment hidd
 ::::
 
 ::: {.notes}
-Make the logic concrete: veterans and non-veterans differ in many unmeasured ways, so comparing their earnings is confounded. But the lottery was literally random, so drafted and non-drafted men are comparable on everything, including U. If being drafted affects earnings at all, it must be because it changed who served. The red dashed arrow is the crucial thing that must be absent. A student might ask whether that's true here: some men stayed in college to avoid the draft, which would be a path from Z to Y not through T. That's exactly the kind of argument IV papers have to fight about.
+Make the logic concrete: veterans and non-veterans differ in many unmeasured ways, so comparing their earnings is confounded. But the lottery was literally random, so eligible and ineligible men are comparable on everything, including U. If being draft-eligible affects earnings at all, it must be because it changed who served. The red dashed arrow is the crucial thing that must be absent. A student might ask whether that's true here: some men stayed in college to avoid the draft, which would be a path from Z to Y not through T. That's exactly the kind of argument IV papers have to fight about.
 :::
 
 ## Instrumental variables: the four conditions
@@ -3359,25 +3844,25 @@ Relevance is easy to check. **Exclusion** is where IV analyses succeed or fail: 
 :::
 
 ::: {.notes}
-The new idea here is potential treatments: T(z = 1) is whether you would serve if drafted, T(z = 0) whether you would serve if not drafted. Point at the parentheses rule: the argument is always the value that is set, so Y(t) sets T and T(z) sets Z. Writing z = 1 inside avoids confusing T(z = 1) with the potential outcome Y(1). Monotonicity says nobody does the opposite of what the nudge suggests. Go down the "checkable?" column: this is honest bookkeeping about which assumptions the data can support and which rest on argument. A good IV paper spends most of its pages defending exclusion.
+The new idea here is potential treatments: T(z = 1) is whether you would serve if draft-eligible, T(z = 0) whether you would serve if not eligible. Point at the parentheses rule: the argument is always the value that is set, so Y(t) sets T and T(z) sets Z. Writing z = 1 inside avoids confusing T(z = 1) with the potential outcome Y(1). Monotonicity says nobody does the opposite of what the nudge suggests. Go down the "checkable?" column: this is honest bookkeeping about which assumptions the data can support and which rest on argument. A good IV paper spends most of its pages defending exclusion.
 :::
 
 ## Who does IV tell us about? Compliers {.smaller}
 
 :::: {.columns}
 ::: {.column width="50%"}
-Sort people by how their treatment responds to being drafted ($Z{=}1$):
+Sort people by how their treatment responds to being draft-eligible ($Z{=}1$):
 
-| Type | $T(z{=}0)$: not drafted | $T(z{=}1)$: drafted | In words |
+| Type | $T(z{=}0)$: not eligible | $T(z{=}1)$: draft-eligible | In words |
 |:--|:-:|:-:|:--|
-| **Complier** | 0 | 1 | serves only if drafted |
+| **Complier** | 0 | 1 | serves only if draft-eligible |
 | Always-taker | 1 | 1 | volunteers anyway |
 | Never-taker | 0 | 0 | exempt either way |
 | Defier | 1 | 0 | ruled out by monotonicity |
 
 Always- and never-takers ignore $Z$, so by exclusion $Z$ cannot change their $Y$ either. **All** of $Z$'s effect on $Y$ flows through the compliers.
 
-Under monotonicity the denominator below is exactly the **share of compliers**: $\mathbb{E}[T \mid Z{=}1] - \mathbb{E}[T \mid Z{=}0] = P(\text{complier})$, because always-takers serve either way and there are no defiers.
+Under monotonicity the denominator of Theorem 16 is exactly the **share of compliers**: $\mathbb{E}[T \mid Z{=}1] - \mathbb{E}[T \mid Z{=}0] = P(\text{complier})$, because always-takers serve either way and there are no defiers.
 :::
 ::: {.column width="50%"}
 ::: {.block .theorem data-title="Theorem 16 (LATE; Imbens & Angrist, 1994)"}
@@ -3386,7 +3871,7 @@ $$\frac{\mathbb{E}[Y \mid Z=1] - \mathbb{E}[Y \mid Z=0]}{\mathbb{E}[T \mid Z=1] 
 :::
 
 ::: {.block .intuition data-title="In plain words"}
-**Numerator:** the effect of being *drafted* on earnings. **Denominator:** the share of men the draft moved into service (the compliers). Dividing rescales "effect per drafted man" into "effect per man who served because of the draft". *Illustration:* if being drafted lowers average earnings by \$400 and raises the chance of serving by 0.20, the effect for compliers is −\$400&nbsp;/&nbsp;0.20&nbsp;=&nbsp;−\$2,000.
+**Numerator:** the effect of being *draft-eligible* on earnings. **Denominator:** the share of men eligibility moved into service (the compliers). Dividing rescales "effect per draft-eligible man" into "effect per man who served because of eligibility". *Illustration:* if being draft-eligible lowers average earnings by \$400 and raises the chance of serving by 0.20, the effect for compliers is −\$400&nbsp;/&nbsp;0.20&nbsp;=&nbsp;−\$2,000.
 :::
 :::
 ::::
@@ -3394,7 +3879,7 @@ $$\frac{\mathbb{E}[Y \mid Z=1] - \mathbb{E}[Y \mid Z=0]}{\mathbb{E}[T \mid Z=1] 
 IV estimates the **local** average treatment effect (LATE) for compliers — not the ATE. Always ask: *who are the compliers, and do I care about them?*
 
 ::: {.notes}
-The ratio is called the Wald estimator. Walk the illustration slowly: 400 dollars averaged over everyone drafted, but only 20 percent of them actually changed their behavior, so the effect per person who changed must be five times bigger. The numbers are illustrative, not Angrist's estimates. Why is the denominator the complier share? Among drafted men, the ones who serve are always-takers plus compliers; among non-drafted men, only always-takers serve (there are no defiers). Subtracting leaves the compliers. Stress the "local": volunteers (always-takers) might have very different returns to service, and IV tells us nothing about them.
+The ratio is called the Wald estimator. Walk the illustration slowly: 400 dollars averaged over everyone draft-eligible, but only 20 percent of them actually changed their behavior, so the effect per person who changed must be five times bigger. The numbers are illustrative, not Angrist's estimates. Why is the denominator the complier share? Among draft-eligible men, the ones who serve are always-takers plus compliers; among ineligible men, only always-takers serve (there are no defiers). Subtracting leaves the compliers. Stress the "local": volunteers (always-takers) might have very different returns to service, and IV tells us nothing about them.
 :::
 
 ## Instrumental variables, live: divide by the compliers {.smaller data-menu-title="IV: live"}
@@ -3405,10 +3890,10 @@ The ratio is called the Wald estimator. Walk the illustration slowly: 400 dollar
 viewof ivC = Inputs.range([0.02, 0.6], {value: 0.2, step: 0.01, label: "Share of compliers (draft moves them)"})
 viewof ivG = Inputs.range([0, 10], {value: 4, step: 0.5, label: "Volunteers' head start ($k/yr)"})
 viewof ivTau = Inputs.range([-5, 5], {value: -2, step: 0.5, label: "True effect of serving ($k/yr)"})
-viewof ivEx = Inputs.toggle({label: "Exclusion fails: being drafted itself costs $0.5k/yr", value: false})
+viewof ivEx = Inputs.toggle({label: "Exclusion fails: being draft-eligible itself costs $0.5k/yr", value: false})
 ```
 
-[15 % always-takers (volunteers), the rest never-takers. Volunteers would earn more **anyway**: that is the unmeasured $U$. The draft lottery $Z$ is a fair coin.]{.small .muted}
+[15 % always-takers (volunteers), the complier share you set, and the rest never-takers. Volunteers would earn more **anyway**: that is the unmeasured $U$. The draft lottery $Z$ is a fair coin.]{.small .muted}
 
 **Try:** (1) Raise the head start: which bar moves, and which stays put? (2) Tick **Exclusion fails**. (3) Keep it ticked and drag the complier share down to 0.02.
 :::
@@ -3416,7 +3901,7 @@ viewof ivEx = Inputs.toggle({label: "Exclusion fails: being drafted itself costs
 ```{ojs}
 iv = {
   const a = 0.15, c = ivC, n = 1 - a - c, d = ivEx ? -0.5 : 0, base = 30;
-  // [share, T if not drafted, T if drafted, Y(0) mean]
+  // [share, T if not eligible, T if draft-eligible, Y(0) mean]
   const types = [[a, 1, 1, base + ivG], [c, 0, 1, base], [n, 0, 0, base]];
   let s = {t1: 0, y1: 0, t0: 0, y0: 0, z1: 0, z0: 0, tz1: 0, tz0: 0};
   for (const [p, t0, t1, m] of types) for (const z of [0, 1]) {
@@ -3430,14 +3915,14 @@ iv = {
 Plot.plot({
   width: 720, height: 240, marginLeft: 220, marginRight: 30, clip: true,
   x: {domain: [-8, 6], label: "$k per year", grid: true},
-  y: {label: null, domain: ["Naive: veterans − non-veterans", "Numerator: drafted − not drafted", "IV = numerator ÷ complier share", "Truth for compliers"]},
+  y: {label: null, domain: ["Naive: veterans − non-veterans", "Numerator: eligible − not eligible", "IV = numerator ÷ complier share", "Truth for compliers"]},
   marks: [
     Plot.barX([
-      {k: "Naive: veterans − non-veterans", v: iv.naive}, {k: "Numerator: drafted − not drafted", v: iv.itt},
+      {k: "Naive: veterans − non-veterans", v: iv.naive}, {k: "Numerator: eligible − not eligible", v: iv.itt},
       {k: "IV = numerator ÷ complier share", v: iv.wald}, {k: "Truth for compliers", v: ivTau}],
       {y: "k", x: "v", fill: d => d.k.startsWith("Truth") ? "#2e8b57" : d.k.startsWith("IV") ? "#c8742b" : "#9aa3b5"}),
     ...[[d => d.v >= 0, 20], [d => d.v < 0, -20]].map(([keep, dx]) => Plot.text([
-      {k: "Naive: veterans − non-veterans", v: iv.naive}, {k: "Numerator: drafted − not drafted", v: iv.itt},
+      {k: "Naive: veterans − non-veterans", v: iv.naive}, {k: "Numerator: eligible − not eligible", v: iv.itt},
       {k: "IV = numerator ÷ complier share", v: iv.wald}, {k: "Truth for compliers", v: ivTau}].filter(keep),
       {y: "k", x: d => Math.max(-7.4, Math.min(5.4, d.v)), text: d => d.v.toFixed(2), dx, fontWeight: 600})),
     Plot.ruleX([0])
@@ -3457,7 +3942,7 @@ html`<div class="readout">
 ::::
 
 ::: {.notes}
-This widget computes exact population averages (no sampling noise) for a draft lottery with three types of men. Defaults reproduce the slide before: 20 % compliers and a true effect of −$2,000 a year, so the numerator is −$400 and IV gives −$2,000. Three experiments. (1) Raise the volunteers' head start: the naive veteran-versus-non-veteran comparison moves a lot, because volunteers would earn more anyway, but the IV bar does not move at all. The lottery is random, so U is balanced between drafted and non-drafted men. (2) Turn on the exclusion violation: being drafted itself costs $500 a year (for example, men who stayed in college to avoid the draft changed their careers). IV now credits that to military service, with bias −0.5 divided by the complier share. (3) Keep the violation on and drag the complier share down toward 0.02: the bias explodes. That is why weak instruments are dangerous: dividing by a small number magnifies any flaw in the numerator.
+This widget computes exact population averages (no sampling noise) for a draft lottery with three types of men. Defaults reproduce the slide before: 20 % compliers and a true effect of −$2,000 a year, so the numerator is −$400 and IV gives −$2,000. Three experiments. (1) Raise the volunteers' head start: the naive veteran-versus-non-veteran comparison moves a lot, because volunteers would earn more anyway, but the IV bar does not move at all. The lottery is random, so U is balanced between eligible and ineligible men. (2) Turn on the exclusion violation: being draft-eligible itself costs $500 a year (for example, men who stayed in college to avoid the draft changed their careers). IV now credits that to military service, with bias −0.5 divided by the complier share. (3) Keep the violation on and drag the complier share down toward 0.02: the bias explodes. That is why weak instruments are dangerous: dividing by a small number magnifies any flaw in the numerator.
 :::
 
 ## Instrumental variables in practice {.smaller .deeper}
@@ -3695,13 +4180,434 @@ quiz(dzQ4, "Synthetic control", {
 Give students a minute in pairs. Question 1 is a real guideline threshold (LDL of 190 mg/dL); in practice doctors don't follow it perfectly, so the analysis would be a fuzzy RDD, but the design is still regression discontinuity. Question 3 is a randomized experiment with imperfect compliance, the textbook IV setting: comparing winners with losers gives the intention-to-treat effect, and dividing by the difference in enrollment gives the complier effect. Question 4 could be done as DiD, but with one treated unit and many donors, synthetic control's weighting makes the parallel-trends idea more believable.
 :::
 
+## Casebook: real programs, real problems, real fixes {.smaller data-menu-title="Casebook: overview"}
+
+Governments rarely flip coins, and they rarely record everything that drove who got a program. Each case on the next slides has one problem and one fix. **For each: name $T$, $Y$ and the threat, pick the design, then open the answer.**
+
+::: {.compact style="font-size: 0.98em"}
+| | Country | Program or decision | The question |
+|:--|:--|:--|:--|
+| 1 | Colombia | PACES secondary-school vouchers, by lottery | Do vouchers keep poor students in school? |
+| 2 | Colombia | *Ser Pilo Paga* university scholarships | Does aid get top poor students into good universities? |
+| 3 | Colombia vs. Mexico | *Familias en Acción* vs. PROGRESA cash transfers | Does paying families raise school enrollment? |
+| 4 | UK | *Eat Out to Help Out*, August 2020 | Did discounted meals spread COVID-19? |
+| 5 | UK | Sure Start children's centres | Do early-years centres keep children out of hospital? |
+| 6 | UK (Scotland) | Smoking ban in public places, 2006 | Did heart attacks fall? |
+| 7 | UK | Soft Drinks Industry Levy, 2018 | Did a sugar tax reduce childhood obesity? |
+| 8 | France | Job-search coaching for young graduates | Does coaching create jobs, or reshuffle them? |
+| 9 | Germany | *Elterngeld* parental benefit, 2007 | Does paid parental leave change mothers' work? |
+| 10 | Germany | National minimum wage, 2015 | Did it cost jobs? |
+| 11 | Germany | Reunification, 1990 | What did it cost West Germany? |
+| 12 | Euro area | ECB corporate bond buying, 2016 | Did it lower firms' borrowing costs? |
+| 13 | USA | Rolling out an AI assistant to support agents | How much does it raise productivity? |
+:::
+
+::: {.notes}
+This is the map for the casebook. Every case is a published study with real data; the citation is at the bottom of each slide. The format is the same throughout: a short story, a question to answer with a click, and a hidden answer with what the study found. Use them as a pair exercise: give pairs one slide each, five minutes, then have them explain their case to the room in the four-question format from Foundations (T, Y, X, U, then what goes wrong and what fixes it). Several cases are deliberately paired: Colombia and Mexico solved the same problem with and without a coin; Germany shows three different designs on three different questions.
+:::
+
+## Colombia: vouchers by lottery, scholarships by cutoff {.smaller .case data-menu-title="Casebook: Colombia I"}
+
+:::: {.columns}
+::: {.column width="50%"}
+[1 · PACES vouchers · 1990s]{.casetag}
+
+Colombia's PACES program paid over half of private secondary-school fees for poor pupils. With more applicants than vouchers, a **lottery** decided. But about **90 %** of winners used a voucher, and so did **24 %** of losers (they got one later or elsewhere).
+
+**Name $T$, $Y$, $X$, $U$.** Winners vs. losers gives the effect of *winning*. What gives the effect of *using* a voucher?
+
+```{ojs}
+viewof csQ1 = Inputs.radio(["Compare users with non-users", "IV: winning is the instrument", "RDD", "Synthetic control"], {value: null})
+```
+```{ojs}
+quiz(csQ1, "IV: winning is the instrument", {
+  "Compare users with non-users": "Families who chased a voucher after losing are keener than average: that brings back the confounding the lottery removed.",
+  "IV: winning is the instrument": "The lottery is random and shifts voucher use by 0.90 − 0.24 = 0.66. Divide the effect of winning by 0.66 to get the effect for compliers.",
+  "RDD": "No score with a cutoff decided the vouchers; a lottery did.",
+  "Synthetic control": "Thousands of pupils were treated; synthetic control is for one treated unit."})
+```
+
+<details class="answer"><summary>What they found</summary>
+
+**Roles.** $T$ = using a private-school voucher · $Y$ = finishing 8th grade, test scores · $X$ = age, sex, city, parents' schooling · $U$ = family ambition for the child · lottery win = the instrument $Z$.
+
+Winners were **10 pp** more likely to finish 8th grade (fewer repeated grades) and scored **0.2 SD** higher. Divided by 0.66, the effect of using a voucher is about **13–15 pp**.
+
+</details>
+:::
+::: {.column width="50%"}
+[2 · *Ser Pilo Paga* · 2014]{.casetag}
+
+A full loan, forgiven on graduation, for students who scored **≥ 310** of 500 on the national exam (*Saber 11*, top 9.5 %) **and** whose household poverty score (*SISBEN*) was **below** a cutoff (57.21 in big cities). Winners are clearly better students than non-winners.
+
+**Name $T$, $Y$, $X$, $U$.** How do you get a fair comparison?
+
+```{ojs}
+viewof csQ2 = Inputs.radio(["Regress enrollment on winning, controlling for score", "RDD at each cutoff", "DiD", "IV"], {value: null})
+```
+```{ojs}
+quiz(csQ2, "RDD at each cutoff", {
+  "Regress enrollment on winning, controlling for score": "Close, but a regression line far from the cutoff can be wrong near it. RDD compares students just either side: 309 vs 311 points.",
+  "RDD at each cutoff": "Two cutoffs, two discontinuities: scores just above vs just below 310, and SISBEN just below vs just above its line.",
+  "DiD": "The program was eligibility by score, not a before/after change for one group.",
+  "IV": "There is no random nudge; a rule on two scores decides."})
+```
+
+<details class="answer"><summary>What they found, and the manipulation check</summary>
+
+**Roles.** $T$ = eligibility for the loan-scholarship · $Y$ = enrolling in university (a high-quality one) · $X$ = Saber 11 score, SISBEN score, region · $U$ = motivation, family support · the two scores are the *running variables*.
+
+Eligibility raised immediate enrollment by **57–87 %** in relative terms (within 1.5 years: about **+19 pp** at the exam cutoff, **+13 pp** at the SISBEN cutoff), mostly in high-quality private universities. Could students game a cutoff? Not the exam score: the program was announced about **two months after** the exam.
+
+</details>
+:::
+::::
+
+[Angrist, Bettinger, Bloom, King & Kremer (2002), *AER* 92(5); Londoño-Vélez, Rodríguez & Sánchez (2020), *AEJ: Economic Policy* 12(2).]{.realdata}
+
+::: {.notes}
+Two Colombian education programs, two designs. PACES is the textbook lottery with noncompliance. The lottery itself is a randomized experiment, so winners versus losers is an unbiased estimate of the effect of winning (the intention-to-treat effect). Compliance was imperfect in both directions: about 90 % of winners ever used a scholarship and about 24 % of losers did too. The instrument logic from the IV slides applies: the first stage is about 0.66, and the two-stage least squares effect on finishing 8th grade is 13 to 15 percentage points, for compliers. Cost: about 24 US dollars per winner to the government, relative to public schooling. Ser Pilo Paga had two cutoffs: an exam score of at least 310 out of 500 (the top 9.5 % in 2014) and a SISBEN poverty index below a regional cutoff (57.21 in the 14 main metropolitan areas, 56.32 in other urban areas, 40.75 in rural areas), plus admission to one of 33 accredited high-quality universities. Note the manipulation check: the program was announced after the exam had been taken, so nobody could aim for 310. The effect is reported as a percent increase in enrollment (56.5 to 86.5 %), not percentage points; in the appendix, enrollment within 1.5 years rose 19.1 pp at the exam cutoff and 12.9 pp at the SISBEN cutoff.
+:::
+
+## Paying poor families to send children to school {.smaller .case data-menu-title="Casebook: Colombia vs Mexico"}
+
+[3 · *Familias en Acción* (Colombia) and PROGRESA (Mexico)]{.casetag}
+
+:::: {.columns}
+::: {.column width="50%"}
+**Mexico could randomize.** PROGRESA paid mothers in poor rural villages if their children attended school. Of 495 villages, **314** were randomly chosen to start first and **181** waited about two years: a randomized phase-in.
+
+**Colombia could not** ("not feasible" for political reasons). *Familias en Acción* went to towns with a bank, which was needed to pay families. Evaluators drew **57** treated towns and matched **65** similar towns without the program, surveying families before and after.
+
+**Name $T$, $Y$, $X$, $U$.** What design is Colombia's, and what is its weak spot?
+:::
+::: {.column width="50%"}
+```{ojs}
+viewof csQ3 = Inputs.radio(["DiD; towns with banks may have been on a different trend", "RDD; towns near a cutoff", "IV; the bank is the instrument", "A randomized experiment"], {value: null})
+```
+```{ojs}
+quiz(csQ3, "DiD; towns with banks may have been on a different trend", {
+  "DiD; towns with banks may have been on a different trend": "Before and after, treated vs matched towns. Parallel trends is the assumption, and bank towns may be growing faster. A second weak spot: in 26 of the 57 towns, payments started before the 'before' survey.",
+  "RDD; towns near a cutoff": "No score cutoff decided which towns got it.",
+  "IV; the bank is the instrument": "Having a bank surely affects schooling through other routes too (a richer town). It fails exclusion.",
+  "A randomized experiment": "That was Mexico. Colombia matched towns instead."})
+```
+
+<details class="answer"><summary>What they found</summary>
+
+**Roles.** $T$ = the cash transfer · $Y$ = school enrollment · $X$ = town population, area, quality-of-life index, child's age and sex, enrollment before · $U$ = the town's economic momentum (towns with banks), parents' views on schooling.
+
+**Mexico:** enrollment in grades 1–8 rose **3.4 pp**; among children who had finished grade 6, girls' enrollment rose **14.8 pp** and boys' **6.5 pp**.\
+**Colombia:** enrollment of 14–17-year-olds rose **5 to 7 pp**; 1–3 pp for younger children.\
+Similar answers from a coin and from matching plus DiD: reassuring, not proof.
+
+</details>
+:::
+::::
+
+[Schultz (2004), *Journal of Development Economics* 74(1); Attanasio, Fitzsimons, Gómez, Gutiérrez, Meghir & Mesnard (2010), *Economic Development and Cultural Change* 58(2).]{.realdata}
+
+::: {.notes}
+This pairing shows what you lose when you cannot randomize. Mexico's PROGRESA (later Oportunidades) used a randomized phase-in: the late villages are a valid control group until they join. Schultz's difference-in-differences estimate for grades 1 to 8 is 3.4 percentage points, and the largest effects are at the transition to secondary school, especially for girls. Colombia's Familias en Acción could not randomize; the evaluation drew 57 treated municipalities from 25 strata and matched 65 control municipalities with similar population, area and quality-of-life index from the same strata. The controls mostly lacked a bank, which was an eligibility criterion for the program, and that is a confounder in waiting: a town with a bank may be on a different path. A further complication is that the program started before the baseline survey in 26 of the 57 treated towns, so their "before" is partly an "after". The estimated effect for 14 to 17-year-olds, 5 to 7 points, is close to what randomization found in Mexico, which gives some comfort.
+:::
+
+## UK: rain as a nudge, and a program that rolled out slowly {.smaller .case data-menu-title="Casebook: UK"}
+
+:::: {.columns}
+::: {.column width="50%"}
+[4 · *Eat Out to Help Out* · August 2020]{.casetag}
+
+To revive restaurants, the UK paid **50 %** of meal bills, Monday to Wednesday, 3–31 August 2020. Areas with more scheme meals later had more new COVID-19 clusters. But busy areas differ in many ways. Fetzer used **rain at lunch and dinner time on scheme days**: rain keeps people at home, for reasons unrelated to the virus.
+
+**Name $T$, $Y$, $X$, $U$.** What role does rain play?
+
+```{ojs}
+viewof csQ4 = Inputs.radio(["A confounder to adjust for", "A nudge on T, like an instrument", "The outcome", "A mediator"], {value: null})
+```
+```{ojs}
+quiz(csQ4, "A nudge on T, like an instrument", {
+  "A confounder to adjust for": "Rain on scheme days does not cause a town to be busy in general; it randomly shifts how many people went out to eat.",
+  "A nudge on T, like an instrument": "Rain shifts restaurant visits (T) as good as randomly. The threat: rain must not affect infections through other routes (exclusion), e.g. by keeping people indoors together.",
+  "The outcome": "The outcome is new infection clusters.",
+  "A mediator": "Rain is not caused by the scheme."})
+```
+
+<details class="answer"><summary>What they found</summary>
+
+**Roles.** $T$ = eating out under the scheme · $Y$ = new COVID-19 infection clusters · $X$ = area, restaurant density, earlier case rates · $U$ = how sociable and mobile an area's people are · rain at mealtimes = the nudge $Z$.
+
+Areas with rain during scheme hours saw about **20 % fewer** new clusters afterwards. The scheme may have caused **8–17 %** of newly detected infections in that period.
+
+</details>
+:::
+::: {.column width="50%"}
+[5 · Sure Start children's centres · 1999–2010]{.casetag}
+
+Centres offering childcare, health and parenting support for under-fives opened area by area over a decade. Poorer areas got them first, so comparing areas *with* and *without* a centre mixes the program with poverty.
+
+**Name $T$, $Y$, $X$, $U$.** What does the slow rollout let you do?
+
+```{ojs}
+viewof csQ5 = Inputs.radio(["Compare areas with and without centres", "DiD: compare changes as coverage grew at different times", "RDD at the poverty line", "Nothing: it is hopelessly confounded"], {value: null})
+```
+```{ojs}
+quiz(csQ5, "DiD: compare changes as coverage grew at different times", {
+  "Compare areas with and without centres": "Poorer areas got centres first; their children are hospitalized more anyway. That comparison is confounded by poverty.",
+  "DiD: compare changes as coverage grew at different times": "Each area is compared with itself before and after, and with areas that had not yet expanded: a staggered DiD (the Staggered adoption slide).",
+  "RDD at the poverty line": "No sharp cutoff decided who got a centre.",
+  "Nothing: it is hopelessly confounded": "Timing helps: areas that expanded later are a comparison for areas that expanded earlier."})
+```
+
+<details class="answer"><summary>What they found</summary>
+
+**Roles.** $T$ = centres per 1,000 under-fives in the area · $Y$ = children's hospital admissions · $X$ = area deprivation, year, earlier admissions · $U$ = local health services and family circumstances that also changed over time.
+
+Going from no coverage to peak coverage cut hospital admissions at age 11 by about **18 %** (about 5,500 fewer a year), with bigger effects in poorer areas.
+
+</details>
+:::
+::::
+
+[Fetzer (2022), *Economic Journal* 132(643); Cattan, Conti, Farquharson & Ginja (2019), *The health effects of Sure Start*, Institute for Fiscal Studies.]{.realdata}
+
+::: {.notes}
+Eat Out to Help Out is a vivid example of a natural experiment built from weather. Rainfall during lunch and dinner hours on scheme days reduced take-up; areas with notable rain saw fewer new infection clusters afterwards, about 20 % fewer, consistent with the scheme driving infections. Fetzer also uses difference in differences on area-level take-up. The exclusion restriction is the thing to debate with students: rain might also change behavior in ways that matter for infections, which is why the paper compares rain on scheme days with rain on non-scheme days. The headline is that the scheme may have been responsible for 8 to 17 % of newly detected infections in that period. Sure Start was rolled out over about a decade, first to the most deprived areas, so naive comparisons are badly confounded by deprivation. The IFS study uses the intensity of coverage (centres per 1,000 children under five in the local authority) as it grew over time, a staggered difference in differences. Going from zero to peak coverage (about one centre per 1,000 children) reduced hospitalizations at age 11 by 18 %, about 5,500 fewer admissions a year.
+:::
+
+## UK health policy: smoking bans and the sugar levy {.smaller .case data-menu-title="Casebook: UK health policy"}
+
+:::: {.columns}
+::: {.column width="50%"}
+[6 · Scotland's smoking ban · March 2006]{.casetag}
+
+Scotland banned smoking in pubs and other enclosed public places. In 9 hospitals, admissions for heart attacks and similar events (acute coronary syndrome) fell **17 %** in the following 10 months (3,235 → 2,684).
+
+**Name $T$, $Y$, $X$, $U$. Admissions were already falling. What comparison do you need?**
+
+```{ojs}
+viewof csQ12 = Inputs.radio(["Scotland before vs after", "Scotland's change vs England's change", "Smokers vs non-smokers after the ban"], {value: null})
+```
+```{ojs}
+quiz(csQ12, "Scotland's change vs England's change", {
+  "Scotland before vs after": "Admissions were already falling about 3 % a year. Before/after credits the ban with that trend too.",
+  "Scotland's change vs England's change": "England had no ban yet (it followed in July 2007); its change stands in for Scotland's trend: a DiD.",
+  "Smokers vs non-smokers after the ban": "The ban targets second-hand smoke, so non-smokers are treated too; and the two groups differ in many ways."})
+```
+
+<details class="answer"><summary>What they found, and a warning</summary>
+
+**Roles.** $T$ = the ban · $Y$ = heart-attack admissions · $X$ = region, month, age, sex, smoking status · $U$ = other trends in heart health.
+
+Scotland **−17 %** vs England **−4 %**; Scotland's usual fall was 3 % a year. **Warning:** one small town (Helena, Montana) reported a fall from 40 to 24 admissions; a national US study found no significant effect, and in small samples large *increases* were as common as the decreases that got published.
+
+</details>
+:::
+::: {.column width="50%"}
+[7 · Soft Drinks Industry Levy · announced 2016, in force April 2018]{.casetag}
+
+A tax on soft drinks with more than **5 g** of sugar per 100 ml. Companies had two years to cut sugar before it began. Researchers compared children's obesity after the levy with the trend projected from the years before it.
+
+**Name $T$, $Y$, $X$, $U$. What design is this, and its weakness?**
+
+```{ojs}
+viewof csQ13 = Inputs.radio(["Before vs. the projected pre-levy trend: anything else that changed at the same time is credited to the levy", "RDD: drinks just above vs below 5 g", "A randomized trial"], {value: null})
+```
+```{ojs}
+quiz(csQ13, "Before vs. the projected pre-levy trend: anything else that changed at the same time is credited to the levy", {
+  "Before vs. the projected pre-levy trend: anything else that changed at the same time is credited to the levy": "This design is called an interrupted time series: the pre-levy trend, extended, is the counterfactual. Other policies or habits changing at the same time would be counted as levy effects; the authors say so.",
+  "RDD: drinks just above vs below 5 g": "A neat idea for drink recipes, but children drink many drinks: their obesity has no cutoff.",
+  "A randomized trial": "The whole country was taxed at once."})
+```
+
+<details class="answer"><summary>What they found</summary>
+
+**Roles.** $T$ = the levy · $Y$ = obesity in 10–11-year-olds · $X$ = year, school area, deprivation · $U$ = other changes in diet and policy over the same years.
+
+The share of drinks above 5 g fell **34 pp** as firms reformulated. Obesity in year-6 **girls** was **8 %** below the projected trend (about 5,234 cases a year); no change for boys.
+
+</details>
+:::
+::::
+
+[Pell et al. (2008), *NEJM* 359; Shetty, DeLeire, White & Bhattacharya (2011), *J. Policy Analysis & Management* 30(1); Scarborough et al. (2020), *PLoS Medicine* 17(2); Rogers et al. (2023), *PLoS Medicine* 20(1).]{.realdata}
+
+::: {.notes}
+Two UK health policies with two different comparisons. Scotland's smoke-free legislation took effect in March 2006. Pell et al. (2008) studied nine hospitals covering 64 % of Scottish admissions for acute coronary syndrome: admissions fell 17 % in the 10 months after the ban, compared with the same months a year earlier, against a 4 % fall in England over the same period and a mean annual fall of 3 % in Scotland over the previous decade. Two thirds of the decrease involved non-smokers, consistent with second-hand smoke as the mechanism. The cautionary tale is Helena, Montana: a single small hospital reported 24 admissions during the ban against an average of 40, widely publicized. Shetty et al. (2011), using national US data, found no statistically significant short-term declines, and showed by resampling that large short-term increases in small samples were as common as the large decreases reported. Small studies plus publication bias can manufacture effects. The Soft Drinks Industry Levy was announced in March 2016 and took effect in April 2018, with a lower rate for 5 to 8 g of sugar per 100 ml and a higher rate above 8 g. Scarborough et al. (2020) found the share of drinks above 5 g fell by 33.8 percentage points as manufacturers reformulated. Rogers et al. (2023) used an interrupted time series on the National Child Measurement Programme and found obesity in year-6 girls 1.6 percentage points (8 %) below the counterfactual trend, about 5,234 cases a year, with no change for boys or reception-age children; the authors warn the design is vulnerable to co-interventions and time-varying confounding.
+:::
+
+## France: when helping some people hurts others {.smaller .case data-menu-title="Casebook: France"}
+
+[8 · Job-search coaching for young graduates]{.casetag}
+
+:::: {.columns}
+::: {.column width="50%"}
+France offered intensive job-search coaching to young unemployed graduates. A plain experiment (coach a random half) would compare the coached with the uncoached **in the same job market**. Coached job seekers might simply get jobs that the uncoached would have got.
+
+**Name $T$, $Y$, $X$, $U$.** Which assumption would a plain experiment violate?
+
+```{ojs}
+viewof csQ6 = Inputs.radio(["Ignorability", "SUTVA: no interference", "Positivity", "Parallel trends"], {value: null})
+```
+```{ojs}
+quiz(csQ6, "SUTVA: no interference", {
+  "Ignorability": "Coaching was randomized, so the groups are comparable. The problem is that one person's coaching changes another person's outcome.",
+  "SUTVA: no interference": "If coached people take jobs the others would have got, an untreated person's outcome depends on who else was treated. The difference then overstates what coaching everyone would achieve.",
+  "Positivity": "Everyone had a chance of coaching.",
+  "Parallel trends": "This is an experiment, not a before/after design."})
+```
+:::
+::: {.column width="50%"}
+**The fix: randomize twice.** First, each of **235** local job markets got a random share of job seekers to coach: 0, 25, 50, 75 or 100 %. Then, within each market, a lottery chose who.
+
+Now you can compare **uncoached** people in markets where many others were coached with uncoached people in markets where nobody was.
+
+<details class="answer"><summary>What they found</summary>
+
+**Roles.** $T$ = being coached · $Y$ = holding a stable job · $X$ = degree, age, unemployment spell, local job market · $U$ = motivation, contacts · and the **others'** $T$: how many rivals in the same market were coached.
+
+After 8 months, the coached were **+1.7 pp** more likely to have a stable job (about +11 %). The **uncoached in the same markets** were **2.1 pp less** likely (significant at 10 %). Coaching mostly moved jobs from one person to another, and after 12 months even the gain for the coached had **disappeared**.
+
+</details>
+:::
+::::
+
+[Crépon, Duflo, Gurgand, Rathelot & Zamora (2013), *Quarterly Journal of Economics* 128(2).]{.realdata}
+
+::: {.notes}
+This is the cleanest real example of a SUTVA violation from the potential-outcomes section, and the cleanest fix. The policy question is whether coaching helps young graduates find work. A standard experiment would show that coached people do better than uncoached people, but some of that gain could be at the expense of the uncoached: they compete for the same vacancies, so the uncoached outcome depends on how many others were coached. The two-stage design (a random share of treatment for each of 235 labor markets, then a random draw of individuals) lets you estimate the displacement directly. At 8 months, treated job seekers were 1.7 points more likely to hold a stable job (a fixed-term contract of six months or more), and untreated job seekers in treated areas were 2.1 points less likely to hold one, significant at the 10 % level. The gains were concentrated where labor markets were weak and had vanished by 12 months. The lesson for policy: an experiment's treated-minus-control difference is not the effect of giving the program to everyone when units compete.
+:::
+
+## Germany: a birthday cutoff, a minimum wage, and reunification {.smaller .case data-menu-title="Casebook: Germany"}
+
+:::: {.columns}
+::: {.column width="50%"}
+[9 · *Elterngeld* · 1 January 2007]{.casetag}
+
+From 2007, parents got **67 %** of previous earnings for up to a year after a birth, but only for babies born **on or after 1 January 2007**. Babies born on 31 December 2006 fell under the old means-tested benefit (€300 a month): worth less to most working parents, but more to some low earners. An RDD on birth date looks perfect.
+
+**Name $T$, $Y$, $X$, $U$.** What threatens it?
+
+```{ojs}
+viewof csQ7 = Inputs.radio(["Parents shifted births across the cutoff", "Too few births near New Year", "SUTVA", "No threat: birth dates are random"], {value: null})
+```
+```{ojs}
+quiz(csQ7, "Parents shifted births across the cutoff", {
+  "Parents shifted births across the cutoff": "Yes. Planned inductions and caesareans can be moved by a few days, and the parents who move them (earners with more to gain) differ from those who don't. The units just above the cutoff are no longer like those just below.",
+  "Too few births near New Year": "Germany has about 1,800 births a day; numbers are not the problem.",
+  "SUTVA": "One family's benefit does not change another's outcome here.",
+  "No threat: birth dates are random": "Not when there is money for being born a few days later."})
+```
+
+<details class="answer"><summary>What they found</summary>
+
+**Roles.** $T$ = the new benefit · $Y$ = mother's employment after birth · $X$ = birth date (the running variable), mother's earnings and education · $U$ = how much a family planned around the money.
+
+More than **1,000** births were moved from December 2006 to January 2007. Fixes: drop the days around the cutoff, or compare births a few weeks either side. Result: mothers worked **less** in the year after birth and **more** once the benefit ended.
+
+</details>
+:::
+::: {.column width="50%"}
+[10 · Minimum wage · January 2015]{.casetag}
+
+Germany's first national minimum wage, **€8.50** an hour, touched about **15 %** of employees, but over a third in some regions. **Name $T$, $Y$, $X$, $U$. Which comparison would you make?**
+
+<details class="answer"><summary>Design, roles and result</summary>
+
+**Design:** a DiD on the "bite": compare workers and regions by how far below €8.50 their pay was, before vs after. **Roles.** $T$ = the wage floor's bite · $Y$ = hourly pay, employment · $X$ = previous wage, region, firm, occupation · $U$ = local demand shocks.
+
+**Result:** pay for workers below €8.50 grew **6 pp** faster (26.6 % vs 20.6 %), with **no** fall in employment; up to **17 %** of the rise came from moving to better firms.
+
+</details>
+
+[11 · Reunification · 1990]{.casetag}
+
+One treated unit (West Germany), no twin country. **Name $T$, $Y$, $X$, $U$. Which design?**
+
+<details class="answer"><summary>Design, roles and result</summary>
+
+**Design:** synthetic control, a blend of Austria, the US, Japan, Switzerland and the Netherlands. **Roles.** $T$ = reunification · $Y$ = West German GDP per person · $X$ = pre-1990 GDP, trade, investment, schooling · $U$ = other shocks to rich economies in the 1990s.
+
+**Result:** GDP per person about **US$1,600 a year** lower (about 8 %), 1990–2003.
+
+</details>
+:::
+::::
+
+[Tamm (2013), *Oxford Bulletin of Economics and Statistics* 75(4); Kluve & Tamm (2013), *J. Population Economics* 26(3); Dustmann, Lindner, Schönberg, Umkehrer & vom Berge (2022), *QJE* 137(1); Abadie, Diamond & Hainmueller (2015), *American Journal of Political Science* 59(2).]{.realdata}
+
+::: {.notes}
+Three German policies, three designs. Elterngeld is an RDD on birth date with a real manipulation problem: Tamm (2013) estimates that more than 1,000 parents postponed the delivery of their children from December 2006 to January 2007, presumably by timing planned inductions and caesarean sections. That breaks the key RDD assumption that units cannot sort themselves to one side of the cutoff, and the sorters are not a random group: they are parents with more to gain, typically higher earners. Kluve and Tamm handle it by comparing births in a window around the cutoff (for example the first quarter of 2007 with the last quarter of 2006, or February to March with October to November) rather than the days right next to it. They find mothers reduced employment during the benefit year and increased it after the benefit expired. The minimum wage study is a difference in differences in which the treatment intensity is the bite: how far below 8.50 euros a worker's wage was. Hourly wage growth for workers previously below the threshold rose from 20.6 % to 26.6 %, there was no detectable loss of employment, and worker upgrading to more productive firms accounts for up to 17 % of the wage increase. Reunification is the synthetic-control example from the designs section, applied to Germany: a weighted blend of OECD countries tracks West German GDP per capita before 1990, and the gap afterwards is about 1,600 US dollars a year on average over 1990 to 2003, roughly 8 % of the 1990 level.
+:::
+
+## Bond markets and AI: the same designs, outside government {.smaller .case data-menu-title="Casebook: bonds and AI"}
+
+:::: {.columns}
+::: {.column width="50%"}
+[12 · ECB corporate bond buying · 2016]{.casetag}
+
+In March 2016 the European Central Bank announced it would buy euro-area corporate bonds, but only **investment-grade** ones. Spreads fell across the market that year, and eligible bonds are safer anyway.
+
+**Name $T$, $Y$, $X$, $U$.** A bond trader asks: did being *eligible* lower yields? Which comparison?
+
+```{ojs}
+viewof csQ10 = Inputs.radio(["Eligible bonds' yields, before vs after", "DiD: eligible vs ineligible, before vs after", "Compare eligible with ineligible after the announcement"], {value: null})
+```
+```{ojs}
+quiz(csQ10, "DiD: eligible vs ineligible, before vs after", {
+  "Eligible bonds' yields, before vs after": "All spreads fell in 2016. Before/after credits the program with the whole market's move.",
+  "DiD: eligible vs ineligible, before vs after": "The ineligible bonds' change stands in for what eligible bonds would have done. A second study used an RDD around the rating cutoff for eligibility.",
+  "Compare eligible with ineligible after the announcement": "Eligible bonds were always safer and cheaper to borrow with: this mixes the program with credit quality."})
+```
+
+<details class="answer"><summary>What they found</summary>
+
+**Roles.** $T$ = eligible for ECB purchases · $Y$ = the bond's yield · $X$ = rating, maturity, sector, issuer's country · $U$ = market-wide risk appetite in 2016, issuers' credit news.
+
+DiD: eligible bonds' yields fell about **30 bp** (8 %) more, and firms issued **€2.19 bn** more eligible debt, mostly to pay dividends. RDD near the rating cutoff: about **15 bp** at the announcement.
+
+</details>
+:::
+::: {.column width="50%"}
+[13 · An AI assistant for support agents · USA]{.casetag}
+
+A large software firm gave an AI chat assistant to **5,172** customer-support agents, **team by team at different dates**. Agents who got it early might be in better-run teams.
+
+**Name $T$, $Y$, $X$, $U$.** Which design does a staggered rollout invite, and what must you check?
+
+```{ojs}
+viewof csQ11 = Inputs.radio(["Staggered DiD; check there were no pre-trends", "RDD; check the cutoff", "Compare users with non-users"], {value: null})
+```
+```{ojs}
+quiz(csQ11, "Staggered DiD; check there were no pre-trends", {
+  "Staggered DiD; check there were no pre-trends": "Each agent is compared with themselves before access and with not-yet-treated agents. If early teams were already improving before access, parallel trends fails: plot the months before access.",
+  "RDD; check the cutoff": "No score decided who got access.",
+  "Compare users with non-users": "Early-access teams may differ: that is the selection the design avoids."})
+```
+
+<details class="answer"><summary>What they found</summary>
+
+**Roles.** $T$ = access to the AI assistant · $Y$ = issues resolved per hour · $X$ = agent's tenure, team, month · $U$ = team management quality, agent motivation.
+
+Issues resolved per hour rose about **15 %** on average, most for less experienced agents (34 % for novices in the working paper), with small gains and small quality losses for the best agents.
+
+</details>
+:::
+::::
+
+[Todorov (2020), *J. Financial Economics* 135(2); Abidi & Miquel-Flores (2018), ECB WP 2145; Brynjolfsson, Li & Raymond (2025), *QJE* 140(2).]{.realdata}
+
+::: {.notes}
+Two non-government cases with the same designs. The ECB's Corporate Sector Purchase Programme was announced on 10 March 2016, with purchases from June. A bond trader who compares eligible bonds before and after will credit the program with a market-wide rally; one who compares eligible and ineligible bonds after the announcement will mix the program with credit quality. Difference in differences fixes both, if eligible and ineligible bonds would have moved in parallel. Todorov (2020) finds yields of eligible bonds dropped by about 30 basis points (8 %) and firms issued 2.19 billion euros (25 %) more eligible debt, mostly to fund dividends. Abidi and Miquel-Flores (2018) exploit a rating-based eligibility rule in a regression discontinuity design and find spreads fell around 15 basis points at the announcement. Different designs answer slightly different questions (the average for eligible bonds versus the effect at the rating cutoff), so different numbers are not a contradiction. The AI study is a staggered rollout at a Fortune 500 software firm: the QJE version reports 5,172 agents and a 15 % average gain in issues resolved per hour; the working paper reported 14 % on average and 34 % for novice and low-skilled workers. Pair this with the METR case from Foundations: in one setting AI helped most for novices; in the other, experts on their own codebases were slowed down. That is effect heterogeneity, and it is why the estimand must name the population.
+:::
+
 ## Recap: designs and sensitivity {.recap}
 
-- When a confounder is unmeasured, adjustment cannot save you. Look for a **natural experiment** instead.
+- When a confounder is unmeasured, adjustment cannot save you: look for a **natural experiment**.
 - **DiD:** the control group's change stands in for the treated group's missing trend. Levels may differ; trends must not.
 - **IV:** a random nudge identifies the effect for **compliers** (LATE), provided it reaches $Y$ only through $T$.
 - **RDD:** compare units just above and below a cutoff. **Synthetic control:** build a doppelgänger from untreated units.
 - Every design rests on an assumption the data cannot fully check. **Sensitivity analysis** asks how wrong it could be before the conclusion flips.
+- **Casebook:** lotteries (Colombia), cutoffs (*Ser Pilo Paga*, *Elterngeld*), rollouts (Sure Start), randomizing twice (France): each with its own threat.
 
 [**Test yourself:** Speed cameras are installed where crashes just spiked. Which design's key assumption does that threaten, and why?]{.small}
 
@@ -3824,7 +4730,7 @@ viewof byA = Inputs.range([0, 500], {value: 0, step: 10, label: "Skepticism a (i
 viewof byAdj = Inputs.toggle({label: "Adjust for stone size", value: true})
 ```
 
-[**A skeptical prior.** Within each stone size, A and B get the *same* prior, centered at that size's pooled success rate (88 % small, 72 % large): it believes the two treatments are equally good. $a$ = how many imaginary patients back that belief, per arm and stone size. $a = 0$ is the flat prior. (Centering on pooled rates borrows from the data: a shortcut. 2 pp = a smallest effect worth caring about; see *Decisions*.)]{.small}
+[**A skeptical prior.** Within each stone size, A and B get the *same* prior, centered at that size's pooled success rate (88 % small, 72 % large): it believes the two treatments are equally good. $a$ = how many imaginary patients back that belief, per arm and stone size. $a = 0$ is the flat prior. $P(\tau > 2\text{ pp} \mid D)$ = the chance the benefit beats 2 pp, a smallest effect worth caring about.]{.small}
 
 [**Try:** (1) at $a = 0$, switch **Adjust** off and on. (2) Adjust on, raise $a$ to 100, then 500: what shrinks, and what barely moves?]{.small}
 
@@ -3960,6 +4866,8 @@ Estimate a single mean from $n$ observations (noise variance $\sigma^2$) with pr
 $$m = \frac{(n/\sigma^2)\,\bar y + (1/s_0^2)\, b_0}{n/\sigma^2 + 1/s_0^2}.$$
 Much data or a vague prior: $m \approx \bar y$. Little data or a tight prior: $m$ is pulled toward $b_0$. That pull is **shrinkage**.
 :::
+
+[From one mean to the model: every coefficient in $\alpha_t, \beta_t$ gets the same precision-weighting, in matrix form. Their posterior is normal, so we can draw from it, and each draw $s$ gives one $\mu_1^{(s)}, \mu_0^{(s)}$ for Bayesian g-computation.]{.small}
 
 ::: {.notes}
 All coefficients at once (moved off the slide): stack them into beta with design matrix F and prior N(b0, Sigma0), sigma^2 known. Then beta | D ~ N(m, V) with V = (F'F / sigma^2 + Sigma0^{-1})^{-1} and m = V (F'y / sigma^2 + Sigma0^{-1} b0). Same precision-weighting idea, in matrices; the base-R code tab uses exactly this.
@@ -4648,6 +5556,43 @@ debounce = (input, delay = 250) => Generators.observe(notify => {
   inputted();
   return () => input.removeEventListener("input", inputted);
 })
+// Role sorter for the real-world cases: roles([{v: "variable", a: "T" | "Y" | "X" | "U", why: "shown when right"}])
+// Buttons, not <select>s, so the arrow keys keep moving between slides.
+roles = (items) => {
+  const tips = {T: "T: the lever someone decides", Y: "Y: the outcome, measured after", X: "X: recorded, settled before T", U: "U: never recorded"};
+  const hints = {T: "Which of these could someone <i>decide</i> to change?", Y: "Which is measured <i>after</i> the decision, and is the reason for the study?",
+    X: "Was it written down? Was it settled <i>before</i> the decision?", U: "Was this ever written down in the data?"};
+  const root = document.createElement("div"); root.className = "roles";
+  root.innerHTML = `<div class="roles-key">Click a role for each variable: <i>T</i> lever · <i>Y</i> outcome · <i>X</i> recorded before <i>T</i> · <i>U</i> never recorded</div>`;
+  const score = document.createElement("div"); score.className = "roles-score";
+  const picked = items.map(() => null);
+  const refresh = () => {
+    const k = picked.filter((p, i) => p === items[i].a).length;
+    score.innerHTML = k === items.length ? "✓ <b>All right.</b> Now answer the questions, then open the answer." : `${k} of ${items.length} right so far.`;
+  };
+  items.forEach((it, i) => {
+    const row = document.createElement("div"); row.className = "roles-row";
+    const lab = document.createElement("div"); lab.className = "roles-v"; lab.innerHTML = it.v;
+    const btns = document.createElement("div"); btns.className = "roles-b";
+    const fb = document.createElement("div"); fb.className = "roles-fb";
+    for (const r of ["T", "Y", "X", "U"]) {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = r; b.title = tips[r]; b.className = "roles-btn";
+      b.onclick = () => {
+        picked[i] = r;
+        btns.querySelectorAll("button").forEach(x => x.classList.remove("good", "bad"));
+        const ok = r === it.a;
+        b.classList.add(ok ? "good" : "bad");
+        fb.className = "roles-fb " + (ok ? "good" : "bad");
+        fb.innerHTML = ok ? "✓ " + it.why : "✗ Not quite. " + hints[it.a];
+        refresh();
+      };
+      btns.appendChild(b);
+    }
+    row.append(lab, btns, fb); root.appendChild(row);
+  });
+  root.appendChild(score); refresh();
+  return root;
+}
 // Quiz helper: quiz(answer, correct, feedback) where feedback maps each option to an explanation.
 quiz = (answer, correct, feedback = {}) => answer == null
   ? html`<div class="readout quiz">Choose an answer to see feedback.</div>`
