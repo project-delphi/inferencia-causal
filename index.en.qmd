@@ -1286,7 +1286,7 @@ Suppose we could see every patient's outcome under **both** treatments (1 = succ
 :::
 ::: {.column width="48%"}
 - $\tau_i = Y_i(1) - Y_i(0)$ is patient $i$'s **individual causal effect**. A rescues patients 4, 5 and 8; for the other five it makes no difference.
-- If **everyone** got A, 75 % would succeed: that **is** Section 1's $P(Y{=}1 \mid \operatorname{do}(T{=}1))$. Everyone on B: 37.5 %.
+- If **everyone** got A, 75 % would succeed: the 8-patient version of $P(Y{=}1 \mid \operatorname{do}(T{=}1))$ (slide *T = 1 versus do(T = 1)*). Everyone on B: 37.5 %.
 - The **average treatment effect** is the average of the last column: **ATE = 0.375**. A raises the success rate by 37.5 percentage points.
 
 ::: {.block .intuition data-title="In plain words"}
@@ -2291,17 +2291,17 @@ quiz(opQ, "Heart disease is a collider: selecting on it creates the paradox", {
   <marker id="opAhG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6478"/></marker></defs>
   <rect x="150" y="92" width="140" height="54" rx="6" fill="#f8e3cf" stroke="#c8742b" stroke-width="3"/>
   <g stroke-width="2.2" fill="#eef1f7" stroke="#14213d"><rect x="10" y="200" width="130" height="40" rx="20"/><rect x="320" y="200" width="130" height="40" rx="20"/></g>
-  <rect x="300" y="10" width="150" height="40" rx="20" fill="#fff" stroke="#5b6478" stroke-width="2.2" stroke-dasharray="6 5"/>
+  <rect x="282" y="10" width="172" height="40" rx="20" fill="#fff" stroke="#5b6478" stroke-width="2.2" stroke-dasharray="6 5"/>
   <g stroke-width="2.4" fill="none">
     <line x1="90" y1="200" x2="178" y2="149" stroke="#14213d" marker-end="url(#opAh)"/>
     <line x1="140" y1="220" x2="316" y2="220" stroke="#14213d" marker-end="url(#opAh)"/>
     <line x1="330" y1="50" x2="266" y2="89" stroke="#5b6478" marker-end="url(#opAhG)"/>
     <line x1="385" y1="50" x2="385" y2="196" stroke="#5b6478" marker-end="url(#opAhG)"/>
   </g>
-  <path d="M40 198 C 40 60, 120 30, 296 30" fill="none" stroke="#d1495b" stroke-width="2.4" stroke-dasharray="6 5"/>
+  <path d="M40 198 C 40 60, 120 30, 278 30" fill="none" stroke="#d1495b" stroke-width="2.4" stroke-dasharray="6 5"/>
   <g fill="#14213d" text-anchor="middle" dominant-baseline="central">
     <text x="75" y="220">Obesity (T)</text><text x="385" y="220">Death (Y)</text><text x="220" y="110">Heart disease</text>
-    <text x="375" y="30" fill="#5b6478" font-size="16">U: genes, diet history</text>
+    <text x="368" y="30" fill="#5b6478" font-size="15">U: genes, diet history</text>
     <text x="220" y="131" font-size="13" fill="#c8742b">we only look here</text>
     <text x="175" y="68" font-size="14" fill="#d1495b">link created inside the box</text>
   </g>
@@ -2556,7 +2556,7 @@ viewof grQZ = Inputs.radio(grOpts, {label: "Z · doctor on call", value: null})
   const right = d => d[1] === d[2] || d[1] === d[4];
   const ok = done.filter(right).length;
   return html`<div class="readout quiz ${ok === done.length ? "good" : "bad"}">
-    ${done.map(d => `<div>${right(d) ? `✓ <b>${d[0]}: ${d[2].toLowerCase()}</b>` : `✗ <b>${d[0]}: the answer is “${d[2].toLowerCase()}”</b>`} — ${d[3]}</div>`).join("")}
+    ${done.map(d => `<div>${right(d) ? `✓ <b>${d[0]}: ${d[1].toLowerCase()}</b>${d[1] !== d[2] ? ` (“${d[2].toLowerCase()}” is also right)` : ""}` : `✗ <b>${d[0]}: the answer is “${d[2].toLowerCase()}”</b>`} — ${d[3]}</div>`).join("")}
     <div style="margin-top:4px"><b>${ok} of ${done.length}</b> correct${done.length < 5 ? " so far" : ""}.</div>
   </div>`;
 }
@@ -5560,8 +5560,8 @@ debounce = (input, delay = 250) => Generators.observe(notify => {
 // Buttons, not <select>s, so the arrow keys keep moving between slides.
 roles = (items) => {
   const tips = {T: "T: the lever someone decides", Y: "Y: the outcome, measured after", X: "X: recorded, settled before T", U: "U: never recorded"};
-  const hints = {T: "Which of these could someone <i>decide</i> to change?", Y: "Which is measured <i>after</i> the decision, and is the reason for the study?",
-    X: "Was it written down? Was it settled <i>before</i> the decision?", U: "Was this ever written down in the data?"};
+  const hints = {T: "<i>T</i> is the lever: could someone <i>decide</i> to change this?", Y: "<i>Y</i> is the outcome: is this measured <i>after</i> the decision, and the reason for the study?",
+    X: "<i>X</i> must be written down <i>and</i> settled before the decision. Is this both?", U: "<i>U</i> was never written down. Was this missing from the data?"};
   const root = document.createElement("div"); root.className = "roles";
   root.innerHTML = `<div class="roles-key">Click a role for each variable: <i>T</i> lever · <i>Y</i> outcome · <i>X</i> recorded before <i>T</i> · <i>U</i> never recorded</div>`;
   const score = document.createElement("div"); score.className = "roles-score";
@@ -5583,7 +5583,7 @@ roles = (items) => {
         const ok = r === it.a;
         b.classList.add(ok ? "good" : "bad");
         fb.className = "roles-fb " + (ok ? "good" : "bad");
-        fb.innerHTML = ok ? "✓ " + it.why : "✗ Not quite. " + hints[it.a];
+        fb.innerHTML = ok ? "✓ " + it.why : "✗ Not quite. " + hints[r];
         refresh();
       };
       btns.appendChild(b);
