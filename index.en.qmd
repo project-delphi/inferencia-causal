@@ -48,6 +48,12 @@ execute:
 [<kbd>→</kbd> begin · <kbd>F</kbd> fullscreen · <kbd>M</kbd> menu · <kbd>S</kbd> speaker view with notes · [Versión en español](index.html){.langlink lang="es"}]{.hint}
 :::
 
+::: {.hero-qr}
+![](assets/qr-en.svg){fig-alt="QR code linking to this deck at project-delphi.github.io/inferencia-causal/index.en.html"}
+
+[Follow along on your phone or laptop]{.qr-label}
+:::
+
 ::: {.notes}
 Welcome. The whole deck answers one question: when we see that people who got a treatment did better, how do we know the treatment caused it, rather than the treated people being different to begin with? The background animation is the idea in miniature: a web of associations (blue) with one causal path from a treatment T to an outcome Y (orange). Our job is to isolate that path. No prior causal inference is assumed — only probability, regression, and Bayes' rule.
 :::

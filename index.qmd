@@ -50,6 +50,12 @@ execute:
 [<kbd>→</kbd> avanzar · <kbd>F</kbd> pantalla completa · <kbd>M</kbd> menú · [English version](index.en.html){.langlink lang="en"}]{.hint}
 :::
 
+::: {.hero-qr}
+![](assets/qr-es.svg){fig-alt="Código QR que enlaza a esta presentación en project-delphi.github.io/inferencia-causal"}
+
+[Síguela en tu teléfono o portátil]{.qr-label}
+:::
+
 ## Contenido
 
 1. [Fundamentos](#fundamentos)
