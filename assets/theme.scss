@@ -100,6 +100,16 @@ $presentation-h2-font-size: 1.45em;
 #hero .byline { color: #d7deea; margin-top: 1.5em; font-size: 0.72em; }
 #hero .hint { color: #9fb0cc; font-size: 0.5em; margin-top: 1.1em; }
 #hero .subtitle { display: block; color: #f3c99b; font-size: 0.85em; margin-top: 0.35em; }
+/* QR code for the audience to open the deck on their own devices */
+#hero .hero-qr {
+  position: absolute; right: 0; top: 8px; z-index: 1;
+  width: 200px; padding: 10px 10px 8px; border-radius: 10px;
+  background: #fff; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+#hero .hero-qr p { margin: 0; }
+#hero .hero-qr img { display: block; width: 180px; height: 180px; margin: 0; max-width: none; max-height: none; image-rendering: pixelated; }
+#hero .hero-qr .qr-label { display: block; color: #0d1730; font-size: 0.4em; font-weight: 600; line-height: 1.25; margin-top: 4px; }
 
 /* three.js containers */
 .three-stage {
