@@ -1,1 +1,13 @@
 <script type="module" src="assets/three-scenes.js"></script>
+<script>
+// After a slider, checkbox or radio is used with the mouse, give keyboard focus
+// back to the slides: reveal.js ignores the arrow keys while an <input> has focus,
+// so the next → would otherwise nudge the slider instead of changing slide.
+// Keyboard users who Tab into a control keep it focused, and text/number boxes are left alone.
+document.addEventListener('pointerup', () => {
+  setTimeout(() => {
+    const el = document.activeElement;
+    if (el && el.matches && el.matches('.reveal input[type=range], .reveal input[type=checkbox], .reveal input[type=radio]')) el.blur();
+  }, 0);
+}, true);
+</script>
