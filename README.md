@@ -61,13 +61,22 @@ Reproduce every number with [`code/kidney_stones.R`](code/kidney_stones.R) (base
 
 ### Interactive pieces
 
-- **Live simulations** (Observable JS): Simpson's paradox, selection bias, collider bias (Berkson's paradox),
-  d-separation, propensity-score overlap and exploding weights, an estimator lab (regression vs. IPW vs. AIPW, where you
-  can break a model and watch double robustness), confidence-interval coverage, difference-in-differences with violated
-  parallel trends, regression-discontinuity bandwidth, E-values, Bayesian kidney stones with a skeptical prior, and
-  prior × likelihood → decision.
-- **3D scenes** (three.js; drag to rotate): `do(T)` graph surgery with backdoor paths, the propensity surface and its IPW
-  weights, and a conjugate normal posterior.
+- **Live simulations** (Observable JS). Every one opens with a *predict first* prompt:
+  - *Foundations:* seeing vs. doing with all 700 patients, and Simpson's paradox as bars and as two lines.
+  - *Potential outcomes and graphs:* selection bias; breaking ignorability, then positivity; a d-separation path
+    explorer that lists every path and the rule that opens or blocks it; collider bias (Berkson's paradox).
+  - *Estimation:* propensity-score overlap and exploding weights, matching with calipers, regression vs. ATE vs. ATT
+    weights, an AIPW calculator where you break one model and then both, an estimator lab, and confidence-interval
+    coverage.
+  - *Designs:* E-values, difference-in-differences with violated parallel trends, staggered adoption (watch two-way
+    fixed effects flip sign), instrumental variables with weak instruments, regression-discontinuity bandwidth, and a
+    synthetic-control builder with a placebo test.
+  - *Bayesian:* the kidney stones with a skeptical prior, the joint posterior of the two stone-size effects, imputing
+    the missing potential outcomes draw by draw, prior sensitivity, "more data fixes noise, not bias", and
+    prior × likelihood → decision.
+- **3D scenes** (three.js; drag to rotate): adjustment as slicing a 3D cloud (the 2-D scatter is its shadow), `do(T)`
+  graph surgery with backdoor paths, the propensity surface and its IPW weights, and *Ser Pilo Paga*'s two
+  eligibility cutoffs as two edges of one discontinuity.
 - **Quizzes** ("check your understanding"): which assumption fails, whether to adjust for a variable, which design fits a scenario.
 - **Real-world cases**: click a role (T, Y, X or U) for each variable in a published study, then reveal what went wrong and how the study fixed it. Every number comes from the cited paper.
 - **Code** in R and Python: dagitty, DoWhy, MatchIt, marginaleffects, DoubleML, grf, did, fixest, rdrobust, EValue,
@@ -119,7 +128,7 @@ _quarto.yml              project config (renders both decks to _site/)
 - **Observable JS cells share one namespace per deck.** Two cells defining the same name will break the page. New
   variables in the English deck use a per-section prefix (`fd`, `po`, `gr`, `es`, `dz`, `by`, `sy`). Shared helpers
   (`mulberry32`, `randn`, `pnorm`, `olsFit`, `logitFit`, `debounce`, `quiz`, …) live in the last cell of each deck.
-- **3D scenes** are placed with `::: {.three-stage data-three="dag|propensity|bayes"}` (or `.three-bg data-three="hero"`).
+- **3D scenes** are placed with `::: {.three-stage data-three="dag|propensity|bayes|adjust|rdd2"}` (or `.three-bg data-three="hero"`).
   They start only when their slide is visible.
 - **Teaching components** for slides: `.block` (definition), `.block .theorem`, `.block .alert` (pitfall),
   `.block .intuition` (plain-language gloss), `.block .example` (running example), `{.deeper}` on a slide title
