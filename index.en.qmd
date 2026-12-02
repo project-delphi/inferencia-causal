@@ -352,7 +352,7 @@ $$
 ::: {.column width="46%"}
 ::: {.block data-title="P(t | x): who gets what"}
 The doctors' rule: large stones mostly to A.\
-[$P(T{=}1 \mid X{=}\text{large}) = 0.77$, $\;P(T{=}1 \mid X{=}\text{small}) = 0.24$]{style="color:#d1495b; font-size:0.8em"}
+[$P(T{=}1 \mid X{=}\text{large}) = 0.77$, $\;P(T{=}1 \mid X{=}\text{small}) = 0.24$]{.fd-rule}
 :::
 :::
 ::: {.column width="27%"}
@@ -816,7 +816,7 @@ viewof wdS = {
 }
 ```
 ```{ojs}
-html`<div style="color:#d1495b; font-size:0.7em; font-weight:600">P(T=1 | X=small) = ${wd.eS.toFixed(2)} · P(T=1 | X=large) = ${wd.eL.toFixed(2)}</div>`
+html`<div class="fd-rule">P(T=1 | X=small) = ${wd.eS.toFixed(2)} · P(T=1 | X=large) = ${wd.eL.toFixed(2)}</div>`
 ```
 [**0**: a coin gives A to 50 % of each size · **1**: the real doctors · **1.8**: almost every large stone gets A, almost every small one B. The red numbers are the red factor $P(t \mid x)$ of the patient's story.]{.small .muted}
 
@@ -2785,7 +2785,7 @@ A descendant is a **noisy copy** of the collider. If $D$ = "a follow-up note is 
 ::::
 
 ::: {.notes}
-Run the rule once by hand before the widgets do it for us. Step 1: list every path from T to Y, ignoring arrow directions; there are four, because Z and W each connect to only one end. Step 2: for each path, find the middle variables and classify each as chain, fork or collider. Step 3: apply the rule for each S. With S empty, three paths are open: the two causal ones (good) and the back door through X (bad); the collider path is blocked on its own. With S = {X}, the back door closes and the causal paths stay open: this is the adjustment we want, and it previews the backdoor criterion. With S = {X, C}, conditioning on the collider re-opens T → C ← Y, a non-causal path, so the estimate would be biased again. The descendant intuition: a descendant of a collider carries information about the collider, like a noisy copy; conditioning on it is a weaker version of conditioning on the collider itself, so it opens the path too (often less strongly). The path explorer after the next slide lets students click through these sets and more graphs.
+Run the rule once by hand before the widgets do it for us. Step 1: list every path from T to Y, ignoring arrow directions; there are four, because Z and W each connect to only one end. Step 2: for each path, find the middle variables and classify each as chain, fork or collider. Step 3: apply the rule for each S. With S empty, three paths are open: the two causal ones (good) and the back door through X (bad); the collider path is blocked on its own. With S = {X}, the back door closes and the causal paths stay open: this is the adjustment we want, and it previews the backdoor criterion. With S = {X, C}, conditioning on the collider re-opens T → C ← Y, a non-causal path, so the estimate would be biased again. The descendant intuition: a descendant of a collider carries information about the collider, like a noisy copy; conditioning on it is a weaker version of conditioning on the collider itself, so it opens the path too (often less strongly). The path explorer, after the adjust-or-not quiz, lets students click through these sets and more graphs.
 :::
 
 ## d-separation, live {.smaller}
@@ -3036,7 +3036,7 @@ grPeGraphs = ({
     pos: {X: [300, 50], T: [110, 210], M: [300, 210], Y: [490, 210], U: [300, 370]},
     cap: {X: "observed", U: "unmeasured", M: "mediator"},
     edges: [["X","T"],["X","Y"],["U","T"],["U","Y"],["T","M"],["M","Y"]], latent: ["U"],
-    note: "The graph from Graph surgery in 3D: U is never measured. Can any S meet the backdoor criterion?"}
+    note: "The graph from the 3-D scene a few slides on: U is never measured. Can any S meet the backdoor criterion?"}
 })
 viewof grPe = {
   const root = document.createElement("div"); root.className = "gr-pe";
@@ -3175,7 +3175,7 @@ grPeLab = v => ({U1: "U₁", U2: "U₂"})[v] ?? v
 ::::
 
 ::: {.notes}
-This widget runs d-separation exactly as defined on the d-separation slide: it lists every path between T and Y in the graph with directions ignored, classifies each middle variable as chain, fork or collider, and applies the rule for the current S. Each path shows the rule that decides it. Two verdicts sit on top. "d-separated given S" asks whether all paths are blocked, which is what independence of T and Y given S needs; when T has an effect, the causal paths stay open, so the answer is no, and that is fine. "Backdoor criterion" (formally on the next slide) asks the question we actually need for adjustment: is every back door into T blocked, and does S avoid everything T causes? Suggested tour. Quiz graph: S = {X} meets the criterion; adding C opens T → C ← Y and puts a descendant of T in S; swapping C for M blocks part of the effect. M-bias: with S empty the only path is blocked at the collider C, so the naive comparison is fine; "adjust for every pre-treatment variable" puts C in S, and the path through the two unmeasured U's opens. Timing does not decide, the graph does. Collider plus descendant: D is a noisy copy of C, and conditioning on D opens T → C ← Y just as conditioning on C would. 3D-scene graph: the back door through the unmeasured U can never be blocked, so no S works; that is why the deck later turns to the frontdoor route and to designs for unmeasured confounding.
+This widget runs d-separation exactly as defined on the d-separation slide: it lists every path between T and Y in the graph with directions ignored, classifies each middle variable as chain, fork or collider, and applies the rule for the current S. Each path shows the rule that decides it. Two verdicts sit on top. "d-separated given S" asks whether all paths are blocked, which is what independence of T and Y given S needs; when T has an effect, the causal paths stay open, so the answer is no, and that is fine. "Backdoor criterion" (stated formally on 'The backdoor criterion', a few slides back) asks the question we actually need for adjustment: is every back door into T blocked, and does S avoid everything T causes? Suggested tour. Quiz graph: S = {X} meets the criterion; adding C opens T → C ← Y and puts a descendant of T in S; swapping C for M blocks part of the effect. M-bias: with S empty the only path is blocked at the collider C, so the naive comparison is fine; "adjust for every pre-treatment variable" puts C in S, and the path through the two unmeasured U's opens. Timing does not decide, the graph does. Collider plus descendant: D is a noisy copy of C, and conditioning on D opens T → C ← Y just as conditioning on C would. Hidden U + mediator (the graph of the 3-D scene a few slides on): the back door through the unmeasured U can never be blocked, so no S works; that is why the deck later turns to the frontdoor route and to designs for unmeasured confounding.
 :::
 
 ## The frontdoor criterion: the idea {.deeper}
@@ -5995,10 +5995,10 @@ This is the whole Bayesian workflow in miniature, with no MCMC needed. A-small h
 # order: A-small, A-large, B-small, B-large
 succ <- c(81, 192, 234, 55)
 tot  <- c(87, 263, 270, 80)
-M  <- 1e6                              # number of posterior draws
+K  <- 1e6                              # number of posterior draws
 th <- sapply(1:4, function(k)          # posterior draws
-  rbeta(M, 1 + succ[k], 1 + tot[k] - succ[k]))
-pi_small <- rbeta(M, 1 + 357, 1 + 343)  # pi_small = P(X = small)
+  rbeta(K, 1 + succ[k], 1 + tot[k] - succ[k]))
+pi_small <- rbeta(K, 1 + 357, 1 + 343)  # pi_small = P(X = small)
 tau <- pi_small       * (th[, 1] - th[, 3]) +
        (1 - pi_small) * (th[, 2] - th[, 4])
 mean(tau); quantile(tau, c(.025, .975))

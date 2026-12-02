@@ -388,3 +388,4 @@ $presentation-h2-font-size: 1.45em;
 .reveal .fd-btn { font: inherit; font-size: 0.8em; padding: 0.25em 0.9em; border-radius: 999px; border: 1.5px solid $navy; background: #fff; color: $navy; cursor: pointer; }
 .reveal .fd-btn:hover { background: #eef1f7; }
 .reveal .fd-btn.on { background: $navy; color: #fff; }
+.reveal .fd-rule { color: #d1495b; font-size: 0.7em; font-weight: 600; }   /* the doctors' rule P(T=1 | X), always red */
