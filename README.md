@@ -30,6 +30,11 @@ Every method in the deck answers that question. Each one is one stage of the sam
 
 **Question → Estimand → Identification → Estimation → Uncertainty**
 
+Before Section 1, the deck states its objective, gives a course outline (the question each section answers and the
+data it uses), introduces the four real datasets side by side (what the treatment is, what is measured, what was
+recorded before treatment) and draws a **"Which method when?"** map: randomize if you can; otherwise adjust for
+recorded common causes, use a natural experiment, or fall back on bounds, with examples from the deck for each branch.
+
 | Section | What you learn |
 |:--|:--|
 | 1. Foundations | The problem as random variables; inputs, outputs and unobserved variables; seeing vs. doing (`T = 1` vs. `do(T = 1)`, and what decides `T`); Simpson's paradox on real data (kidney stones, Berkeley admissions); and eight real cases to practise naming T, Y, X and U (smoking, search ads, AI coding tools, start-up funding, microcredit, weight and exercise, ultra-processed food, the 2022 gilt crisis) |
@@ -38,7 +43,7 @@ Every method in the deck answers that question. Each one is one stage of the sam
 | 4. Classical estimation | Regression and g-computation, propensity scores, IPW, matching, doubly robust AIPW (why its bias is a product of two errors), a real-data test on LaLonde's job-training experiment, confidence intervals, who benefits and whether the effect transports, treatment–confounder feedback over time; optional: double/debiased ML with cross-fitting, TMLE, meta-learners, causal forests, policy learning, the g-formula and IPW over time |
 | 5. When confounders are unobserved | Sensitivity analysis (E-values), negative controls, Manski bounds, difference-in-differences, instrumental variables (and Mendelian randomization), regression discontinuity, synthetic control, and a casebook of real programs in Colombia, the UK, France and Germany, plus ECB bond buying and an AI rollout |
 | 6. Bayesian causal inference | Missing potential outcomes as unknowns, Bayesian g-computation, priors, BART, prior and posterior predictive checks, prior sensitivity, decisions from the posterior |
-| 7. Synthesis | Classical vs. Bayesian, identification vs. estimation, a map of the methods, a reusable workflow, a capstone decision studio (you make every call on a simulated study, then see the truth), take-home exercises on real data (`code/take_home.R`), common mistakes, the research frontier, where to go next |
+| 7. Synthesis | Classical vs. Bayesian, identification vs. estimation, a map of the methods, which estimator to prefer and when, a reusable workflow, a capstone decision studio (you make every call on a simulated study, then see the truth), take-home exercises on real data (`code/take_home.R`), common mistakes, the research frontier, where to go next |
 
 **Prerequisites:** probability and conditional expectation, linear and logistic regression, confidence intervals, Bayes' rule.
 No prior causal inference is assumed. Slides marked **Going deeper · optional** can be skipped on a first pass.

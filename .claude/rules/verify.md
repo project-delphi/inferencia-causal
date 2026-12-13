@@ -39,7 +39,7 @@ vectorizing with numpy where an exact port isn't needed.
 |:--|:--|
 | `01`–`06` | the original deck, section by section |
 | `02` | the fill-in, prior/posterior predictive and staggered exercises |
-| `1X` | one suite per added module (target trial emulation, experiments, mediation/discovery, DML/TMLE, heterogeneous effects, g-methods, LaLonde, capstone) |
+| `1X` | one suite per added module (target trial emulation, experiments, mediation/discovery, DML/TMLE, heterogeneous effects, g-methods, LaLonde, capstone, opening slides) |
 
 Name a new suite `NN_topic.py`, and import only `deckjs`, numpy, scipy and the standard library.
 

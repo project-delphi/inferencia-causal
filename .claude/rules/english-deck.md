@@ -21,7 +21,11 @@ Clarity comes first: the author found an earlier, heavier version "didn't go dow
 
 ## Structure
 
-Seven `#` sections, each with `##` slides, a pipeline strip showing its stage, and a `{.recap}` slide:
+Before the first section, the opening runs: title, motivation, **The objective**, **Course outline** (one row per
+section: the question it answers, what you learn, its data), the anatomy of an analysis, **The data in this deck** (the
+four real datasets, one column each: source, rows, $T$, $Y$, $X$, the question, where used) and **Which method when?**
+(the decision map, `#method-map`). Then seven `#` sections, each with `##` slides, a pipeline strip showing its stage,
+and a `{.recap}` slide:
 
 | Section | OJS prefix |
 |:--|:--|
@@ -35,9 +39,13 @@ Seven `#` sections, each with `##` slides, a pipeline strip showing its stage, a
 
 When you add, move or remove a slide, also update:
 
-- the Roadmap slide;
+- the Course outline slide (titles must match the section titles; `verify/18_opening.py` checks);
 - the section's recap;
 - the Anatomy slide, if the slide adds a method;
+- the method map (opening), "A map of the methods" and "Which estimator should you prefer?" (Section 7), if it adds a
+  method or a design;
+- the data slide and a `[Dataset N · …]{.datatag}` on its first slide, if it adds a real dataset that students analyse
+  (published cases keep their `.casetag`);
 - the notation appendix, if it adds a symbol;
 - the References slides, if it adds a citation;
 - the README section table.

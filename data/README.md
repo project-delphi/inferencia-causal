@@ -1,7 +1,9 @@
 # Data
 
 Small real datasets that the English deck, the companion scripts in `code/` and the checks in `verify/` load.
-Each file is listed with where it comes from. If you add a file, add it here.
+Each file is listed with where it comes from. If you add a file, add it here. The deck's slide "The data in this deck"
+introduces these two datasets alongside the kidney stones (Charig et al. 1986) and Berkeley admissions (R's
+`UCBAdmissions`), which are small enough to type into the slides.
 
 ## `lalonde.csv`: the National Supported Work job-training study
 

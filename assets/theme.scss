@@ -479,3 +479,39 @@ $presentation-h2-font-size: 1.45em;
 .reveal .es-btn.syAn-reveal.on { background: $accent-text; border-color: $accent-text; color: #fff; }
 .reveal section.syAn-th details.answer { font-size: 0.7em; }
 
+
+/* ---------- opening slides (English edition): course outline, method map, datasets ---------- */
+/* Inline copy of the "Going deeper · optional" badge, for text that refers to it */
+.reveal .intro-badge {
+  display: inline-block; padding: 0.02em 0.6em; font-size: 0.85em; font-weight: 600;
+  color: $navy-2; background: #e7ecf5; border: 1px solid #c4cee0; border-radius: 999px;
+}
+/* "Which method when?": questions on the left, answers on the right, "no ↓" between questions */
+.reveal .intro-map {
+  display: grid; grid-template-columns: 30% 2.4em 1fr 21%;
+  column-gap: 0.45em; row-gap: 0.2em; font-size: 0.72em; line-height: 1.18;
+}
+.reveal .intro-map > div { border-radius: 6px; }
+.reveal .intro-q { grid-column: 1; display: flex; align-items: center; padding: 0.3em 0.6em; background: $navy; color: #e9eef8; }
+.reveal .intro-q b { color: #f3c99b; margin-right: 0.4em; font-size: 1.15em; }
+.reveal .intro-q.span4 { grid-row: span 4; }
+.reveal .intro-yes { grid-column: 2; display: flex; align-items: center; justify-content: center; color: $accent-text; font-weight: 700; }
+.reveal .intro-yes.span4 { grid-row: span 4; border-right: 3px solid $accent; border-radius: 0; }
+.reveal .intro-a { grid-column: 3; padding: 0.25em 0.6em; background: #eef1f7; border-left: 4px solid $accent; }
+.reveal .intro-a b { color: $navy; }
+.reveal .intro-a a { font-weight: 600; }
+.reveal .intro-get { color: $muted; }
+.reveal .intro-eg { grid-column: 4; display: flex; align-items: center; color: $muted; font-size: 0.92em; }
+.reveal .intro-no { grid-column: 1; text-align: center; color: $muted; font-weight: 600; font-size: 0.85em; line-height: 1.1; }
+.reveal .intro-head { color: $muted; font-size: 0.85em; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+/* The four datasets, side by side: one column per dataset */
+.reveal table.intro-data, .reveal .intro-data table { font-size: 0.76em; }
+.reveal .intro-data td, .reveal .intro-data th { padding: 0.22em 0.5em; vertical-align: top; line-height: 1.22; }
+.reveal .intro-data td:first-child { width: 12%; color: $navy; font-weight: 600; }
+/* Where a dataset first appears: [Dataset 2 · Berkeley admissions · 1973]{.datatag} */
+.reveal .datatag {
+  display: inline-block; font-size: 0.5em; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+  color: $navy; background: #fbf1e7; border: 1px solid #e3b98f; border-radius: 999px; padding: 0.1em 0.8em;
+  margin: -0.35em 0 0.3em;
+}
+.reveal section.case .datatag { font-size: 0.62em; }
