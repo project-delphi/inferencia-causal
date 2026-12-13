@@ -467,15 +467,15 @@ $presentation-h2-font-size: 1.45em;
 .reveal .syAn-h { font-weight: 700; color: $navy; margin: 0.3em 0 0.08em; border-bottom: 1px solid #d5dbe6; }
 .reveal .syAn-line { margin: 0.06em 0; }
 .reveal .syAn-sym { display: inline-block; width: 1.1em; font-weight: 700; }
-.reveal .syAn-line.good .syAn-sym { color: #2e8b57; }
-.reveal .syAn-line.ok .syAn-sym { color: #c8742b; }
-.reveal .syAn-line.bad .syAn-sym { color: #d1495b; }
+.reveal .syAn-line.good .syAn-sym { color: #24603f; }
+.reveal .syAn-line.ok .syAn-sym { color: #8a5a1c; }
+.reveal .syAn-line.bad .syAn-sym { color: #b0303f; }
 .reveal .syAn-chip { display: inline-block; padding: 0 0.45em; margin: 0.05em 0.05em; border-radius: 999px; border: 1px solid; font-size: 0.92em; }
 .reveal .syAn-chip.good { border-color: #2e8b57; color: #24603f; background: #eaf4ee; }
 .reveal .syAn-chip.ok { border-color: #c8742b; color: #8a5a1c; background: #fbf1e6; }
 .reveal .syAn-chip.bad { border-color: #d1495b; color: #b0303f; background: #fbeef0; }
 .reveal .syAn-muted { color: $muted; font-weight: 400; }
-.reveal .es-btn.syAn-reveal { font-weight: 700; border-color: #c8742b; color: #c8742b; }
-.reveal .es-btn.syAn-reveal.on { background: #c8742b; color: #fff; }
+.reveal .es-btn.syAn-reveal { font-weight: 700; border-color: #c8742b; color: $accent-text; }
+.reveal .es-btn.syAn-reveal.on { background: $accent-text; border-color: $accent-text; color: #fff; }
 .reveal section.syAn-th details.answer { font-size: 0.7em; }
 
