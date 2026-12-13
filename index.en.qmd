@@ -62,7 +62,7 @@ Welcome. The whole deck answers one question: when we see that people who got a 
 
 ## Why should you care? {data-menu-title="Motivation"}
 
-**Every method in this deck answers one deceptively simple question: did the intervention actually change anything?**
+**Every method in this deck answers one question: did the intervention change the outcome, and by how much?**
 
 - A hospital adopts a new treatment, and its patients look healthier. Were they already less sick when they were chosen?
 - A tutoring program raises test scores. Were the students who signed up already improving?
@@ -76,102 +76,161 @@ Association tells you what happened **together**. Causal inference compares what
 Open with the three stories and ask the room to vote: in each case, is the improvement caused by the intervention? Most people will hesitate, and that hesitation is the point. In every story there is a plausible alternative explanation: the groups were different to begin with (hospital, tutoring), or things would have changed anyway (cameras: an unusually bad year tends to be followed by a more normal one, which is called regression to the mean). The rest of the deck is about turning that hesitation into a precise, answerable question.
 :::
 
-## What you need, what you'll learn {data-menu-title="Goals"}
+## The objective {data-menu-title="Objective"}
+
+[**Objective:** learn to estimate what a treatment *caused*, not just who did better, and to say how sure you can be.]{.big}
 
 :::: {.columns}
-::: {.column width="44%"}
+::: {.column width="60%"}
+::: {.block .intuition data-title="By the end you will be able to"}
+1. **Pose the question**: name the treatment, outcome and population, and the *estimand*: the exact quantity you want.
+2. **Draw the story**: build a causal graph and use it to decide what to adjust for, and what *not* to.
+3. **Choose a method that fits**: a randomized comparison, adjustment, or a natural experiment.
+4. **Interrogate the answer**: check the groups are comparable, ask what an unmeasured cause could do, report uncertainty as an interval or a posterior.
+:::
+:::
+::: {.column width="40%"}
 ::: {.block data-title="You should be comfortable with"}
-- Probability, conditional probability, expectation
-- Conditional expectation and the law of iterated expectations
+- Probability and expectation
+- Conditional expectation; the law of iterated expectations
 - Linear and logistic regression
 - Confidence intervals and the CLT
 - Bayes' rule; a little R or Python
 :::
 
-[No prior causal inference is assumed. Every new term is defined when it first appears.]{.small .muted}
-:::
-::: {.column width="56%"}
-::: {.block .intuition data-title="By the end you will be able to"}
-1. **Pose the question precisely**: name the treatment, the outcome, the population, and the *estimand* (the exact quantity you want).
-2. **Draw the story**: build a causal graph and use it to decide what to adjust for, and what *not* to.
-3. **Choose an estimator**: know when regression, weighting, or Bayesian methods fit (each is explained when we get there).
-4. **Interrogate the answer**: check that the groups are comparable, test sensitivity to things nobody measured, and report uncertainty honestly.
-:::
+[No prior causal inference is assumed. Each term is defined in the section that teaches it.]{.small .muted}
 :::
 ::::
 
 ::: {.notes}
-Set expectations. The mathematics in this deck is no harder than what students already know from probability and regression; what is new is the way of thinking. The hard part of causal inference is not computing an estimate, it is deciding which comparison actually answers the question. Point out the four goals map onto the pipeline on the next slide. Words like estimand, causal graph, and weighting are deliberately left undefined here; each gets a definition and an example when it first appears.
+Say the objective out loud and leave it on screen for a moment: everything in the deck serves that one sentence. "Who did better" is a description of the data; "what the treatment caused" is a comparison with a world we did not see. The four goals unpack it, and they map onto the pipeline two slides from now: posing the question is stages 1 and 2, drawing the story is stage 3, choosing a method is stages 3 and 4, interrogating the answer is stage 5. Set expectations about difficulty: the mathematics is no harder than what students already know from probability and regression; what is new is the way of thinking. The hard part of causal inference is not computing an estimate, it is deciding which comparison actually answers the question. Words like causal graph and natural experiment are deliberately left undefined here; each gets a definition and an example when it first appears.
+:::
+
+## Course outline {.smaller data-menu-title="Course outline"}
+
+Seven sections. Each answers one question; the last column says which data it uses (introduced on the next slides).
+
+::: {.compact style="font-size: 1.32em"}
+| Section | The question it answers | What you will learn | Data |
+|:--|:--|:--|:--|
+| **1 · [Foundations](#foundations)** | Why can "the treated did better" mislead? | seeing versus doing; Simpson's paradox; naming the roles variables play | kidney stones; Berkeley; 8 real cases from published studies |
+| **2 · [Potential Outcomes](#potential-outcomes)** | What exactly is an effect, and when can data reveal it? | effects as what-ifs; why randomizing works; the assumptions that replace it | kidney stones |
+| **3 · [Causal Graphs and Structural Models](#causal-graphs)** | Which variables must we adjust for, and which must we leave alone? | drawing assumptions as arrows; a rule for what to adjust for (the backdoor criterion); good and bad controls | kidney stones; Berkeley |
+| **4 · [Classical Estimation](#classical-estimation)** | How do we turn "compare like with like" into a number and an interval? | regression, weighting, matching; doubly robust estimators (only one of two models must be right), with machine learning; who benefits | kidney stones; NSW job training |
+| **5 · [When Confounders Are Unobserved](#designs)** | What if an important cause was never measured? | sensitivity (how wrong could we be?); natural experiments: before-and-after against an untouched group, instruments, cutoffs, synthetic controls | kidney stones; 13 policy cases |
+| **6 · [Bayesian Causal Inference](#bayesian)** | How probable is it that the treatment helps, given the data? | posterior distributions for effects; choosing priors; checking the model | kidney stones |
+| **7 · [Comparison and Takeaways](#synthesis)** | Which method when, and how do you report it? | a map of the methods; a workflow; a capstone; take-home exercises | kidney stones; a simulated study; NSW; NHEFS smokers |
+:::
+
+[**How this deck works.** Live simulations: drag a slider or press a button and watch the conclusion change; everything runs in your browser. 3D scenes: drag to rotate. Code in R and Python, in tabs. [Going deeper · optional]{.intro-badge} marks slides you can skip on a first pass. Press **S** for speaker notes, **M** for the menu. Every symbol is in the [notation appendix](#notation). Companion base-R scripts: [`kidney_stones.R`](code/kidney_stones.R) (the kidney-stone numbers) and [`inferencia_causal.R`](code/inferencia_causal.R) (every estimator, on simulated data); the [original Spanish slides](original/Inferencia_causal_clasica_y_bayesiana.pdf).]{.small .muted}
+
+::: {.notes}
+Walk down the middle column: these seven questions are the course. Sections 2 and 3 are two languages for the same thing: potential outcomes define effects, graphs encode assumptions. Sections 4 and 6 are two philosophies of estimation, classical and Bayesian. Section 5 covers what to do when the most important variables were never measured, and Section 7 pulls it together into a map, a workflow and exercises. Each section adds a few recent tools where they serve a stage of the pipeline (target trial emulation, double machine learning and TMLE, causal forests, g-methods, causal discovery), most of them on optional slides. Point at the badge: on a first pass, or in a short lecture, skip those slides without losing the thread. The notation appendix collects every symbol in one table; students can jump to it at any time. Runnable base-R scripts: code/kidney_stones.R reproduces the core kidney-stone numbers, code/lalonde.R and code/take_home.R the real-data exercises, and code/inferencia_causal.R runs every estimator on simulated data (comments in Spanish). The original Spanish slides are in original/.
 :::
 
 ## The anatomy of a causal analysis {data-menu-title="Anatomy of an analysis"}
 
 ```{=html}
-<div class="pipeline"><div><b>1 · Question</b>What effect, for whom?</div><div><b>2 · Estimand</b>The precise target: ATE, ATT…</div><div><b>3 · Identification</b>Assumptions that link it to data</div><div><b>4 · Estimation</b>Regression, IPW, AIPW, Bayes</div><div><b>5 · Uncertainty</b>CIs, posteriors, sensitivity</div></div>
+<div class="pipeline"><div><b>1 · Question</b>What effect, for whom?</div><div><b>2 · Estimand</b>The precise target, e.g. the average effect</div><div><b>3 · Identification</b>Assumptions under which unlimited data would pin it down</div><div><b>4 · Estimation</b>Regression, weighting, Bayes</div><div><b>5 · Uncertainty</b>CIs, posteriors, sensitivity</div></div>
 ```
 
 | Stage | Example: two kidney-stone surgeries, A and B | Where in this deck |
 |:----------|:-------------------------------------|:----------------------|
-| 1 · Question | Does surgery A succeed more often than surgery B? For which patients? | Foundations |
+| 1 · Question | Would patients do better if they got A rather than B? For which patients? | Foundations |
 | 2 · Estimand | Success rate if *everyone* got A, minus if *everyone* got B | Potential outcomes |
 | 3 · Identification | Doctors chose who got A, so make sure we compare *similar* patients | Potential outcomes, Causal graphs |
 | 4 · Estimation | Turn that comparison into a number from the patient records | Classical estimation, Bayesian |
-| 5 · Uncertainty | How precise is it? What if we missed something? | Estimation, Designs & sensitivity, Bayesian |
+| 5 · Uncertainty | How precise is it? What if we missed something? | Classical estimation, When confounders are unobserved, Bayesian |
 
-[Terms in the strip (ATE, ATT, IPW, AIPW…) are each defined when they first appear. Every section title shows this strip with its stages highlighted; when you feel lost, come back here.]{.small .muted}
-
-::: {.notes}
-This is the map of the whole course. The key idea is that stages 2 and 3 come before any statistics. Stage 3, identification, is the uniquely causal step: it asks whether, under stated assumptions, the quantity we want can be written in terms of things we can observe. Only then does estimation (stage 4) begin, and that part looks like ordinary statistics. The kidney-stone column previews the running example, which is introduced properly two slides from now. A common student mistake is to jump straight to stage 4: run a regression, read off a coefficient, and call it an effect.
-:::
-
-## Roadmap
-
-:::: {.columns}
-::: {.column width="52%"}
-::: {style="font-size: 0.8em"}
-1. [Foundations](#foundations): seeing versus doing, Simpson's paradox (kidney stones, Berkeley)
-2. [Potential outcomes](#potential-outcomes): defining an effect; when data can reveal it; trials, real and emulated
-3. [Causal graphs](#causal-graphs): drawing assumptions; what to adjust for; learning graphs from data
-4. [Classical estimation](#classical-estimation): regression, weighting, doubly robust and ML methods; who benefits; real data
-5. [Designs & sensitivity](#designs): natural experiments; "what if we missed something important?"
-6. [Bayesian causal inference](#bayesian): full posterior distributions for effects, and checking the model
-7. [Synthesis](#synthesis): a map of the methods, a workflow, a capstone and take-home exercises, where to go next
-
-Appendix: [notation at a glance](#notation), every symbol in one table.
-:::
-:::
-::: {.column width="48%"}
-::: {.readout style="font-size: 0.6em"}
-**How this deck works**
-
-- **Live simulations**: drag a slider or press a button and watch the conclusion change. Everything runs in your browser.
-- **3D scenes**: drag to rotate, scroll to zoom.
-- **Code** in R and Python, in tabs.
-- [Going deeper · optional]{style="font-size: 0.85em; font-weight: 600; color: #1f3360; background: #e7ecf5; border: 1px solid #c4cee0; border-radius: 999px; padding: 0.05em 0.6em"} marks slides you can skip on a first pass.
-- **Check your understanding** slides end most sections.
-- Press the **S** key for speaker notes with extra explanation.
-
-Runnable base-R scripts: [`code/kidney_stones.R`](code/kidney_stones.R) reproduces the core kidney-stone numbers; [`code/inferencia_causal.R`](code/inferencia_causal.R) runs all the estimators on simulated data (comments in Spanish). The original Spanish slides are in [`original/`](original/Inferencia_causal_clasica_y_bayesiana.pdf).
-:::
-:::
-::::
+[Each term (estimand, identification…) is defined when it first appears. Every section title shows this strip with its stages highlighted; when you feel lost, come back here.]{.small .muted}
 
 ::: {.notes}
-Walk through the seven sections quickly. Each section adds a few recent tools where they serve a stage of the pipeline (target trial emulation, double ML and TMLE, causal forests, g-methods, causal discovery), most of them on optional slides. Sections 2 and 3 are two languages for the same thing: potential outcomes define effects, graphs encode assumptions. Sections 4 and 6 are two philosophies of estimation, classical and Bayesian. Section 5 covers what to do when the most important variables were never measured. The notation appendix at the very end collects every symbol in one table; it is linked here so students can jump to it at any time. Mention that the badge marks optional material: on a first pass, or in a short lecture, skip those slides without losing the thread.
+This is the map of the whole course. The key idea is that stages 2 and 3 come before any statistics. Stage 3, identification, is the uniquely causal step: it asks whether, under stated assumptions, the quantity we want can be written in terms of things we can observe. Only then does estimation (stage 4) begin, and that part looks like ordinary statistics. The kidney-stone column previews the running example, which is introduced properly three slides from now. The next slide names the four real datasets; the one after, the method map, is this pipeline seen from stage 3: which assumption you can defend decides which method you use. A common student mistake is to jump straight to stage 4: run a regression, read off a coefficient, and call it an effect.
+:::
+
+## The data in this deck {#datasets .smaller data-menu-title="The datasets"}
+
+Four real datasets carry the deck; the method map on the next slide refers to them. For each, ask three questions: what is the **treatment** (we will call it $T$), what **outcome** do we measure ($Y$), and what was **recorded before** treatment ($X$)?
+
+::: {.intro-data}
+| | 1 · Kidney stones | 2 · Berkeley admissions | 3 · NSW job training | 4 · NHEFS smokers |
+|:--|:--|:--|:--|:--|
+| **Source** | Charig et al. (1986), *BMJ* | Bickel, Hammel & O'Connell (1975) | LaLonde (1986); Dehejia & Wahba (1999) | Hernán & Robins, *What If* (2020) |
+| **Rows** | 700 patients | 4,526 applicants to the six largest graduate departments, fall 1973 | 445 men in a lottery for places (185 won, 260 lost); plus 2,490 men who never applied, from a national survey (the Panel Study of Income Dynamics, PSID): can adjustment recover the lottery's answer? | 1,629 smokers aged 25–74 in a US national health survey, weighed in 1971–75; 1,566 weighed again in 1982 |
+| **Treatment $T$** | open surgery (A) or keyhole surgery (B), chosen by doctors | the applicant's gender (nobody can assign it: see Section 1) | a place in the program: a guaranteed job for 9 to 18 months | quitting smoking by 1982 |
+| **Outcome $Y$** | **success**: three months later, the stone gone or only fragments under 2 mm (millimetres) left | **admitted** or not | **earnings in 1978**, in 1982 dollars (adjusted for inflation) | **weight change**, 1971 to 1982, in kg |
+| **Recorded before $T$** | stone size: under 2 cm, or 2 cm and over | nothing: department is chosen *after* gender | age, schooling, race, marriage, degree, earnings in 1974 and 1975 | sex, race, age, education, cigarettes a day, years smoked, exercise, activity, 1971 weight |
+| **The question** | success rate if everyone got A, minus if everyone got B | how much of the men–women admission gap comes from how files were judged | what the program did for the men who took part | mean weight change if all quit, minus if none did |
+| **Where** | every section | Sections 1 and 3 | Section 4; take-home 1 | take-homes 2 and 3 |
+:::
+
+[**Plus simulated data:** most live slides simulate a story stated on the slide, so the true effect is known and we can check whether a method finds it. The real-world **cases** use the numbers their studies published. Files: [`data/lalonde.csv`](data/lalonde.csv), [`data/nhefs.csv`](data/nhefs.csv).]{.small .muted}
+
+::: {.notes}
+Introduce the four datasets by name now, so students recognize them when they return. Each column answers the same questions, and those questions are the habit to build: who are the rows, what is the treatment, what exactly is measured, and what was recorded before the treatment was decided. Point out that the "treatment" is not always a medical treatment: for Berkeley it is the applicant's gender, which nobody can assign, and Section 1 discusses what that means. Point out too that the outcome definitions are specific: in the kidney-stone study, "success" meant that three months after treatment the stone had gone or only fragments smaller than 2 mm remained (Charig et al. 1986, abstract), which is a different 2 than the 2 cm used to split stone size.
+
+Where the data come from. Kidney stones: 700 of the study's 1,052 patients, the 350 treated by open surgery and the 350 by percutaneous nephrolithotomy (the other 352 had shock-wave lithotripsy, 24 of them combined with percutaneous nephrolithotomy; we leave them out). Berkeley: R's built-in UCBAdmissions table, the six largest departments. NSW: the Dehejia and Wahba subsample of LaLonde's men, with the PSID-1 comparison group from the Panel Study of Income Dynamics; the 260 men the lottery turned away give the experimental benchmark, and the PSID men stand in for them to test whether adjustment can recover it. With a lottery, the effect on the men who took part and the average effect over the lottery's men are the same thing. NHEFS: the subset of the NHANES I Epidemiologic Follow-up Study that Hernán and Robins use in chapters 12 to 17 of What If. Sources and versions are in data/README.md. The last row of the table says where each dataset appears: the kidney stones in every part, Berkeley in Foundations and in the optional mediation slides of Section 3, LaLonde's data at the end of Classical estimation, NHEFS in the take-home exercises. Many live slides use simulated data instead, and that is a feature: because we wrote the simulation, we know the right answer and can watch a method miss it.
+:::
+
+## Which method when? A map of the deck {#method-map .smaller data-menu-title="Method map: which method when"}
+
+[Start at the top: **how the treatment was assigned** decides your branch. Names in bold are labels for now, each defined in the section it links to.]{.small}
+
+```{=html}
+<div class="intro-map">
+  <div class="intro-head">Ask, in order</div><div></div><div class="intro-head">Then use · what it estimates</div><div class="intro-head">Examples in this deck</div>
+  <div class="intro-q"><b>1</b><span>Did a coin or a lottery decide who got the treatment, and did people take what they were assigned?</span></div>
+  <div class="intro-yes">yes</div>
+  <div class="intro-a"><b>A randomized experiment.</b> Compare the two groups' averages. <span class="intro-get">The average effect · <a href="#potential-outcomes">Section 2</a></span></div>
+  <div class="intro-eg"><span>NSW job training (its lottery)</span></div>
+  <div class="intro-no">no ↓</div>
+  <div class="intro-q"><b>2</b><span>Can you argue you recorded everything that pushed on both who got treated and how they did, and that every kind of person could have got either treatment?</span></div>
+  <div class="intro-yes">yes</div>
+  <div class="intro-a"><b>Adjust for them</b>, comparing like with like: regression, matching, weighting, or (<a href="#which-estimator">the default</a>) a <i>doubly robust</i> estimator. A causal graph says which variables to adjust for. <span class="intro-get">The average effect, or the effect on the treated · <a href="#causal-graphs">Sections 3</a>–<a href="#classical-estimation">4</a></span></div>
+  <div class="intro-eg"><span>kidney stones; NHEFS smokers; NSW vs a national survey</span></div>
+  <div class="intro-no">no ↓ (a yes? ask 3 as well)</div>
+  <div class="intro-q span4"><b>3</b><span>Did a rule, a policy or chance create a fair comparison for you? (a <i>natural experiment</i>, <a href="#designs">Section 5</a>)</span></div>
+  <div class="intro-yes span4">yes</div>
+  <div class="intro-a">A change reached some groups and not others, and before it both had moved in parallel → <b>difference in differences</b>. <span class="intro-get">Effect on those it reached</span></div>
+  <div class="intro-eg"><span>Scotland's smoking ban; Germany's minimum wage</span></div>
+  <div class="intro-a">A lottery or nudge only <i>offers</i> the treatment, and touches the outcome only through it → <b>instrumental variables</b>. <span class="intro-get">Effect on those the nudge moves</span></div>
+  <div class="intro-eg"><span>Colombia's school-voucher lottery</span></div>
+  <div class="intro-a">Treatment switches on at a cutoff on a score or a date, and nothing else jumps there → <b>regression discontinuity</b>. <span class="intro-get">Effect at the cutoff</span></div>
+  <div class="intro-eg"><span>Colombia's <i>Ser Pilo Paga</i> scholarships</span></div>
+  <div class="intro-a">One treated place (a country, a region), many untreated ones to blend into a look-alike → <b>synthetic control</b>. <span class="intro-get">Effect on that one place</span></div>
+  <div class="intro-eg"><span>German reunification</span></div>
+  <div class="intro-no">no ↓</div>
+  <div class="intro-q"><b>4</b><span>None of these?</span></div>
+  <div class="intro-yes">→</div>
+  <div class="intro-a"><b>Bound the effect</b>: with no assumption beyond the data, a range, not a number · <a href="#designs">Section 5</a></div>
+  <div class="intro-eg"><span>kidney stones: from −52 to +48 percentage points</span></div>
+</div>
+```
+
+::: {.block .intuition data-title="Which to prefer"}
+**A yes to question 1 settles it:** a coin makes groups comparable by design, up to chance. Every other branch rests on an assumption you must argue, so **ask both 2 and 3**; if both are open, run both and compare. **On every branch**, estimate classically (Section 4) or as a Bayesian (Section 6), and ask how strong a missed cause would have to be (Section 5).
+:::
+
+::: {.notes}
+This slide answers the question students ask most often once the methods pile up: which one should I use? The answer is a decision about the world, not about software. Read the four questions top to bottom. Question 1: did someone flip a coin, and did people take what the coin gave them? (Or can you run such an experiment yourself? Then do.) Then the comparison is fair by construction, up to chance; if many refuse or drop out, you are in instrument territory, which is why a second lottery appears lower down: in Colombia the lottery only offered a voucher, and not every winner used one. Question 2: if not, can you list everything that drove both who got treated and how they did, and did you record it? Nobody can prove this from the data, which is why the question says "argue": you defend it with the story of how treatment was chosen. For the kidney stones, the story is that doctors chose mainly by stone size, which was recorded, so we adjust for it; a causal graph (Section 3) is how you decide what belongs on the list. The second half of the question is positivity: if some kind of patient could only ever get one treatment, the data say nothing about the other treatment for them. Question 3: if something important was never recorded, look for a natural experiment, a rule or accident that made treatment as good as random for some comparison. Ask it even after a yes to question 2: the two branches are not ranked, and a natural experiment that agrees with the adjusted estimate is strong support, while one that disagrees says something was missed. Each design has its own condition, written in plain words on the slide (groups moving in parallel before the change; a nudge that touches the outcome only through the treatment; nothing else jumping at the cutoff; a blend of untreated units that tracks the treated one), and each answers a narrower question than the average effect: only the groups a policy reached, only the people a nudge moves, only those near a cutoff, only one treated unit. Question 4: when nothing works, the data alone still give a range. For the kidney stones, with no assumption about confounding, the effect of A could be anywhere from −52 to +48 percentage points (the Manski bounds slide in Section 5): the data cannot even give the sign. Every branch above buys a single number with an assumption. Sensitivity analysis is the other half of Section 5 and applies on every branch: the kidney stones' branch-2 answer is stress-tested with an E-value. One detail for sharp students: for the NSW lottery the deck reports the effect on the men who enrolled (the ATT); with random assignment that equals the average effect over the randomized men, so the two labels agree.
+
+On preferences. Randomization wins whenever it is possible, because the coin removes confounding by design, up to chance, as long as people take what they are assigned and stay in the study. Between adjustment and natural experiments there is no fixed ranking: use the first branch whose assumption you can defend, and when the other is also open, run both; agreement between two analyses that rest on different assumptions is much stronger than either alone. Within the adjustment branch, the doubly robust estimators (Section 4) are a sensible default, but which variables you adjust for, and whether treated and untreated units overlap, matter more than the estimator; the slide "Which estimator should you prefer?" in Section 7 has the details. Two branches are not drawn here: treatment that changes over time, where Section 4's g-methods take over, and the choice between classical and Bayesian estimation, which is available on every branch. The examples column points to where each branch appears in the deck, and uses the datasets from the previous slide. Do not explain the designs now: each name is defined when it first appears, and Section 7 returns to this map with every assumption spelled out ("A map of the methods").
 :::
 
 ## Our running example: kidney stones {data-menu-title="Running example"}
 
 :::: {.columns}
 ::: {.column width="56%"}
-A real study of **700 patients** with kidney stones (Charig et al., 1986):
+A real study of **700 patients** (Charig et al., 1986):
 
 - **Treatment A**: open surgery (a large incision).
 - **Treatment B**: percutaneous nephrolithotomy, a *keyhole* procedure through a small incision.
-- **Outcome**: did the treatment succeed?
+- **Outcome**: **success**, meaning that three months later the stone was gone or only fragments under 2 *mm* were left.
 - **Doctors** decided who got which treatment. Nobody flipped a coin.
 :::
 ::: {.column width="44%"}
+[Dataset 1 · kidney stones · real data]{.datatag}
+
 | Treatment | Successes | Success rate |
 |:----------|:---------:|:------------:|
 | A (open) | 273 / 350 | **78.0 %** |
@@ -179,16 +238,16 @@ A real study of **700 patients** with kidney stones (Charig et al., 1986):
 
 [Which treatment would you choose for your next patient?]{.big}
 
-The study also recorded each patient's **stone size**: small or large. The next slide explains why that matters.
+The study also recorded each patient's **stone size**. The next slide explains why it matters.
 :::
 ::::
 
 ::: {.block .example data-title="Hold your answer"}
-B looks better by 4.6 percentage points. Before this first section ends you will see why that conclusion is wrong, and by the end of the deck you will be able to say how much better the *right* treatment is, and how sure we can be.
+B's success rate is 4.6 percentage points higher. Is B the better surgery? Section 1 asks whether this comparison is fair; the rest of the deck estimates what choosing A over B actually does, and how sure we can be.
 :::
 
 ::: {.notes}
-This example comes back in every section, so take a moment with it. Ask for a show of hands: who would choose B? Most will. Do not reveal anything yet. Stress the last bullet: doctors chose the treatment, so the two groups of patients may differ in ways that matter. Everything we do later (potential outcomes, graphs, propensity scores, Bayesian models) will be applied to these same 700 patients, so students can see each method give an answer to the same question. Stone size, mentioned under the table, is the one variable besides treatment and outcome that the study recorded; the next slide explains what it means and why it matters.
+This example comes back in every section, so take a moment with it. Say what is measured: success is the study's own definition, stones eliminated or reduced to less than 2 mm after three months (Charig et al. 1986, abstract), so each patient's outcome is a yes or a no. The 700 are the study's open-surgery and keyhole patients, 350 of each; the study's other 352 patients had shock-wave lithotripsy, 24 of them combined with keyhole surgery, and we leave them out. Ask for a show of hands: who would choose B? Most will. Do not reveal anything yet. Stress the last bullet: doctors chose the treatment, so the two groups of patients may differ in ways that matter. Everything we do later (potential outcomes, graphs, propensity scores, Bayesian models) will be applied to these same 700 patients, so students can see each method give an answer to the same question. Stone size, mentioned under the table, is the one variable besides treatment and outcome that the study recorded; the next slide explains what it means and why it matters.
 :::
 
 ## Small stones, large stones {data-menu-title="Stone size"}
@@ -896,7 +955,7 @@ This slide makes the previous one hands-on. The success rates within each stone 
   </g>
 </svg>
 ```
-Size is decided **before** treatment and drives both the choice and the outcome. **Compare within sizes**: A is better by 5.4 pp.
+Size is decided **before** treatment and drives both the choice and the outcome. **Compare within sizes**, then average over the size mix: A comes out 5.4 pp ahead.
 :::
 :::
 ::: {.column width="50%"}
@@ -915,7 +974,7 @@ Size is decided **before** treatment and drives both the choice and the outcome.
   </g>
 </svg>
 ```
-Suppose the column split were *post-operative blood pressure*, **caused by** the treatment. Splitting on it hides part of the effect. **Use the overall comparison for the total effect** (if nothing else drove the choice).
+Split by *blood pressure after surgery*: a **mediator**, changed by surgery, on the path to success. Splitting hides the effect through it. The **total effect** (every route) is the overall comparison: B 4.6 pp ahead, if nothing else drove the choice.
 :::
 :::
 ::::
@@ -944,12 +1003,14 @@ This example is due to Judea Pearl. Imagine the identical table, but the column 
 | **All six** | 2691 | **44.5 %** | 1835 | 30.4 % |
 :::
 
-[The six largest departments (R's built-in `UCBAdmissions` data). Across the whole campus: 44 % of 8,442 men, 35 % of 4,321 women.]{.tiny .muted}
+[The six largest departments (R's built-in `UCBAdmissions` data; Bickel, Hammel & O'Connell, 1975). Across the whole campus: 44 % of 8,442 men, 35 % of 4,321 women.]{.tiny .muted}
 :::
 ::: {.column width="48%"}
-- Overall: men **44.5 %**, women **30.4 %**. Was Berkeley biased against women? (Bickel, Hammel & O'Connell, 1975)
+[Dataset 2 · Berkeley graduate admissions · fall 1973 · real data]{.datatag}
+
+- **Measured:** admitted or not, for 4,526 applicants. Overall: men **44.5 %**, women **30.4 %**. Was Berkeley biased against women?
 - Within departments, women did **as well or better** in 4 of 6; the other two gaps are under 4 points.
-- **Why?** **93 %** of women's applications went to D3–D6, which admit few, against **49 %** of men's. D1 and D2 admit about 2 in 3; D6, 1 in 16.
+- **Why?** **93 %** of women applied to D3–D6, which admit few, against **49 %** of men.
 :::
 ::::
 
@@ -958,10 +1019,10 @@ Weight men and women by the *same* department mix and the gap reverses: **men 38
 :::
 
 ::: {.notes}
-This is the other textbook Simpson's paradox, and it is real: graduate admissions at the University of California, Berkeley, for fall 1973. The table shows the six largest departments, which is the version in R's built-in UCBAdmissions data set (the department names were never published; R labels them A to F, and we call them D1 to D6 so they don't clash with treatments A and B). Read the overall row first, then the departments. Within each department the admission rates of men and women are close, and in four of the six women do better. The reversal has the same cause as with kidney stones: the groups are spread differently over a variable that strongly affects the outcome. Departments D1 and D2 admitted roughly two thirds of applicants, and few women applied there (133 women versus 1,385 men). Departments D3 to D6 admitted between 6 % and 35 %, and 93 % of women's applications went there (1,702 of 1,835), against 49 % of men's (1,306 of 2,691). The standardized rates in the box weight each department by its share of all 4,526 applicants: D1 20.6 %, D2 12.9 %, D3 20.3 %, D4 17.5 %, D5 12.9 %, D6 15.8 %. Men come out at 38.7 % and women at 43.0 %. But do not let students stop there: the next slide asks whether comparing within departments is even the right thing to do here, and the answer is more subtle than for kidney stones.
+This is the other textbook Simpson's paradox, and it is real: graduate admissions at the University of California, Berkeley, for fall 1973. The table shows the six largest departments, which is the version in R's built-in UCBAdmissions data set (the department names were never published; R labels them A to F, and we call them D1 to D6 so they don't clash with treatments A and B). Read the overall row first, then the departments. Within each department the admission rates of men and women are close, and in four of the six women do better. The reversal has the same cause as with kidney stones: the groups are spread differently over a variable that strongly affects the outcome. Departments D1 and D2 admitted roughly two thirds of applicants, and few women applied there (133 women versus 1,385 men). Departments D3 to D6 admitted between 6 % and 35 % (D6 about 1 applicant in 16), and 93 % of women's applications went there (1,702 of 1,835), against 49 % of men's (1,306 of 2,691). The standardized rates in the box weight each department by its share of all 4,526 applicants: D1 20.6 %, D2 12.9 %, D3 20.3 %, D4 17.5 %, D5 12.9 %, D6 15.8 %. Men come out at 38.7 % and women at 43.0 %. But do not let students stop there: the next slide asks whether comparing within departments is even the right thing to do here, and the answer is more subtle than for kidney stones.
 :::
 
-## Berkeley: is department a confounder? Ask the story {data-menu-title="Berkeley: ask the story"}
+## Berkeley: is department a confounder? Ask the story {.smaller data-menu-title="Berkeley: ask the story"}
 
 :::: {.columns}
 ::: {.column width="46%"}
@@ -1000,17 +1061,17 @@ This is the other textbook Simpson's paradox, and it is real: graduate admission
 ::: {.column width="54%"}
 Department comes **after** gender: applicants choose where to apply. It is a **mediator** (on the path from cause to outcome), like blood pressure in Story 2.
 
-- **Total effect**: are women less likely to get in? *Yes*, 30 % vs 45 %, mostly via where they applied.
-- **Direct effect**: do departments judge a woman's file more harshly? Compare **within** departments: no sign of it.
+- **Total effect**, by every route: nothing in the graph points *into* gender (unlike stone size → treatment), so the raw gap answers it: women 30.4 %, men 44.5 %.
+- **Direct effect**: do departments judge a woman's file more harshly? Compare **within** departments: no consistent sign (women ahead in 4, behind by under 4 points in 2).
 :::
 ::::
 
 ::: {.block .alert data-title="What is the lever, and what can we not see?"}
-We cannot $\operatorname{do}(\text{gender})$ to a person, but we can to a file: change the name, same department (the direct effect). Comparing within departments measures it only if no unrecorded $U$ drives **both** where people apply and admission. If women apply to competitive departments only when unusually well prepared, then within those departments women are better prepared than men, and equal admission rates could hide a penalty.
+We cannot set a person's gender, $\operatorname{do}(\text{gender})$, but we can imagine setting it on a file: the same application, sent to the same department, with only the name changed. That is the direct effect. Comparing within departments measures it only if no unrecorded $U$ drives **both** where people apply and admission. If women apply to competitive departments only when unusually well prepared, then within those departments women are better prepared than men, and equal admission rates could hide a penalty.
 :::
 
 ::: {.notes}
-This is the slide that makes Berkeley more than a second copy of the kidney stones. In the kidney-stone story, stone size is settled before the doctor chooses and pushes on both the choice and the outcome: a confounder, so we compare within sizes. Here the arrow runs the other way: an applicant's gender influences which department they apply to, and the department influences the chance of admission. Department sits on a path from gender to admission, so it is a mediator, exactly like post-operative blood pressure in Story 2 on the slide "So which number is right?", but this time with real data. Neither number is wrong; they answer different questions. The overall gap is the total effect of being a woman applicant at Berkeley in 1973, through every route, including choice of department. The within-department comparison targets the direct effect: what happens to a file when you change only the gender on it, holding the department fixed. A discrimination case is about the direct effect, which is why Bickel and colleagues concluded the departments were not biased against women. (Section 3's optional slides split the 14-point gap into direct and indirect parts.) Two cautions, both from Pearl and Mackenzie's The Book of Why (2018, chapter 9). First, the within-department comparison is a clean direct effect only if nothing unrecorded affects both the choice of department and admission; preparation or interests could do that, and then conditioning on department reintroduces bias, a collider problem Section 3 explains. Second, the total effect may still matter for policy: why are the departments women prefer the ones with the fewest places? That is a question about how resources are shared among departments, not about how files are judged. Connect back to the roles slide: gender is an input nobody can set on a person, which is why the sensible intervention is on the application file, and the danger is again an unrecorded input with arrows into two places.
+This is the slide that makes Berkeley more than a second copy of the kidney stones. Two clarifications students need. Why is the raw gap a total effect here, when raw gaps misled us for the kidney stones? Because nothing in the graph points into gender: no common cause sits upstream of it, as stone size did upstream of the treatment. Strictly, this holds among applicants: who applies at all can depend on gender and on preparation, so the 30.4 % against 44.5 % is the total effect for people who applied. And the two effects are about different things: the total effect is about applicants, what being a woman led to at Berkeley in 1973 by every route; the direct effect is about files, what changing only the gender on an application would do, sent to the same department. In the kidney-stone story, stone size is settled before the doctor chooses and pushes on both the choice and the outcome: a confounder, so we compare within sizes. Here the arrow runs the other way: an applicant's gender influences which department they apply to, and the department influences the chance of admission. Department sits on a path from gender to admission, so it is a mediator, exactly like post-operative blood pressure in Story 2 on the slide "So which number is right?", but this time with real data. Neither number is wrong; they answer different questions. The overall gap is the total effect of being a woman applicant at Berkeley in 1973, through every route, including choice of department. The within-department comparison targets the direct effect: what happens to a file when you change only the gender on it, holding the department fixed. A discrimination case is about the direct effect, which is why Bickel and colleagues concluded the departments were not biased against women. (Section 3's optional slides split the 14-point gap into direct and indirect parts.) Two cautions, both from Pearl and Mackenzie's The Book of Why (2018, chapter 9). First, the within-department comparison is a clean direct effect only if nothing unrecorded affects both the choice of department and admission; preparation or interests could do that, and then conditioning on department reintroduces bias, a collider problem Section 3 explains. Second, the total effect may still matter for policy: why are the departments women prefer the ones with the fewest places? That is a question about how resources are shared among departments, not about how files are judged. Connect back to the roles slide: gender is an input nobody can set on a person, which is why the sensible intervention is on the application file, and the danger is again an unrecorded input with arrows into two places.
 :::
 
 ## Your turn: find $T$, $Y$, $X$ and $U$ in the wild {.smaller data-menu-title="Spot the roles: a checklist"}
@@ -5798,7 +5859,7 @@ Give students a minute to play before explaining. Each box summarizes 60 simulat
 
 ## Real data: can observational methods recover an experiment? {.smaller data-menu-title="LaLonde: real data"}
 
-[Job training · USA · 1975–1978 · real data]{.casetag}
+[Dataset 3 · NSW job training · USA · 1975–1978 · real data]{.datatag}
 
 :::: {.columns}
 ::: {.column width="54%"}
@@ -10095,24 +10156,24 @@ This is the one-sentence lesson of the previous slide made visible. The model is
 
 | Stage | What we did with the 700 patients |
 |:-----|:--------------------------|
-| **1 · Question** | Does open surgery (A) succeed more often than keyhole surgery (B)? |
+| **1 · Question** | Would patients do better if they got open surgery (A) rather than keyhole surgery (B)? |
 | **2 · Estimand** | ATE: success rate if *everyone* got A minus success rate if *everyone* got B |
-| **3 · Identification** | DAG: X → T, X → Y, T → Y, with X = stone size. Adjusting for X closes the only backdoor. Positivity holds: $e(\text{small}) = 0.24$, $e(\text{large}) = 0.77$ |
+| **3 · Identification** | **Assumed** DAG: X → T, X → Y, T → Y, with X = stone size, and no unrecorded U pushing on both T and Y. Adjusting for X closes the only backdoor. Positivity holds: $e(\text{small}) = 0.24$, $e(\text{large}) = 0.77$ |
 | **4 · Estimation** | Naive: B looks 4.6 pp better. Standardization = IPW = **+5.4 pp for A** |
-| **5 · Uncertainty** | 95 % CI $[-1.2, +12.0]$ pp; Bayesian $P(\tau > 0 \mid D) = 0.94$ |
+| **5 · Uncertainty** | 95 % CI $[-1.2, +12.0]$ pp; Bayesian $P(\tau > 0 \mid D) = 0.94$ (no conflict: 6 % of the posterior lies below 0); both assume the DAG |
 | **Sensitivity** | Coding the outcome as *failure*: B's failure risk is 1.32 × A's, E-value 1.97 |
 
 ::: {.block .intuition data-title="The honest conclusion"}
-Within each stone size A does better, and after adjustment it is about 5 pp better overall. But 700 patients cannot rule out no effect, and a hidden factor linked to both treatment choice and failure by a risk ratio of about 2 (beyond stone size) could explain the gap away.
+Within each stone size A does better, and after adjustment it is about 5 pp better overall. But 700 patients cannot rule out no effect, and the E-value, about 2, is modest: a hidden factor such as frailty, more common among B's patients within each stone size and raising the risk of failure, would not have to be very strong to explain the gap away.
 :::
 
 ::: {.notes}
-Walk down the table: this is the pipeline from the start of the deck, filled in for our running example. Stress three things. First, the naive comparison pointed the wrong way; adjustment flipped it. Second, standardization and IPW give exactly the same +5.4 pp here, because the propensity score is estimated from cell frequencies. Third, the uncertainty is real: the confidence interval includes zero. The E-value says how strong an unmeasured confounder, such as frailty the doctors saw but did not record, would need to be: associated with both treatment choice and failure by a risk ratio of about 2 each, on top of stone size. If students ask why the E-value is 1.34 on the success scale: the E-value depends on how you code the outcome, so always say which one you used. Here failure is the natural clinical outcome.
+Walk down the table: this is the pipeline from the start of the deck, filled in for our running example. Stress three things. First, the naive comparison pointed the wrong way; adjustment flipped it. Second, standardization and IPW give exactly the same +5.4 pp here, because the propensity score is estimated from cell frequencies. Third, the uncertainty is real: the confidence interval includes zero. If someone asks how a 95 % interval can include zero while the probability of benefit is 94 %: 6 % of the posterior lies below zero, more than the 2.5 % a 95 % interval leaves in each tail, so the two statements agree. Both rest on the assumed graph. The E-value says how strong an unmeasured confounder, such as frailty the doctors saw but did not record, would need to be: associated with both treatment choice and failure by a risk ratio of about 2 each, on top of stone size. The direction matters: to explain A's advantage away, the hidden factor must be more common among B's patients and make failure more likely. Frailty concentrated among A's patients, as on the slide "More data fixes noise, not bias", would hide an even larger benefit of A instead. If students ask why the E-value is 1.34 on the success scale: the E-value depends on how you code the outcome, so always say which one you used. Here failure is the natural clinical outcome.
 :::
 
 ## A map of the methods {.smaller data-menu-title="Map of the methods"}
 
-Every method in this deck is a pair: an **identification** argument (the assumption you defend) and an **estimator** (the arithmetic). Choose the row by the assumption you can defend, not by the software you have.
+The [decision map](#method-map) from the start, with each assumption written out. Every method is a pair: an **identification** argument (the assumption you defend) and an **estimator** (the arithmetic). Choose the row by the assumption you can defend, not by the software you have.
 
 ::: {.compact}
 | If you can argue… | You get | Estimate with | Check with |
@@ -10128,22 +10189,47 @@ Every method in this deck is a pair: an **identification** argument (the assumpt
 | **Nothing** beyond the data | bounds, not a number | Manski bounds° | — |
 :::
 
-[Across every row: a Bayesian analysis gives the posterior of the same estimand, and sensitivity analysis asks how wrong the assumption in column 1 could be. A graph learned from data (PC, FCI) is a starting point for column 1, never a substitute for arguing it. ° = optional slides. **Your turn:** which row for the kidney stones? For LaLonde's PSID comparison?]{.small}
+[Across every row: a Bayesian analysis gives the posterior of the same estimand, and sensitivity analysis asks how wrong the assumption in column 1 could be. A graph learned from data (PC, FCI) is a starting point for column 1, never a substitute for arguing it. ° = optional slides. **Your turn:** which row for LaLonde's PSID comparison? A hospital switched every patient from B to A on 1 March; a similar hospital kept B: which row, which estimand, and what do you plot first?]{.small}
 
 <details class="answer"><summary>Show the answer</summary>
 
-Kidney stones: row 2 (no unmeasured confounding given stone size), checked with the E-value. LaLonde: row 1 for the experiment; row 2, much less convincingly, for the PSID comparison, checked with the 1975 placebo.
+LaLonde: the **Randomization** row for the experiment; the **No unmeasured confounding** row, much less convincingly, for the PSID comparison, checked with the 1975 placebo. The hospital switch: the **Parallel trends** row, difference in differences, because a similar hospital kept B: it subtracts whatever changed at both hospitals around 1 March. (With the switching hospital alone, you would fall back on a jump at the date, the **Continuity** at a cutoff row, which needs nothing else to change on 1 March.) It estimates the ATT, the effect for the switching hospital's patients; first plot both hospitals' monthly success rates before 1 March.
 
 </details>
 
 ::: {.notes}
-This is the one-page index of the deck. Read it from left to right: the first column is what you have to defend in front of a skeptical audience; the second is what that buys you (note how the target changes: compliers for IV, the units at the cutoff for RDD, the treated for DiD and synthetic control); the third is the arithmetic; the fourth is how you try to catch yourself out. Two points to stress. First, the estimators in the "no unmeasured confounding" row all target the same quantity; DML, TMLE, BART and causal forests are better arithmetic, not weaker assumptions. Second, the last row is honest: with no assumption at all, the data only give an interval of possible effects, which is what the fill-in exercise in Potential Outcomes showed. Ask the room: which row would you use for the kidney stones? (Row 2: stone size, with the E-value as the check.) Which for the LaLonde job-training data? (Row 1 for the experiment; row 2, much less convincingly, for the PSID comparison.)
+This is the one-page index of the deck, and the formal version of the decision map students saw at the start ("Which method when?"); jump back to it if they have forgotten. Read it from left to right: the first column is what you have to defend in front of a skeptical audience; the second is what that buys you (note how the target changes: compliers for IV, the units at the cutoff for RDD, the treated for DiD and synthetic control); the third is the arithmetic; the fourth is how you try to catch yourself out. Two points to stress. First, the estimators in the "no unmeasured confounding" row all target the same quantity; DML, TMLE, BART and causal forests are better arithmetic, not weaker assumptions. Second, the last row is honest: with no assumption at all, the data only give an interval of possible effects, which is what the fill-in exercise in Potential Outcomes showed. The kidney stones are the no-unmeasured-confounding row (stone size, with the E-value as the check); the previous slide says so, so ask about new cases instead. Which row for the LaLonde job-training data? (Randomization for the experiment; no unmeasured confounding, much less convincingly, for the PSID comparison.) The hospital that switched from B to A on a date, with a similar hospital that did not: the parallel-trends row, difference in differences, which estimates the ATT for the switching hospital (the untouched hospital is what makes it better than a jump at the date, the continuity row, which would need nothing else to change on 1 March); the first thing to plot is both hospitals' success rates before the switch, to see whether they moved in parallel.
+:::
+
+## Which estimator should you prefer? {#which-estimator .smaller data-menu-title="Which estimator when"}
+
+With the estimand fixed (ATE or ATT) and the assumption chosen, choose the arithmetic. On the kidney stones, regression, IPW and AIPW all give **+5.4 pp** for the ATE; matching, aimed at the ATT, gives +4.8; a Bayesian model gives +5.1 (its posterior mean). Estimators differ in **what must be right** and in **how they fail**.
+
+::: {.compact style="font-size: 1.3em"}
+| Estimator | Needs right | Prefer it when | How it fails |
+|:--|:--|:--|:--|
+| **Regression, g-computation** | the outcome model $\mu_t(x)$ | few covariates; an outcome that is easy to model; effects for subgroups | extrapolates silently where the groups do not overlap |
+| **Matching** | close matches on $X$, by the distance you choose | the target is the ATT, and readers should see the pairs | units without a twin are dropped, which changes whose effect you estimate |
+| **Weighting (IPW)** | the propensity model $e(x)$ | who gets treated is easier to model than the outcome | weights explode when $\hat e(x)$ is near 0 or 1 |
+| **Doubly robust: AIPW; with machine learning, DML or TMLE** | either model, for a consistent estimate; with machine learning, both reasonably good for honest intervals | **the default**, especially with many covariates or flexible models | still needs overlap, and no unmeasured confounding |
+| **g-formula, IPW over time** | a model at each visit | treatment changes over time and responds to how the patient is doing, so ordinary regression fails | a wrong model at any visit carries forward; weights multiply across visits and can explode |
+| **Bayesian versions** (most often of the outcome model) | the models and a prior | you want $P(\tau > 0 \mid D)$, have outside knowledge, or face a decision with costs | the prior dominates when data are few: show how much it matters |
+:::
+
+::: {.block .intuition data-title="Three rules of thumb"}
+**Check overlap before you choose:** poor overlap breaks every estimator, just in different ways. **Report two estimators that trust different models:** agreement checks the arithmetic; disagreement is a clue, usually about overlap. **No estimator repairs identification:** which $X$ you adjust for matters more than how (LaLonde).
+:::
+
+::: {.notes}
+This slide is the companion to the map: the map chooses the assumption, this table chooses the arithmetic within the "no unmeasured confounding" row. Walk the "How it fails" column, because each failure was a live slide. Regression extrapolates: in the LaLonde studio, enforcing overlap moved regression from 740 to 2,369 dollars, because it stopped fitting its line through PSID men who looked like no enrollee. Matching drops units: on the kidney stones it gives +4.8 pp because it answers the ATT question. Weighting explodes: the slide "When weights explode". Doubly robust estimators are the sensible default because their bias is a product of two errors ("Why AIPW forgives"), so either model can rescue the other; but they still need overlap and the right X. Over time: "When treatment changes over time" showed why ordinary regression fails there: adjusting for CD4 as an ordinary covariate blocks the part of the drug's effect that runs through CD4 and opens the collider path through hidden frailty. The g-methods fix that, at a price: the g-formula needs a model at every visit, and IP weights are products over visits, so a few extreme visits can dominate. Bayesian versions estimate the same quantity and add a full posterior; with 700 patients and weak priors the kidney-stone answer barely moved (+5.1 pp against +5.4; the difference is the prior and the posterior mean, not a different target).
+
+The rules of thumb come straight from the LaLonde lessons: overlap first, then estimate; defensible choices disagree, so show more than one; and the decisive choice was the covariate set (earnings history), not the estimator. Ask the room: for the NHEFS take-home, which two estimators would you report? (The book reports IP weighting and standardization, which is g-computation: one trusts the treatment model, the other the outcome model.)
 :::
 
 ## A workflow you can reuse
 
 1. **Write down the question and the estimand.** Who, which treatment, which outcome, which average (ATE or ATT)? A vague question gets a vague answer.
-2. **Draw the DAG and justify the adjustment set.** The graph, not the dataset, says what to control for and what to leave alone. If none exists (an unmeasured confounder), choose a design: DiD, IV, RDD, synthetic control.
+2. **Draw the DAG and justify the adjustment set.** The graph, not the dataset, says what to control for and what to leave alone. If no measured set closes every backdoor (an unmeasured confounder), choose a design: DiD, IV, RDD, synthetic control.
 3. **Check positivity, overlap and balance.** Plot $\hat e(x)$ by group, and check covariate balance before you look at any outcome.
 4. **Estimate with more than one method.** Regression, IPW, AIPW/DML, Bayesian. Agreement checks the arithmetic, not the assumptions; disagreement is a clue.
 5. **Diagnose.** Extreme weights, model fit, MCMC convergence.
@@ -10794,7 +10880,7 @@ The scorecard's numbers for individual decisions change one decision at a time, 
 
 ## Take-home 1 · LaLonde, by hand {.smaller .case data-menu-title="Take-home: LaLonde"}
 
-[USA · 1976–78 · job training · real data]{.casetag}
+[Dataset 3 · NSW job training · USA · 1975–1978 · real data]{.datatag}
 
 You met these data in "Real data: can observational methods recover an experiment?". Now write the analysis yourself, in R or Python, from [`data/lalonde.csv`](data/lalonde.csv): 185 trainees, 260 men the lottery turned away, 2,490 PSID men. Keep the 260 aside until step 4: they are the answer key.
 
@@ -10831,9 +10917,9 @@ The placebo: the lottery says trainees and the turned-away men differed by $265 
 
 ## Take-home 2 · Does quitting smoking make you gain weight? {.smaller .case data-menu-title="Take-home: NHEFS"}
 
-[USA · 1971–82 · public health · real data]{.casetag}
+[Dataset 4 · NHEFS smokers · USA · 1971–1982 · real data]{.datatag}
 
-The NHEFS survey weighed 1,629 adult smokers in 1971–75 and again in 1982. $T$: quit smoking by 1982 (`qsmk`); $Y$: weight change in kg (`wt82_71`). Quitters gained 4.5 kg on average, the others 2.0: a crude difference of **2.5 kg**. This is the running example of Hernán & Robins' *What If*, chapters 12–13. File: [`data/nhefs.csv`](data/nhefs.csv).
+The NHEFS survey weighed 1,629 adult smokers in 1971–75, and 1,566 of them again in 1982. $T$: quit smoking by 1982 (`qsmk`); $Y$: weight change in kg (`wt82_71`). Quitters gained 4.5 kg on average, the others 2.0: a crude difference of **2.5 kg**. This is the running example of Hernán & Robins' *What If*, chapters 12–13. File: [`data/nhefs.csv`](data/nhefs.csv).
 
 :::: {.columns}
 ::: {.column width="54%"}

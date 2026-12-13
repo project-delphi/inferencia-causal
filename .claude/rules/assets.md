@@ -23,6 +23,9 @@ classes with its OJS prefix (`.po-fill-…`).
 | `.readout` | live-widget text |
 | `.case`, `.casetag`, `.realdata`, `details.answer`, `.roles*` | real-world case slides |
 | `.es-btns`, `.es-btn`, `.es-btn.on` | pill buttons |
+| `.datatag` | "Dataset N · …" pill where one of the four real datasets first appears |
+| `.intro-map`, `.intro-q`, `.intro-yes`, `.intro-a`, `.intro-eg`, `.intro-no`, `.intro-head` | the opening "Which method when?" map (`.span4` on a question and its "yes" spans four answers) |
+| `.intro-data`, `.intro-badge` | the opening data table; an inline copy of the "Going deeper" badge |
 
 **Colour contrast (WCAG AA):** text needs at least 4.5:1 against its background, and graphics that carry meaning at
 least 3:1.
