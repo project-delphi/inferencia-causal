@@ -3,6 +3,7 @@ name: Publicar en GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -11,10 +12,26 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  # Pull requests get their own group, so a PR run can never displace a queued deploy from main
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
   cancel-in-progress: false
 
 jobs:
+  # Independent re-derivation of every number, estimator and simulation in the English deck (README.md, "Verification")
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install numpy and scipy
+        run: pip install "numpy<2" "scipy<1.14"
+      - name: Check for duplicate OJS cell names (a duplicate breaks the whole deck)
+        run: python3 tools/ojs-names.py index.en.qmd && python3 tools/ojs-names.py index.qmd
+      - name: Run the verification suites
+        run: verify/run_all.sh
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -27,7 +44,8 @@ jobs:
           path: _site
 
   deploy:
-    needs: build
+    needs: [build, verify]
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

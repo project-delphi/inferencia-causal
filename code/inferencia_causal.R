@@ -64,7 +64,7 @@ balance <- rbind(
 )
 
 # 6. G-computación bayesiana (modelo normal conjugado, sigma^2 estimada) ------
-# Prior: beta ~ N(0, 5^2 I); sigma^2 ~ Inv-chi^2 aproximada por su estimación.
+# Prior: beta ~ N(0, 5^2 I); sigma^2 fijada en su estimación MCO (atajo: subestima un poco la incertidumbre).
 X  <- model.matrix(~ T * (X1 + X2), data = d)
 S0 <- diag(25, ncol(X))
 s2 <- summary(fit_int)$sigma^2
@@ -75,7 +75,7 @@ B  <- 4000
 draws <- matrix(rnorm(B * ncol(X)), B) %*% L + matrix(m, B, ncol(X), byrow = TRUE)
 X1m <- model.matrix(~ T * (X1 + X2), data = transform(d, T = 1))
 X0m <- model.matrix(~ T * (X1 + X2), data = transform(d, T = 0))
-tau_post <- as.vector(draws %*% colMeans(X1m - X0m))   # ATE de muestra (media condicional)
+tau_post <- as.vector(draws %*% colMeans(X1m - X0m))   # ATE condicional: promedio de mu1 - mu0 sobre las X de la muestra (sin imputar Y_mis)
 
 # 7. Bootstrap bayesiano (pesos Dirichlet) para IPW de Hajek ------------------
 # En cada extracción se reajusta el modelo de propensión con los pesos de

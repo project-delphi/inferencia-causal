@@ -11,3 +11,22 @@ document.addEventListener('pointerup', () => {
   }, 0);
 }, true);
 </script>
+<script>
+// Accessibility helpers.
+// 1. Live readouts: each OJS cell re-renders its output when a control changes. Mark the cell's container
+//    (which persists across re-renders) as a polite live region once it first shows a readout, so screen
+//    readers announce the new text after a slider moves or a button is pressed.
+new MutationObserver((records) => {
+  for (const r of records) for (const n of r.addedNodes) {
+    if (!(n instanceof Element)) continue;
+    const ro = n.matches('.readout') ? n : n.querySelector('.readout');
+    const cell = ro && ro.closest('[id^="ojs-cell-"]');
+    if (cell && !cell.hasAttribute('aria-live')) cell.setAttribute('aria-live', 'polite');
+  }
+}).observe(document.documentElement, { childList: true, subtree: true });
+// 2. Reduced motion: no slide transitions for people who asked their system for less motion.
+if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const calm = () => window.Reveal && window.Reveal.configure({ transition: 'none', backgroundTransition: 'none' });
+  if (window.Reveal && window.Reveal.isReady && window.Reveal.isReady()) calm(); else window.addEventListener('load', calm);
+}
+</script>

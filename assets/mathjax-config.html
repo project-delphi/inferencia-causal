@@ -1,0 +1,7 @@
+<script>
+  // MathJax 4 (Quarto 1.11+) scales maths up to match the text's x-height. With Source Sans 3 that makes maths
+  // 13 % larger than the text, so every line with inline maths grows and slides spill past the 720 px canvas.
+  // Keep maths at the text's size. (MathJax 2, used by the local-preview patch, ignores this key.)
+  window.MathJax = window.MathJax || {};
+  window.MathJax.chtml = Object.assign(window.MathJax.chtml || {}, { matchFontHeight: false });   // merge, keep other chtml options
+</script>
