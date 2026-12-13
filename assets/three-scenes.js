@@ -39,9 +39,24 @@ function revealScale() {
   try { return window.Reveal?.getScale?.() || 1; } catch { return 1; }
 }
 
+// What each scene shows, for screen readers (the canvas itself is opaque to them).
+const DESCRIPTIONS = {
+  hero: [tr('Animated network: many associations drawn in blue, and one causal path from T to Y drawn in orange.', 'Red animada: muchas asociaciones en azul y un único camino causal de T a Y en naranja.'), true],
+  dag: [tr('Interactive 3D causal graph with nodes T, Y, X, U and M. Buttons adjust for X, adjust for M or apply do(T); the status box lists which paths from T to Y stay open.', 'Grafo causal 3D interactivo con nodos T, Y, X, U y M. Los botones ajustan por X, ajustan por M o aplican do(T); el recuadro indica qué caminos de T a Y quedan abiertos.')],
+  propensity: [tr('Interactive 3D surface of the propensity score over two covariates, with treated units in orange and controls in blue; a slider sets the confounding strength and the status box reports the largest IPW weight and the effective sample size.', 'Superficie 3D interactiva del puntaje de propensión sobre dos covariables, con tratados en naranja y controles en azul; un deslizador fija la fuerza de la confusión y el recuadro informa el peso IPW máximo y el tamaño efectivo de muestra.')],
+  bayes: [tr('Interactive 3D view of a posterior distribution.', 'Vista 3D interactiva de una distribución posterior.')],
+  adjust: [tr('Interactive 3D point cloud of recovery against dose and severity. It opens on the 2-D shadow, where more dose looks harmful; slicing at one severity or fitting a plane shows the positive effect of dose.', 'Nube 3D interactiva de recuperación frente a dosis y gravedad.')],
+  rdd2: [tr('Interactive 3D surface of the chance of enrolling in university over two running variables, the exam score and the SISBEN poverty score, with two eligibility cutoffs forming two edges.', 'Superficie 3D interactiva de la probabilidad de matricularse en la universidad sobre dos variables de asignación, el puntaje del examen y el SISBEN, con dos umbrales que forman dos bordes.')],
+};
+// Respect the operating system's "reduce motion" setting: decorative motion stops, interaction stays.
+const REDUCE_MOTION = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
 function makeRenderer(el) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setClearColor(0x000000, 0);
+  const [desc, decorative] = DESCRIPTIONS[el.dataset.three] || [tr('Interactive 3D scene.', 'Escena 3D interactiva.')];
+  renderer.domElement.setAttribute('role', 'img');
+  renderer.domElement.setAttribute('aria-label', desc + (decorative ? '' : tr(' Drag to rotate, scroll to zoom.', ' Arrastra para rotar, desplaza para acercar.')));
   el.prepend(renderer.domElement);
   el._threeRenderer = renderer; // so it can be released if the factory fails halfway
   return renderer;
@@ -1108,7 +1123,9 @@ function loop() {
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
       }
-      it.inst.tick(t, dt);
+      // Reduced motion: freeze the decorative animation of the title network and the DAG's spinning nodes
+      const still = REDUCE_MOTION && (it.el.dataset.three === 'hero' || it.el.dataset.three === 'dag');
+      it.inst.tick(still ? 0 : t, still ? 0 : dt);
       controls?.update();
       renderer.render(scene, camera);
     } catch (err) {

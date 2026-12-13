@@ -9,16 +9,25 @@ $muted: #5b6478;
 
 $body-bg: #fbfaf7;
 $body-color: $ink;
-$link-color: $accent;
+$accent-text: #a95c16;   // accent darkened to 4.8:1 on the page background, for text (WCAG AA)
+$link-color: $accent-text;
 $presentation-heading-color: $navy;
 $presentation-heading-font-weight: 500;
 $presentation-font-size-root: 30px;
-$font-family-sans-serif: '"Source Sans 3"', "Helvetica Neue", Helvetica, Arial, sans-serif;
+$font-family-sans-serif: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
 $font-family-monospace: "JetBrains Mono", "SFMono-Regular", Menlo, monospace;
 $code-block-font-size: 0.6em;
 $presentation-h2-font-size: 1.45em;
 
 /*-- scss:rules --*/
+
+/* Restate the fonts as CSS custom properties. Quarto 1.10 strips the quotes from $font-family-sans-serif, and an
+   unquoted "Source Sans 3" is invalid (a name part cannot start with a digit), so the slides fell back to Times;
+   Quarto 1.11 keeps the quotes. These lines give the same, valid value under both. */
+:root {
+  --r-main-font: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --r-heading-font: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
 
 .reveal .slides section h2 {
   border-bottom: 3px solid $accent;
@@ -30,7 +39,7 @@ $presentation-h2-font-size: 1.45em;
 .reveal .slide ul li::marker { color: $accent; }
 .reveal .slide ol li::marker { color: $accent; font-weight: 700; }
 
-.reveal .hl { color: $accent; font-weight: 600; }
+.reveal .hl { color: $accent-text; font-weight: 600; }
 .reveal .muted { color: $muted; }
 .reveal .small { font-size: 0.75em; }
 .reveal .tiny { font-size: 0.6em; }
@@ -139,7 +148,7 @@ $presentation-h2-font-size: 1.45em;
   display: inline-flex; align-items: center; gap: 6px;
 }
 .three-stage .overlay button.on {
-  background: $accent; border-color: $accent; color: #fff;
+  background: $accent-text; border-color: $accent-text; color: #fff;
 }
 .three-stage .overlay input[type=range] { width: 120px; accent-color: $accent; }
 .three-stage .status {
@@ -190,6 +199,7 @@ $presentation-h2-font-size: 1.45em;
 .reveal svg[class^="plot"], .reveal figure[class^="plot"] { font-size: 15px !important; font-family: "Source Sans 3", sans-serif !important; }
 .reveal div[class^="plot"] { font-size: 14px; }
 .reveal .smaller .readout { font-size: 0.85em; }
+.reveal .smaller .readout.grCd-compact { font-size: 0.78em; }
 .reveal .smaller form { font-size: 0.95em; }
 
 .three-stage .three-error, .three-bg .three-error {
@@ -247,7 +257,7 @@ $presentation-h2-font-size: 1.45em;
 .reveal section.section-title .pipeline { margin-top: 1.6em; font-size: 0.5em; }
 .reveal section.section-title .pipeline > div { background: rgba(255, 255, 255, 0.07); color: #9fb0cc; }
 .reveal section.section-title .pipeline > div b { color: #cfd8ea; }
-.reveal section.section-title .pipeline > div.on { background: $accent; color: #fff; }
+.reveal section.section-title .pipeline > div.on { background: $accent-text; color: #fff; }
 .reveal section.section-title .pipeline > div.on b { color: #fff; }
 
 /* Quiz feedback (see the `quiz` helper in the deck's helper cell) */
@@ -258,7 +268,9 @@ $presentation-h2-font-size: 1.45em;
 
 /* Section recap slides: ## Recap: ... {.recap} */
 .reveal .slides section.recap ul { list-style: none; padding-left: 0; }
-.reveal .slides section.recap ul li { position: relative; padding-left: 1.4em; margin-bottom: 0.45em; }
+.reveal .slides section.recap ul li { position: relative; padding-left: 1.4em; margin-bottom: 0.3em; }
+/* An opened Test-yourself answer must still fit on the slide: close up the bullets while it is open. */
+.reveal .slides section.recap:has(details.answer[open]) ul li { margin-bottom: 0.05em; }
 .reveal .slides section.recap ul li::before {
   content: "✓"; position: absolute; left: 0; color: #2e8b57; font-weight: 700;
 }
@@ -266,7 +278,7 @@ $presentation-h2-font-size: 1.45em;
 /* Compact tables for worked examples */
 .reveal table.compact, .reveal .compact table { font-size: 0.62em; }
 .reveal .compact table td, .reveal .compact table th { padding: 0.18em 0.55em; }
-.reveal .q { color: #d1495b; font-weight: 700; }
+.reveal .q { color: #b8303f; font-weight: 700; }
 
 /* Small GitHub repository link in the slide footer */
 .reveal .footer a.github-link {
@@ -364,16 +376,16 @@ $presentation-h2-font-size: 1.45em;
 .reveal .gr-pe-btn.on { background: $navy; color: #fff; }
 .reveal .gr-pe-note { font-size: 0.6em; color: $muted; }
 .reveal .gr-pe-out { font-size: 0.78em; line-height: 1.3; }
-.reveal .gr-pe-yes { color: #2e8b57 !important; }
-.reveal .gr-pe-no { color: #d1495b !important; }
+.reveal .gr-pe-yes { color: #24764a !important; }
+.reveal .gr-pe-no { color: #b8303f !important; }
 .reveal .gr-pe-list { margin-top: 0.35em; }
 .reveal .gr-pe-row { border-left: 4px solid #b9c1d0; padding: 0.1em 0.5em; margin-top: 0.25em; background: #fff; border-radius: 3px; }
 .reveal .gr-pe-row.oc { border-left-color: #2e8b57; }
 .reveal .gr-pe-row.on { border-left-color: #d1495b; }
 .reveal .gr-pe-row.shut { color: $muted; }
 .reveal .gr-pe-tag { font-size: 0.8em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
-.reveal .gr-pe-row.oc .gr-pe-tag { color: #2e8b57; }
-.reveal .gr-pe-row.on .gr-pe-tag { color: #d1495b; }
+.reveal .gr-pe-row.oc .gr-pe-tag { color: #24764a; }
+.reveal .gr-pe-row.on .gr-pe-tag { color: #b8303f; }
 .reveal .gr-pe-why { font-size: 0.88em; color: $muted; }
 
 /* section dz: synthetic-control weight builder (viewof dzScW) */
@@ -390,7 +402,7 @@ $presentation-h2-font-size: 1.45em;
 .reveal table.by-imp { font-size: 0.72em; margin: 0.3em 0; border-collapse: collapse; }
 .reveal table.by-imp td, .reveal table.by-imp th { padding: 0.12em 0.6em; text-align: center; border-bottom: 1px solid #e1e6ef; line-height: 1.2; }
 .reveal table.by-imp td.unk { color: #d1495b; font-weight: 700; }
-.reveal table.by-imp td.imp { color: #c8742b; font-weight: 700; font-style: italic; background: #fbf1e7; }
+.reveal table.by-imp td.imp { color: $accent-text; font-weight: 700; font-style: italic; background: #fbf1e7; }
 .reveal table.by-imp tr.tot td { font-weight: 700; border-top: 2px solid #14213d; }
 
 /* section fd: "Seeing versus doing, with all 700 patients" icon-array buttons */
@@ -398,4 +410,72 @@ $presentation-h2-font-size: 1.45em;
 .reveal .fd-btn { font: inherit; font-size: 0.8em; padding: 0.25em 0.9em; border-radius: 999px; border: 1.5px solid $navy; background: #fff; color: $navy; cursor: pointer; }
 .reveal .fd-btn:hover { background: #eef1f7; }
 .reveal .fd-btn.on { background: $navy; color: #fff; }
-.reveal .fd-rule { color: #d1495b; font-size: 0.7em; font-weight: 600; }   /* the doctors' rule P(T=1 | X), always red */
+.reveal .fd-rule { color: #b8303f; font-size: 0.7em; font-weight: 600; }   /* the doctors' rule P(T=1 | X), always red */
+
+/* ---------- accessibility ---------- */
+/* A visible focus ring for keyboard users on every control (mouse clicks don't show it). */
+.reveal button:focus-visible, .reveal input:focus-visible, .reveal summary:focus-visible, .reveal a:focus-visible,
+.three-stage .overlay button:focus-visible {
+  outline: 3px solid #1f5f8b; outline-offset: 2px; border-radius: 4px;
+}
+.reveal .readout.quiz.good b, .reveal .roles-fb.good { color: #24603f; }
+
+/* Sorting exercises: sortInto([...], [...]) in the helper cell; word buttons instead of single letters */
+.reveal .roles-btn.wide { width: auto; padding: 0 0.55em; font-style: normal; font-family: inherit; font-weight: 600; font-size: 0.92em; }
+
+/* "Your turn: fill in the question marks" (po section) */
+.reveal table.po-fill-tab { font-size: 0.62em; border-collapse: collapse; margin: 0.2em 0 0.4em; }
+.reveal table.po-fill-tab th, .reveal table.po-fill-tab td { padding: 0.12em 0.6em; text-align: center; border-bottom: 1px solid #e1e6ef; }
+.reveal table.po-fill-tab td.po-fill-obs { color: $ink; font-weight: 600; }
+.reveal .po-fill-btn { font: inherit; font-weight: 700; width: 2.1em; height: 1.55em; border-radius: 6px; border: 1.5px dashed #b8303f; background: #fff; color: #b8303f; cursor: pointer; padding: 0; }
+.reveal .po-fill-btn.set { border-style: solid; border-color: $accent; background: #fbf1e7; color: $accent-text; font-style: italic; }
+.reveal .po-fill-btn:hover { filter: brightness(0.95); }
+.reveal .po-fill-presets { font-size: 0.6em; }
+
+/* section es: LaLonde decision studio (esLl) */
+.reveal .esLl-ctl { font-size: 0.8em; }
+.reveal .esLl-ctl .es-head { margin: 0.25em 0 0.05em; }
+.reveal .esLl-ctl .es-btns { gap: 0.25em; margin: 0.1em 0 0.15em; }
+.reveal .esLl-ctl .es-btn { padding: 0.12em 0.6em; }
+.reveal .esLl-ctl .es-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.reveal .esLl-ctl .es-btn.esLl-quick { font-size: 0.8em; border-style: dashed; color: #5b6478; }
+.reveal .esLl-desc { color: #5b6478; font-size: 0.88em; line-height: 1.25; min-height: 2.5em; }
+.reveal .esLl-note { font-weight: 400; color: #5b6478; font-size: 0.82em; margin-left: 0.4em; }
+
+/* section sy: capstone decision studio (syAn) and take-home slides */
+.reveal .syAn-story { font-size: 0.82em; line-height: 1.28; }
+.reveal .syAn-stage { margin-top: 0.35em; }
+.reveal .syAn-vars { font-size: 0.76em; line-height: 1.2; }
+.reveal .syAn-row { display: grid; grid-template-columns: auto 1fr; column-gap: 0.5em; align-items: start; margin: 0.18em 0; }
+.reveal .syAn-row .es-btns { margin: 0; gap: 0.2em; flex-wrap: nowrap; }
+.reveal .syAn-row .es-btn { padding: 0.02em 0.55em; }
+.reveal .syAn-name { font-weight: 700; color: $navy; }
+.reveal .syAn-fb { grid-column: 2; font-size: 0.94em; }
+.reveal .syAn-fb:empty { display: none; }
+.reveal .syAn-fb.good { color: #24603f; }
+.reveal .syAn-fb.ok { color: #8a5a1c; }
+.reveal .syAn-fb.bad { color: #b0303f; }
+.reveal .syAn-bar { display: flex; align-items: center; gap: 0.6em; margin-top: 0.35em; }
+.reveal .syAn-check:disabled { opacity: 0.35; cursor: not-allowed; }
+.reveal .syAn-note { color: $muted; }
+.reveal .syAn-status { font-size: 0.62em; color: $muted; margin: 0 0 0.2em; }
+.reveal .syAn-small { font-size: 0.88em; color: $muted; }
+.reveal .syAn-survey { font-size: 0.72em; line-height: 1.25; margin: 0.4em 0 0.1em; }
+.reveal .syAn-empty { font-size: 0.62em; color: $muted; font-style: italic; padding: 0.4em 0; }
+.reveal .syAn-card { font-size: 0.68em; line-height: 1.22; }
+.reveal .syAn-card.syAn-empty { font-size: 0.62em; }
+.reveal .syAn-h { font-weight: 700; color: $navy; margin: 0.3em 0 0.08em; border-bottom: 1px solid #d5dbe6; }
+.reveal .syAn-line { margin: 0.06em 0; }
+.reveal .syAn-sym { display: inline-block; width: 1.1em; font-weight: 700; }
+.reveal .syAn-line.good .syAn-sym { color: #2e8b57; }
+.reveal .syAn-line.ok .syAn-sym { color: #c8742b; }
+.reveal .syAn-line.bad .syAn-sym { color: #d1495b; }
+.reveal .syAn-chip { display: inline-block; padding: 0 0.45em; margin: 0.05em 0.05em; border-radius: 999px; border: 1px solid; font-size: 0.92em; }
+.reveal .syAn-chip.good { border-color: #2e8b57; color: #24603f; background: #eaf4ee; }
+.reveal .syAn-chip.ok { border-color: #c8742b; color: #8a5a1c; background: #fbf1e6; }
+.reveal .syAn-chip.bad { border-color: #d1495b; color: #b0303f; background: #fbeef0; }
+.reveal .syAn-muted { color: $muted; font-weight: 400; }
+.reveal .es-btn.syAn-reveal { font-weight: 700; border-color: #c8742b; color: #c8742b; }
+.reveal .es-btn.syAn-reveal.on { background: #c8742b; color: #fff; }
+.reveal section.syAn-th details.answer { font-size: 0.7em; }
+

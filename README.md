@@ -33,12 +33,12 @@ Every method in the deck answers that question. Each one is one stage of the sam
 | Section | What you learn |
 |:--|:--|
 | 1. Foundations | The problem as random variables; inputs, outputs and unobserved variables; seeing vs. doing (`T = 1` vs. `do(T = 1)`, and what decides `T`); Simpson's paradox on real data (kidney stones, Berkeley admissions); and eight real cases to practise naming T, Y, X and U (smoking, search ads, AI coding tools, start-up funding, microcredit, weight and exercise, ultra-processed food, the 2022 gilt crisis) |
-| 2. Potential outcomes | Causal effects as comparisons of two worlds, Pearl's ladder of causation, ATE/ATT/CATE, selection bias, why randomization works, ignorability and positivity |
-| 3. Causal graphs | DAGs and structural models, `do(·)` as graph surgery, how `do(T)` and potential outcomes `Y(t)` are the same idea, chains/forks/colliders, d-separation, the backdoor and frontdoor criteria |
-| 4. Classical estimation | Regression and g-computation, propensity scores, IPW, matching, doubly robust AIPW, double/debiased ML, confidence intervals |
-| 5. When confounders are unobserved | Difference-in-differences, instrumental variables, regression discontinuity, synthetic control, sensitivity analysis (E-values), and a casebook of real programs in Colombia, the UK, France and Germany, plus ECB bond buying and an AI rollout |
-| 6. Bayesian causal inference | Missing potential outcomes as unknowns, Bayesian g-computation, priors, BART, diagnostics, decisions from the posterior |
-| 7. Synthesis | Classical vs. Bayesian, identification vs. estimation, a reusable workflow, common mistakes, where to go next |
+| 2. Potential outcomes | Causal effects as comparisons of two worlds, Pearl's ladder of causation, ATE/ATT/CATE, selection bias, why randomization works, ignorability and positivity, identification vs. modelling assumptions, target trial emulation and immortal time bias; optional: power and CUPED, peeking, interference in marketplaces |
+| 3. Causal graphs | DAGs and structural models, `do(·)` as graph surgery, how `do(T)` and potential outcomes `Y(t)` are the same idea, chains/forks/colliders, d-separation, the backdoor and frontdoor criteria, learning graphs from data (Markov equivalence); optional: direct and indirect effects on Berkeley's data, the PC algorithm live |
+| 4. Classical estimation | Regression and g-computation, propensity scores, IPW, matching, doubly robust AIPW (why its bias is a product of two errors), a real-data test on LaLonde's job-training experiment, confidence intervals, who benefits and whether the effect transports, treatment–confounder feedback over time; optional: double/debiased ML with cross-fitting, TMLE, meta-learners, causal forests, policy learning, the g-formula and IPW over time |
+| 5. When confounders are unobserved | Sensitivity analysis (E-values), negative controls, Manski bounds, difference-in-differences, instrumental variables (and Mendelian randomization), regression discontinuity, synthetic control, and a casebook of real programs in Colombia, the UK, France and Germany, plus ECB bond buying and an AI rollout |
+| 6. Bayesian causal inference | Missing potential outcomes as unknowns, Bayesian g-computation, priors, BART, prior and posterior predictive checks, prior sensitivity, decisions from the posterior |
+| 7. Synthesis | Classical vs. Bayesian, identification vs. estimation, a map of the methods, a reusable workflow, a capstone decision studio (you make every call on a simulated study, then see the truth), take-home exercises on real data (`code/take_home.R`), common mistakes, the research frontier, where to go next |
 
 **Prerequisites:** probability and conditional expectation, linear and logistic regression, confidence intervals, Bayes' rule.
 No prior causal inference is assumed. Slides marked **Going deeper · optional** can be skipped on a first pass.
@@ -57,30 +57,34 @@ harder cases: large stones. The deck resolves the paradox several ways, and ever
 | Inverse probability weighting | **+5.4 pp** (identical) |
 | Bayesian standardization | **+5.1 pp**, 95% credible interval [−1.4, +11.8], P(A better \| data) = 0.94 |
 
-Reproduce every number with [`code/kidney_stones.R`](code/kidney_stones.R) (base R, about 70 lines).
+Reproduce these numbers with [`code/kidney_stones.R`](code/kidney_stones.R) (base R, about 70 lines).
 
 ### Interactive pieces
 
 - **Live simulations** (Observable JS). Every one opens with a *predict first* prompt:
   - *Foundations:* seeing vs. doing with all 700 patients, and Simpson's paradox as bars and as two lines.
-  - *Potential outcomes and graphs:* selection bias; breaking ignorability, then positivity; a d-separation path
-    explorer that lists every path and the rule that opens or blocks it; collider bias (Berkson's paradox).
+  - *Potential outcomes and graphs:* fill in the missing potential outcomes; selection bias; breaking ignorability,
+    then positivity; immortal time bias; power and CUPED, peeking, and a marketplace with interference; a d-separation
+    path explorer that lists every path and the rule that opens or blocks it; collider bias (Berkson's paradox);
+    direct and indirect effects on Berkeley's data; the PC algorithm and a non-Gaussian twist on causal discovery.
   - *Estimation:* propensity-score overlap and exploding weights, matching with calipers, regression vs. ATE vs. ATT
-    weights, an AIPW calculator where you break one model and then both, an estimator lab, and confidence-interval
-    coverage.
+    weights, an AIPW calculator where you break one model and then both, AIPW's bias as a product of two errors,
+    an estimator lab, a decision studio on LaLonde's real job-training data, cross-fitting and TMLE live,
+    confidence-interval coverage, transporting the effect to another hospital, meta-learners and a treatment-rule
+    cost slider, and the g-formula vs. IPW over time.
   - *Designs:* E-values, difference-in-differences with violated parallel trends, staggered adoption (watch two-way
     fixed effects flip sign), instrumental variables with weak instruments, regression-discontinuity bandwidth, and a
     synthetic-control builder with a placebo test.
   - *Bayesian:* the kidney stones with a skeptical prior, the joint posterior of the two stone-size effects, imputing
-    the missing potential outcomes draw by draw, prior sensitivity, "more data fixes noise, not bias", and
-    prior × likelihood → decision.
+    the missing potential outcomes draw by draw, prior and posterior predictive checks, prior sensitivity, "more data
+    fixes noise, not bias", and prior × likelihood → decision.
 - **3D scenes** (three.js; drag to rotate): adjustment as slicing a 3D cloud (the 2-D scatter is its shadow), `do(T)`
   graph surgery with backdoor paths, the propensity surface and its IPW weights, and *Ser Pilo Paga*'s two
   eligibility cutoffs as two edges of one discontinuity.
 - **Quizzes** ("check your understanding"): which assumption fails, whether to adjust for a variable, which design fits a scenario.
 - **Real-world cases**: click a role (T, Y, X or U) for each variable in a published study, then reveal what went wrong and how the study fixed it. Every number comes from the cited paper.
-- **Code** in R and Python: dagitty, DoWhy, MatchIt, marginaleffects, DoubleML, grf, did, fixest, rdrobust, EValue,
-  sensemakr, brms, PyMC, bartCause, CausalImpact. These are snippets to read and adapt. You don't need any of these
+- **Code** in R and Python: dagitty, DoWhy, MatchIt, marginaleffects, DoubleML, tmle, grf, policytree, EconML, did,
+  fixest, rdrobust, EValue, sensemakr, brms, PyMC, bartCause, CausalImpact. These are snippets to read and adapt. You don't need any of these
   packages to view the deck.
 - **Speaker notes** on every slide (press <kbd>S</kbd>).
 
@@ -89,26 +93,43 @@ Keys: <kbd>→</kbd>/<kbd>Space</kbd> next · <kbd>F</kbd> fullscreen · <kbd>M<
 
 ### Run it locally
 
-You need [Quarto](https://quarto.org/docs/get-started/) (tested with 1.10). Rendering needs neither R nor Python: the
-simulations run in the browser.
+You need [Quarto](https://quarto.org/docs/get-started/). CI uses the latest 1.11.x; use the same version to check slide
+heights, since 1.10 renders maths differently. Rendering needs neither R nor Python: the simulations run in the browser.
 
 ```bash
 quarto preview index.en.qmd     # live-reloading English deck
 quarto preview index.qmd        # Spanish deck
 quarto render                   # both decks → _site/
+tools/preview.sh                # render, check the output (and patch Quarto 1.10's quirks), serve on :8000
 ```
 
 Optional companion scripts (base R only):
 
 ```bash
 Rscript code/kidney_stones.R      # the running example (English comments)
+Rscript code/lalonde.R            # the LaLonde lab's numbers from data/lalonde.csv (English comments)
+Rscript code/take_home.R          # worked solutions to the take-home exercises (LaLonde, NHEFS), about 20 s
 Rscript code/inferencia_causal.R  # OLS/FWL, g-computation, IPW, AIPW, matching, Bayesian g-computation,
                                   # Bayesian bootstrap on simulated data (Spanish comments)
 ```
 
 `code/inferencia_causal.R` is a new implementation. It is not the original `inferencia_causal.R` mentioned in the PDF.
 
-Every push to `main` re-publishes the site to GitHub Pages ([`.github/workflows/publish.yml`](.github/workflows/publish.yml)).
+### Verification
+
+Every estimator, simulation, uncertainty calculation and quoted number in the English deck is checked independently
+by the Python suites in [`verify/`](verify/). They:
+
+- reproduce the browser's seeded random numbers bit for bit;
+- compare each result with an analytic value, exact enumeration or a large Monte Carlo;
+- check that every live readout says something true in every state where it appears.
+
+```bash
+verify/run_all.sh                 # Python 3.9+ with numpy and scipy
+```
+
+CI runs the suites and renders both decks on every pull request. Every push to `main` that passes re-publishes the site
+to GitHub Pages ([`.github/workflows/publish.yml`](.github/workflows/publish.yml)).
 
 ### Repository layout
 
@@ -117,22 +138,20 @@ index.en.qmd             English edition (teaching adaptation)
 index.qmd                Spanish edition (formal, follows the original PDF)
 assets/theme.scss        theme, including the teaching components (blocks, badges, pipeline, quizzes)
 assets/three-scenes.js   3D scenes; the UI language follows each deck's lang attribute
-assets/three-*.html      import map for three.js and the scene loader
+assets/three-*.html      import map for three.js, the scene loader, keyboard and screen-reader helpers
 code/                    runnable R scripts
+data/                    real datasets used by the deck and scripts (sources in data/README.md)
+verify/                  independent numerical checks of every slide (run_all.sh)
+tools/                   local preview and slide-overflow check
 original/                the original PDF of the talk
 _quarto.yml              project config (renders both decks to _site/)
 ```
 
 ### Notes for editors
 
-- **Observable JS cells share one namespace per deck.** Two cells defining the same name will break the page. New
-  variables in the English deck use a per-section prefix (`fd`, `po`, `gr`, `es`, `dz`, `by`, `sy`). Shared helpers
-  (`mulberry32`, `randn`, `pnorm`, `olsFit`, `logitFit`, `debounce`, `quiz`, …) live in the last cell of each deck.
-- **3D scenes** are placed with `::: {.three-stage data-three="dag|propensity|bayes|adjust|rdd2"}` (or `.three-bg data-three="hero"`).
-  They start only when their slide is visible.
-- **Teaching components** for slides: `.block` (definition), `.block .theorem`, `.block .alert` (pitfall),
-  `.block .intuition` (plain-language gloss), `.block .example` (running example), `{.deeper}` on a slide title
-  (adds the "Going deeper · optional" badge), `{.recap}` (check-mark list), and the `.pipeline` HTML strip.
+Conventions for both decks are in [`AGENTS.md`](AGENTS.md) and the topic files it links in
+[`.claude/rules/`](.claude/rules/). They cover the shared Observable JS namespace and its per-section prefixes, the
+teaching components, notation, accessibility, and how to verify a new number.
 
 ---
 
