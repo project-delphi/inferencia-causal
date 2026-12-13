@@ -18,6 +18,8 @@ What is checked:
   4. The method map's examples: each named case sits in Section 5's casebook (or Section 4/7 for the datasets) with
      the design the map puts it under.
   5. The estimator slide's numbers: standardization +5.4 pp (ATE) and +4.8 pp (ATT) on the kidney stones.
+  6. The honest conclusion on "The whole story on one slide": the E-value (1.97) recomputed, and the wording states
+     its size rather than claiming a factor of that strength is enough.
 
 Run: cd verify && python3 18_opening.py      (Python 3.9, numpy; under a second)
 """
@@ -95,7 +97,16 @@ C.true(f"{OUT}] the Data column lists the kidney stones in every section (the da
        len(kid_rows) == 7 and all("kidney stones" in r.split("|")[-2] for r in kid_rows))
 for _, a_ in sections:
     s0, s1 = section_span(a_)
-    C.true(f"{OUT}] the kidney stones really appear in section {a_}", "kidney" in DECK[s0:s1].lower())
+    body = re.sub(r"^::: \{\.notes\}\n.*?^:::$", "", DECK[s0:s1], flags=re.S | re.M)   # slides only, notes removed
+    C.true(f"{OUT}] the kidney stones really appear on the slides of section {a_} (not only in notes)",
+           "kidney stone" in body.lower() and "stone size" in body.lower())
+# The outline's companion links (they were on the old Roadmap): each file exists and its folder is published
+with open(os.path.join(HERE, "..", "_quarto.yml"), encoding="utf-8") as fh:
+    QYML = fh.read()
+for f_ in ("code/kidney_stones.R", "code/inferencia_causal.R", "original/Inferencia_causal_clasica_y_bayesiana.pdf"):
+    C.true(f"{OUT}] links {f_}, which exists and is under resources",
+           f"]({f_})" in s_out and os.path.isfile(os.path.join(HERE, "..", f_))
+           and f"- {f_.split('/')[0]}/" in QYML)
 
 # ---------------------------------------------------------------------------
 # 3 · Method map: every link resolves; preference guidance present
@@ -108,7 +119,7 @@ C.true(f"{MAP}] the Synthesis map links back to the opening map", "](#method-map
 has(f"{MAP}]", s_map, "Can you argue you recorded everything that pushed on both", "could have got either treatment",
     "did people take what they were assigned", "only <i>offers</i> the treatment",
     "before it both had moved in parallel", "nothing else jumps there", "Names in bold are labels for now",
-    "Use the first yes you could defend to a skeptic", "Branches 2 and 3 are not ranked", "up to chance",
+    "A yes to question 1 settles it", "**ask both 2 and 3**", "no ↓ (a yes? ask 3 as well)", "up to chance",
     "difference in differences", "instrumental variables", "regression discontinuity", "synthetic control",
     "<b>Bound the effect</b>: with no assumption beyond the data, a range, not a number")
 
@@ -145,6 +156,12 @@ C.true(f"{DAT}] Charig abstract: 273 (78 %) open, 289 (83 %) keyhole", (yA, yB) 
        and round(100 * yA / 350) == 78 and round(100 * yB / 350) == 83)
 C.true(f"{DAT} · notes] 700 of the study's 1,052 patients: 350 + 350 + 328 ESWL + 24 both",
        350 + 350 + 328 + 24 == 1052 and "700 of the study's 1,052 patients" in s_dat)
+# the abstract: "328 extracorporeal shockwave lithotripsy (ESWL), and 24 both percutaneous nephrolithotomy and ESWL"
+C.true(f"{DAT} · notes] the other 352 = 328 ESWL alone + 24 ESWL with PCNL",
+       1052 - 700 == 328 + 24 == 352
+       and "the other 352 had shock-wave lithotripsy, 24 of them combined with percutaneous nephrolithotomy" in s_dat)
+C.true("[Running example · notes] the other 352, 24 of them combined",
+       "other 352 patients had shock-wave lithotripsy, 24 of them combined with keyhole surgery" in s_kid)
 SUCCESS = "three months later, the stone gone or only fragments under 2 mm (millimetres) left"
 has(f"{DAT}]", s_dat, "| 700 patients |", SUCCESS, "stone size: under 2 cm, or 2 cm and over")
 has("[Running example]", s_kid, "the stone was gone or only fragments under 2 *mm* were left")
@@ -220,5 +237,23 @@ has(f"{EST}]", s_est, "**+5.4 pp**", "+4.8", "**the default**")
 has(f"{EST} · notes]", s_est, "from 740 to 2,369 dollars", "+5.1 pp against +5.4")
 C.true(f"{EST} · notes] the LaLonde lessons slide says the same 740 to 2,369",
        "moves regression from $740 to $2,369" in slide("What LaLonde teaches"))
+
+# 7 · "The whole story on one slide": the honest conclusion quotes the E-value's size, not a sufficient condition.
+# Prevalence ratio 2 and failure risk ratio 2 reach the bias factor RR only when U is near-universal among B's
+# patients (VanderWeele & Ding's bound is a maximum over prevalences), so the slide must not say they suffice.
+STORY = "[The whole story · conclusion"
+s_story = slide("The whole story on one slide")
+fA = 1 - sum(px[x] * p1[x] for x in px)            # adjusted failure risk under A
+fB = 1 - sum(px[x] * p0[x] for x in px)            # ... under B
+rr = fB / fA
+e_val = rr + (rr * (rr - 1)) ** 0.5
+C.close(f"{STORY}] failure risk ratio B/A", rr, 1.32, 0.005)
+C.close(f"{STORY}] E-value", e_val, 1.97, 0.005)
+bf = lambda p_b, p_a, r: (1 + (r - 1) * p_b) / (1 + (r - 1) * p_a)   # bias factor of a binary U
+C.true(f"{STORY}] 'twice as common, doubling the risk' is not enough at ordinary prevalences (20 % vs 40 %)",
+       bf(0.4, 0.2, 2) < rr <= bf(1.0, 0.5, 2) + 0.01, f"{bf(0.4, 0.2, 2):.3f} < {rr:.3f}")
+has(f"{STORY}]", s_story, "E-value 1.97", "the E-value, about 2, is modest",
+    "would not have to be very strong to explain the gap away")
+C.true(f"{STORY}] the sufficiency claim is gone", "doubling the risk of failure, could explain the gap away" not in s_story)
 
 C.done()
