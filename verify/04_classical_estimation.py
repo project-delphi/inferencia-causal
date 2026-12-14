@@ -745,7 +745,7 @@ def beta(es, el):
     w = {"s": 0.51 * es * (1 - es), "l": 0.49 * el * (1 - el)}
     return (w["s"] * tau["s"] + w["l"] * tau["l"]) / (w["s"] + w["l"])
 C.close("[Regression adjustment · catch box] 98 % of large stones on A: beta_T (pp)", 100 * beta(e_x["s"], 0.98), 6.2, 0.05)
-C.true("[Regression adjustment · catch box] quotes 5.38 vs 5.37 and 6.2", "(5.38 vs 5.37 pp)" in DECK and "would be **6.2** pp, not 5.4" in DECK)
+C.true("[Regression adjustment · catch box] quotes 5.38 vs 5.37 and 6.2", "regression 5.38, ATE 5.37 pp" in DECK and "regression would give **6.2** while the ATE stays 5.4" in DECK)
 # ATT weights
 odds = {x: e_x[x] / (1 - e_x[x]) for x in "sl"}
 C.close("[Remedies · ATT box] B-small odds weight", odds["s"], 0.32, 0.005)
