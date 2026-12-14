@@ -734,4 +734,11 @@ c.true(f"{T}: the 0.98 cap never binds on the plotted surface",
 c.close(f"{T}: default exam walk (SISBEN 47.6) shows +16 pp", 100 * (P_enrol(SCc, 97.21 - 80 * 0.62) - P_enrol(SCc - 1e-6, 97.21 - 80 * 0.62)), 16, 0.5)
 c.true(f"{T}: status box quotes +19 pp and +13 pp", "<b>+19 pp</b>" in SCENES and "<b>+13 pp</b>" in SCENES)
 
+# Review fixes: E-value derivation arithmetic and RDD "numbers first"
+c.close("Where the E-value comes from: 1.97^2", 1.97 ** 2, 3.88, 0.005)
+c.close("Where the E-value comes from: 2*1.97 - 1", 2 * 1.97 - 1, 2.94, 1e-9)
+c.close("Where the E-value comes from: E^2/(2E-1) recovers RR", 1.97 ** 2 / (2 * 1.97 - 1), 1.32, 0.005)
+c.true("Where the E-value comes from: slide quotes 3.88 / 2.94 = 1.32", "= 3.88 / 2.94 = 1.32" in DECK)
+c.close("RDD idea: illustrative jump 3.20 - 2.90", 3.20 - 2.90, 0.30, 1e-9)
+c.true("RDD idea: slide quotes 2.90, 3.20, 0.30", "average a **2.90**" in DECK and "average **3.20**" in DECK and "**0.30** grade points" in DECK)
 c.done()

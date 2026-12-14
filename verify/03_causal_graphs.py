@@ -885,4 +885,6 @@ for si in range(25):
         v_ok &= abs(fu - 1.012) < 0.001
 c.true(f"{S}: status-box verdicts true at every slider position; plane beta_T = +1.01 for every s", v_ok)
 
+c.true("Backdoor: d-separation gloss restates rule (ii) only and keeps rule (i)", "Rule (ii) in d-separation terms" in deck_text and "that test alone would accept a mediator" in deck_text)
+c.true("do-calculus: backdoor derivation splits rules (ii) and (i)", "backdoor criterion's rule (ii)" in deck_text and "that is rule (i)." in deck_text)
 c.done()

@@ -4002,7 +4002,7 @@ A set $S$ of observed variables satisfies the backdoor criterion for $(T, Y)$ if
 :::
 
 ::: {.block .intuition data-title="In plain words"}
-**Close every back door into $T$, and never condition on anything $T$ causes.** Rule (ii) removes the non-causal association; rule (i) keeps mediators and downstream colliders out of the adjustment set. In d-separation terms: delete the arrows *out of* $T$; then $S$ must d-separate $T$ and $Y$.
+**Close every back door into $T$, and never condition on anything $T$ causes.** Rule (ii) removes the non-causal association; rule (i) keeps mediators and downstream colliders out of the adjustment set. Rule (ii) in d-separation terms: delete the arrows *out of* $T$; then $S$ must d-separate $T$ and $Y$. Rule (i) is still needed: that test alone would accept a mediator.
 :::
 
 ::: {.block .example data-title="Running example: kidney stones"}
@@ -4435,22 +4435,22 @@ The dagitty output reproduces what we argued by hand: no backdoor set exists for
 
 ## do-calculus {.smaller .deeper}
 
-Backdoor and frontdoor are special cases. The general engine is three rules, written with placeholder sets: $A$ is a set we have already intervened on, $B$ the set the rule acts on, $D$ a set we condition on, $Y$ the outcome. $G_{\overline{A}}$ is the graph with arrows *into* $A$ deleted (graph surgery); $G_{\underline{B}}$ deletes arrows *out of* $B$.
+Backdoor and frontdoor are special cases. The general engine is three rules, written with placeholder sets: $A$ is a set we have already intervened on, $B$ the set the rule acts on, $S$ a set we condition on (as in d-separation), $Y$ the outcome. $G_{\overline{A}}$ is the graph with arrows *into* $A$ deleted (graph surgery); $G_{\underline{B}}$ deletes arrows *out of* $B$.
 
-1. **Ignore an observation:** $P(y \mid \operatorname{do}(a), b, d) = P(y \mid \operatorname{do}(a), d)$ if $Y$ and $B$ are d-separated by $A \cup D$ in $G_{\overline{A}}$.<br>[After intervening on $A$, observing $B$ adds no information about $Y$ once $A$ and $D$ are known.]{.muted}
-2. **Swap an action for an observation:** $P(y \mid \operatorname{do}(a), \operatorname{do}(b), d) = P(y \mid \operatorname{do}(a), b, d)$ if $Y$ and $B$ are d-separated by $A \cup D$ in $G_{\overline{A}\underline{B}}$.<br>[Setting $B$ equals seeing $B$ when no back door from $B$ to $Y$ is open.]{.muted}
-3. **Ignore an action:** $P(y \mid \operatorname{do}(a), \operatorname{do}(b), d) = P(y \mid \operatorname{do}(a), d)$ if $Y$ and $B$ are d-separated by $A \cup D$ in $G_{\overline{A}\,\overline{B(D)}}$, where $B(D)$ are the $B$-nodes that are not ancestors of any $D$-node in $G_{\overline{A}}$.<br>[Setting $B$ is irrelevant when, with $A$ already set, $B$ has no causal path left to $Y$.]{.muted}
+1. **Ignore an observation:** $P(y \mid \operatorname{do}(a), b, s) = P(y \mid \operatorname{do}(a), s)$ if $Y$ and $B$ are d-separated by $A \cup S$ in $G_{\overline{A}}$.<br>[After intervening on $A$, observing $B$ adds no information about $Y$ once $A$ and $S$ are known.]{.muted}
+2. **Swap an action for an observation:** $P(y \mid \operatorname{do}(a), \operatorname{do}(b), s) = P(y \mid \operatorname{do}(a), b, s)$ if $Y$ and $B$ are d-separated by $A \cup S$ in $G_{\overline{A}\underline{B}}$.<br>[Setting $B$ equals seeing $B$ when no back door from $B$ to $Y$ is open.]{.muted}
+3. **Ignore an action:** $P(y \mid \operatorname{do}(a), \operatorname{do}(b), s) = P(y \mid \operatorname{do}(a), s)$ if $Y$ and $B$ are d-separated by $A \cup S$ in $G_{\overline{A}\,\overline{B(S)}}$, where $B(S)$ are the $B$-nodes that are not ancestors of any $S$-node in $G_{\overline{A}}$.<br>[Setting $B$ is irrelevant when, with $A$ already set, $B$ has no causal path left to $Y$.]{.muted}
 
 ::: {.block .theorem data-title="Theorem 10 (Completeness: Shpitser–Pearl; Huang–Valtorta, 2006)"}
 A causal effect is identifiable from the distribution of the observed variables and the graph $G$ **if and only if** it can be rewritten without any $\operatorname{do}(\cdot)$ using these three rules (plus the ordinary rules of probability).
 :::
 
 ::: {.block .intuition data-title="What the rules buy: the backdoor formula, derived"}
-If the rules cannot remove every $\operatorname{do}$, **no method can** without extra assumptions. Backdoor: $P(y \mid \operatorname{do}(t)) = \sum_x P(y \mid \operatorname{do}(t), x)\,P(x \mid \operatorname{do}(t))$ by total probability. **First factor:** rule 2 with $A$ empty, $B = \{T\}$, $D = X$ gives $P(y \mid t, x)$ if $X$ d-separates $Y$ and $T$ in $G_{\underline{T}}$: that *is* the backdoor criterion. **Second:** rule 3 with $A$, $D$ empty gives $P(x)$, because $T$ does not cause $X$.
+If the rules cannot remove every $\operatorname{do}$, **no method can** without extra assumptions. Backdoor: $P(y \mid \operatorname{do}(t)) = \sum_x P(y \mid \operatorname{do}(t), x)\,P(x \mid \operatorname{do}(t))$ by total probability. **First factor:** rule 2 with $A$ empty, $B = \{T\}$, $S = X$ gives $P(y \mid t, x)$ if $X$ d-separates $Y$ and $T$ in $G_{\underline{T}}$: that is the backdoor criterion's rule (ii). **Second:** rule 3 with $A$, $S$ empty gives $P(x)$, because $T$ does not cause $X$: that is rule (i).
 :::
 
 ::: {.notes}
-Optional slide: skip it on a first pass. Each rule says when you may delete or convert a term, and each condition is a d-separation check in a modified graph. The completeness result is what makes do-calculus powerful: it is not one trick among many, it is the full answer to "can this effect be identified from observational data and this graph?" The rules use placeholder sets A, B, D rather than T, Z, W, because in the backdoor derivation the treatment itself plays the role of B, and Z and W already name the doctor on call and the gene. Software (dagitty, DoWhy) runs the ID algorithm, which applies the rules for you.
+Optional slide: skip it on a first pass. Each rule says when you may delete or convert a term, and each condition is a d-separation check in a modified graph. The completeness result is what makes do-calculus powerful: it is not one trick among many, it is the full answer to "can this effect be identified from observational data and this graph?" The rules use placeholder sets A, B rather than T, Z, W, because in the backdoor derivation the treatment itself plays the role of B, and Z and W already name the doctor on call and the gene; S is the conditioning set, as in d-separation. Software (dagitty, DoWhy) runs the ID algorithm, which applies the rules for you.
 :::
 
 ## Counterfactuals in an SCM {.smaller .deeper}
@@ -5466,7 +5466,7 @@ Optional slide. Every step uses something students already know. Line 1: for tre
 - **Diagnose** with three numbers and one plot: the histogram of $\hat e$ in each group (do they overlap?), the largest weight, and the **effective sample size**
   $$\text{ESS} = \frac{\big(\sum_i w_i\big)^2}{\sum_i w_i^2},$$
   how many equally weighted units the weighted sample is worth.
-- Kidney stones: largest weight 4.29, ESS 508 of 700 (both arms pooled) (the four weights from *IPW by hand* put into the formula) — mild.
+- Kidney stones: largest weight 4.29, ESS 508 of 700 (both arms pooled; the four weights from *IPW by hand* put into the formula) — mild.
 - **Predict, then slide:** at γ = 3, will the ESS go up or down? Where will the orange and navy bars sit?
 
 :::
@@ -7849,7 +7849,7 @@ $$\text{E-value} = \text{RR} + \sqrt{\text{RR}\,(\text{RR} - 1)} = 1.32 + \sqrt{
 **In words:** a hidden confounder $U$ has two links, beyond stone size: how many times more common it is among B's patients ($T{=}0$) than A's ($T{=}1$), and how many times it multiplies the risk of failure. The E-value is the strength, on the risk-ratio scale, that **both links** would need to erase the effect. Both below it: they cannot. Both at it or above: they *could*, if $U$ is common enough. One strong and one weak: the curve on the next slide.
 :::
 
-**Kidney stones:** frailty fits the role: frail patients may be steered to the gentler keyhole B, and frailty itself makes failure likelier. Frailty about **twice** as common among B's patients (within each stone size) *and* doubling the risk of failure could erase the effect: the result is fragile. The CI for the difference, [−1.2, 12.0] pp, includes 0, so the CI for the risk ratio includes 1; the E-value of a limit at RR = 1 is **1**: no confounding at all is needed to make "no effect" fit the data.
+**Kidney stones:** frailty fits the role: frail patients may be steered to the gentler keyhole B, and frailty itself makes failure likelier. Frailty about **twice** as common among B's patients (within each stone size) *and* doubling the risk of failure could erase the effect: the result is fragile. The CI for the difference, [−1.2, 12.0] pp, includes 0, and the matching CI for the risk ratio also includes 1; the E-value of a limit at RR = 1 is **1**: no confounding at all is needed to make "no effect" fit the data.
 :::
 ::::
 
