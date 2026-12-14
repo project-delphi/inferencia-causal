@@ -2829,7 +2829,7 @@ Standardizing fixes the **mix** of stone sizes. It cannot fix a difference **wit
 [Large stones' $\tfrac13$ is the effect on A's patients 5–7 only. Here the 8 patients are the whole population and ignorability fails by construction. For the real 700 we never see A's $Y(0)$, so it stays an assumption, argued from how doctors chose.]{.tiny .muted}
 
 ::: {.notes}
-This slide connects ignorability back to the decomposition "naive = effect + selection bias". Ignorability says the bias term is zero inside every X group, so the within-group naive difference is the within-group effect, and standardization averages effects. Walk through the small-stone group: patient 4 (the only small stone on A) would have failed on B, while patients 1 to 3 (on B) succeed; so within small stones the A patient is worse off to begin with, a selection bias of −1. The decomposition inside the group checks out: naive 1 − 1 = 0 equals the effect on patient 4 (tau_4 = 1) plus the bias (−1). In the large group the Y(0) check passes (all four have Y(0) = 0), so the within-group naive difference, 1/3 − 0, equals the effect on A's patients 5–7 (1/3). Standardizing gives 0.5 × 0 + 0.5 × 1/3 = 0.17, well short of the true 0.375. In a population of 700, ignorability can hold even though eight patients chosen to make a point break it; the claim is about averages over the population, which is why we argue for it from subject knowledge rather than check it row by row. The widget after the positivity slide lets you break it on purpose.
+This slide connects ignorability back to the decomposition "naive = effect + selection bias". Ignorability says the bias term is zero inside every X group, so the within-group naive difference is the within-group effect, and standardization averages effects. Walk through the small-stone group: patient 4 (the only small stone on A) would have failed on B, while patients 1 to 3 (on B) succeed; so within small stones the A patient is worse off to begin with, a selection bias of −1. The decomposition inside the group checks out: naive 1 − 1 = 0 equals the effect on patient 4 (tau_4 = 1) plus the bias (−1). In the large group the Y(0) check passes (all four have Y(0) = 0), so the within-group naive difference, 1/3 − 0, equals the effect on A's patients 5–7 (1/3). Standardizing gives 0.5 × 0 + 0.5 × 1/3 = 0.17, well short of the true 0.375. The eight patients are a toy population built to break ignorability; in the real 700 it may still hold. There we never see A's Y(0), which is why we argue for it from subject knowledge rather than check it row by row. The widget after the positivity slide lets you break it on purpose.
 :::
 
 ## Positivity: everyone needs a chance of either treatment
@@ -3954,7 +3954,7 @@ A **path** from $T$ to $Y$ is any route along arrows, **ignoring direction** ($T
 $T$ and $Y$ are **d-separated** by $S$ if *every* path between them is blocked.
 
 ::: {.block .theorem data-title="Theorem 7 (d-separation implies independence)"}
-If $S$ d-separates $T$ and $Y$ in graph $G$, then $T \perp\!\!\!\perp Y \mid S$ in every distribution from an SCM with graph $G$ and independent background factors. The same holds for any other pair of variables.
+If a set $S$ not containing $T$ or $Y$ d-separates them in graph $G$, then $T \perp\!\!\!\perp Y \mid S$ in every distribution from an SCM with graph $G$ and independent background factors. The same holds for any other pair of variables.
 :::
 
 ::: {.block .intuition data-title="In plain words"}
@@ -9644,13 +9644,13 @@ byStats = {
           pPos: byDraws.filter(x => x > 0).length / S, p2: byDraws.filter(x => x > 2).length / S};
 }
 Plot.plot({
-  ariaLabel: "Histogram of posterior draws of the effect in percentage points, orange where A is better and grey where B is, with a solid line at 0 and a dashed line at the posterior mean.",
+  ariaLabel: `Histogram of posterior draws of ${byAdj ? "the effect τ" : "the crude A − B difference, which is not τ,"} in percentage points, orange above 0 and grey below, with a solid line at 0 and a dashed line at the posterior mean.`,
   width: 700, height: 400, marginBottom: 44,
   x: {domain: [-18, 20], label: byAdj ? "τ: effect of A vs B on success (percentage points)" : "Crude A − B in success, ignoring stone size (percentage points)", labelAnchor: "center", labelOffset: 36, grid: true},
   y: {label: "Posterior probability", tickFormat: "%", grid: true},
-  color: {domain: ["τ ≤ 0: B better", "τ > 0: A better"], range: ["#9aa3b5", "#c8742b"], legend: true},
+  color: {domain: byAdj ? ["τ ≤ 0: B better", "τ > 0: A better"] : ["crude ≤ 0: B looks better", "crude > 0: A looks better"], range: ["#9aa3b5", "#c8742b"], legend: true},
   marks: [
-    Plot.rectY(byDraws, Plot.binX({y: "proportion"}, {x: d => d, fill: d => d > 0 ? "τ > 0: A better" : "τ ≤ 0: B better", thresholds: d3.range(-18, 20.01, 0.8)})),
+    Plot.rectY(byDraws, Plot.binX({y: "proportion"}, {x: d => d, fill: d => d > 0 ? (byAdj ? "τ > 0: A better" : "crude > 0: A looks better") : (byAdj ? "τ ≤ 0: B better" : "crude ≤ 0: B looks better"), thresholds: d3.range(-18, 20.01, 0.8)})),
     Plot.ruleX([0], {stroke: "#14213d", strokeWidth: 1.5}),
     Plot.ruleX([byStats.mean], {stroke: "#14213d", strokeDasharray: "5 4"}),
     Plot.ruleY([0])

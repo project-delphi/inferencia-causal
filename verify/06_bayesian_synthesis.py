@@ -846,4 +846,10 @@ else:
     print("SKIP  Rscript not found")
 
 print(f"\nruntime {time.time() - T0:.1f} s")
+# Live widget, Adjust off: legend, fill and ariaLabel name the crude difference, not tau
+_hist = DECK[DECK.find('Plot.rectY(byDraws'):DECK.find('Plot.rectY(byDraws') + 400]
+c.true("Bayesian kidney stones, live: with Adjust off the legend says 'crude', not tau",
+       'byAdj ? ["τ ≤ 0: B better", "τ > 0: A better"] : ["crude ≤ 0: B looks better", "crude > 0: A looks better"]' in DECK
+       and '(byAdj ? "τ > 0: A better" : "crude > 0: A looks better")' in _hist
+       and '${byAdj ? "the effect τ" : "the crude A − B difference, which is not τ,"}' in DECK)
 c.done()

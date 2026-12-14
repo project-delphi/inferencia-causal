@@ -405,6 +405,12 @@ C.true(f"{S}: slide says 'Predict first' and no longer gives the sign away",
 C.true(f"{S}: slider starts at k = 0, so the default readout is the k = 0 message, not the answer to the prediction",
        'viewof kSel = Inputs.range([-2, 2], {value: 0,' in DECK and sel_msg(0.0, False) == "zero")
 C.close(f"{S} notes: default k = 0 gives naive about 1.0", round(1 + sel_vec(0.0)[1], 1), 1.0, 1e-9)
+for kk, (nv_s, b_s) in {1: ("2.14", "+1.14"), -1: ("−0.13", "−1.13")}.items():
+    nv_, b_ = sel_vec(kk)
+    C.true(f"{S} notes: k = {kk} gives naive {nv_s}, bias {b_s}",
+           f"{nv_:.2f}".replace("-", "−") == nv_s and f"{b_:+.2f}".replace("-", "−") == b_s, f"{nv_:.3f}, {b_:+.3f}")
+C.true(f"{S} notes quote those numbers",
+       "k = 1, naive 2.14 (bias +1.14, overstates); k = −1, naive −0.13 (bias −1.13:" in DECK)
 C.true(f"{S}: all bars inside the x-axis domain [-2, 3] over the slider range",
        all(-2 < min(1 + sel_bias_exact(k), sel_bias_exact(k)) and 1 + sel_bias_exact(k) < 3 for k in rng_k))
 

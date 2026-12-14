@@ -507,6 +507,10 @@ c.true(f"{S}: answer answers the cardiologists' question; adjusting for the unme
        and "adjusting for U, if it were measured, would close" in op_sl)
 
 
+c.true("d-separation: Theorem 7 keeps the condition that S contains neither variable",
+       "If a set $S$ not containing $T$ or $Y$ d-separates them in graph $G$" in slide("d-separation: reading independence off the graph"))
+
+
 # ---------------------------------------------------------------------------
 # d-separation by hand (quiz graph)
 # ---------------------------------------------------------------------------
