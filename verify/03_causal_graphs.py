@@ -373,7 +373,7 @@ for name, coefs, mid, assoc in [("chain", {("T", "M"): 1, ("M", "Y"): 1}, "M", T
     c.true(f"{S}: {name}: associated = {assoc}, after conditioning on {mid} = {not assoc}",
            (abs(r0) > 0.1) == assoc and (abs(r1) > 0.1) == (not assoc), f"corr {r0:+.3f} -> {r1:+.3f}")
 
-S = "d-separation, live"
+S = "Chain, fork, collider, live"
 
 
 def dsep_live(kind):
@@ -496,6 +496,14 @@ m_z = re.search(r'\["Z", grQZ, "([^"]+)", "[^"]*"(?:, "([^"]+)")?\]', deck_text)
 deck_accepts_must_not_for_Z = bool(m_z and m_z.group(2) == "Must not adjust")
 c.true(f"{S}: quiz accepts only answers the graph supports (Z: 'Must not adjust' should be marked wrong)",
        not (deck_accepts_must_not_for_Z and key["Z"] != "Must not adjust"))
+
+S2 = "Five columns: which go in the regression?"
+cnt = {k: sum(1 for v in cand if key[v] == k) for k in ("Must adjust", "Must not adjust", "Optional")}
+c.true(f"{S2}: the vote box's promise (two bias, one required, two optional) matches the graph's answer key",
+       cnt == {"Must adjust": 1, "Must not adjust": 2, "Optional": 2}
+       and "**two** of these five would bias the estimate, **one** is required, and **two** are optional" in deck_text, str(cnt))
+c.true(f"{S2}: the five columns are the quiz graph's X, Z, W, M, C (severity, doctor on call, gene, blood pressure, came back)",
+       all(f"| {w} |" in deck_text for w in ("severity", "doctor on call", "gene", "blood pressure", "came back")))
 
 # Population check in a linear-Gaussian SEM on the quiz graph (no sampling): beta_T from OLS of
 # Y on T and S equals the total effect iff S is a valid adjustment set.
@@ -719,7 +727,7 @@ c.true(f"{S}: step 1 P(m|do(t)) = P(m|t) and step 2 P(y|do(m)) = sum_t' P(y|m,t'
 c.true(f"{S} notes: in the 3-D graph, adjusting for X alone does not identify the effect (U open)",
        np.median(bd_gap) > 1e-3, f"median |bias| {np.median(bd_gap):.3f}")
 
-S = "Graph surgery in 3D (dag scene)"
+S = "Back doors in 3D (dag scene)"
 # Status box logic in assets/three-scenes.js: bd1 = !doT && !adjX; bd2 = !doT; causal = !adjM.
 ok3 = True
 for doT, adjX, adjM in itertools.product((False, True), repeat=3):

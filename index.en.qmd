@@ -3454,6 +3454,30 @@ No arrow means "no direct effect". Here: no other common cause of treatment and 
 Read the kidney-stone graph aloud: doctors look at the stone size X before choosing; large stones are harder to treat whatever you do; and the green arrow is the effect we are after. Stress that drawing an arrow is a weak claim (it only says an effect *might* exist), while leaving one out is a strong claim. Likely question: "Where does the graph come from?" Answer: mainly from subject-matter knowledge — clinicians, the study design, timing. Data can help propose a graph (causal discovery, end of this section), but never settle it alone.
 :::
 
+## Five columns: which go in the regression? {data-menu-title="The problem graphs solve"}
+
+The kidney stones had **one** candidate to adjust for. Real data have many. A hospital tests a new drug $T$ for recovery $Y$, and its records hold five more columns:
+
+::: {.compact style="font-size: 1.05em"}
+| Column | What it records | When it is measured |
+|:--|:--|:--|
+| severity | how ill the patient was on arrival | before the drug |
+| doctor on call | which doctor happened to be on shift | before the drug |
+| gene | a variant that speeds healing | at birth |
+| blood pressure | pressure one week after starting | after the drug |
+| came back | returned for the 3-month check | after the drug |
+:::
+
+::: {.block .alert data-title="Vote before you read on"}
+Which of the five would you put in the regression of $Y$ on $T$? "All of them, more controls can't hurt" is the usual answer, and it is **wrong**: by the end of this section you will see that **two** of these five would bias the estimate, **one** is required, and **two** are optional.
+:::
+
+[The tool that sorts them is the graph, plus one rule for reading it. We return to these five columns in the quiz *Check your understanding: adjust or not?*]{.small .muted}
+
+::: {.notes}
+This slide is the reason the section exists. In the kidney stones there was a single candidate, stone size, and Foundations already adjusted for it; students can fairly ask what graphs add. The answer: real datasets have dozens of columns, and "throw them all in" is the most common mistake in applied work. Take a show of hands for each column. Most rooms vote to adjust for all five, or for everything measured before the drug. Do not give the answers: severity must be adjusted for (a common cause), blood pressure and came back must not (the drug changes them; one carries part of the effect, the other is a common effect of drug and recovery), and gene and doctor on call are optional. Students will meet each piece on the way: mediators and colliders on the building-blocks slide, the rule on the backdoor slide, and the same five variables, drawn as a graph, on the d-separation worked example and the quiz. Tell them to remember their vote.
+:::
+
 ## Structural causal models: the equations behind the arrows
 
 :::: {.columns}
@@ -3462,7 +3486,7 @@ Read the kidney-stone graph aloud: doctors look at the stone size X before choos
 An SCM has three ingredients:
 
 1. the variables we model (here $X$, $T$, $Y$);
-2. background factors $U_X, U_T, U_Y$ with a distribution $P(U)$: each variable's own unrecorded causes;
+2. background factors $U_X, U_T, U_Y$ with a distribution $P(U)$: each variable's own unrecorded causes, assumed **independent of each other** unless the graph says otherwise;
 3. one assignment per modeled variable $V$, ${V := f_V(\mathrm{pa}_V, U_V)}$, where $\mathrm{pa}_V$ are the **parents** (direct causes) of $V$.
 :::
 :::
@@ -3472,20 +3496,20 @@ An SCM has three ingredients:
 | ${T := f_T(X, U_T)}$ · the doctor's choice
 | ${Y := f_Y(T, X, U_Y)}$ · success
 
-Joint distribution, read off the graph:
+Joint distribution, one factor per mechanism:
 ${P(x, t, y) = P(x)\,P(t \mid x)\,P(y \mid t, x)}$
 :::
 
-[An unmeasured common cause $U$ of $T$ and $Y$ is exactly what makes $U_T$ and $U_Y$ dependent: the red arrow of the roles slide.]{.small}
+[Foundations' $U$ (everything unrecorded) is split here into each variable's own part. The red arrow of the roles slide, an unrecorded cause of both $T$ and $Y$, would make $U_T$ and $U_Y$ dependent.]{.small}
 :::
 ::::
 
 ::: {.block .intuition data-title="In plain words"}
-Each line is a **mechanism**: read ":=" as "is produced by"; its arguments are the arrows into $V$. With independent background factors (no red arrow), the joint distribution **factorizes along the graph**, one **separate mechanism** per factor, so an intervention can swap one and keep the rest (next slide).
+Each line is a **mechanism**: read ":=" as "is produced by"; its arguments are the arrows into $V$. The chain rule gives this product in *any* model. What independent background factors (no red arrow) add is that each factor **is** one mechanism: $P(y \mid t, x)$ is how $Y$ responds, not a blend of response and selection. So an intervention can swap one factor and keep the rest (next slide).
 :::
 
 ::: {.notes}
-An SCM is just the graph with the mechanisms filled in. We almost never know the functions f — and we will not need them for effects at the population level — but thinking in mechanisms makes interventions easy to define, which is the next slide. The factorization is the bridge to data: each factor is something we can estimate. (In the literature the modeled variables are called endogenous and the background factors exogenous, and the factorization is the causal Markov condition — names only, nothing new.) Likely question: "Why can't I rearrange the equation?" Because Y := f(T, X) says Y listens to T; it does not say T listens to Y.
+An SCM is just the graph with the mechanisms filled in. We almost never know the functions f — and we will not need them for effects at the population level — but thinking in mechanisms makes interventions easy to define, which is the next slide. The factorization is the bridge to data: each factor is something we can estimate. Expect a sharp student to object that the chain rule gives P(x)P(t | x)P(y | t, x) for any three variables. They are right, and that is the point of the gloss: the product is always true; what the model adds is that each factor is a separate mechanism, so changing one (the doctors' rule) leaves the others valid. With a red arrow, P(y | t, x) would mix how Y responds with which patients the doctors picked, and it would change when the doctors' rule changes. (In the literature the modeled variables are called endogenous and the background factors exogenous, and the factorization is the causal Markov condition — names only, nothing new.) Likely question: "Why can't I rearrange the equation?" Because Y := f(T, X) says Y listens to T; it does not say T listens to Y.
 :::
 
 ## Interventions are graph surgery
@@ -3527,7 +3551,7 @@ An SCM is just the graph with the mechanisms filled in. We almost never know the
 
 - $\operatorname{do}(T = t)$ **replaces T's mechanism** with the constant $t$ and leaves every other mechanism untouched.
 - In the graph: **delete every arrow into $T$.** Nothing can influence $T$ any more — you set it.
-- In the factorization: **drop $T$'s factor.** $P(x, y \mid \operatorname{do}(t)) = P(x)\,P(y \mid t, x)$ — the *truncated factorization*.
+- In the factorization: **drop $T$'s factor.** $P(x, y \mid \operatorname{do}(t)) = P(x)\,P(y \mid t, x)$ — the *truncated factorization* (valid when the background factors are independent: no red arrow).
 
 ::: {.notes}
 This is Pearl's key move: an intervention is a local change to the model. The stone still has whatever size it has, and size still affects success; only the doctor's decision rule is overruled. Summing the truncated factorization over x gives the formula on the next slide. Connect to experiments: a randomized trial is exactly this — the coin, not the stone size, decides the treatment, so the arrow from X into T disappears.
@@ -3551,13 +3575,15 @@ $${P(y \mid t) = \textstyle\sum_x \color{#d1495b}{P(x \mid t)}\,P(y \mid t, x)}$
 Cutting the arrows into $T$ leaves $X$'s own mechanism alone, so $X$ keeps its population mix $\color{#2e8b57}{P(x)}$. Seeing instead uses the mix of *who happened to get* $t$, $\color{#d1495b}{P(x \mid t)}$. The success rates $P(y \mid t, x)$ are the same in both.
 :::
 
-[Kidney stones: these are the Foundations numbers, A at 78.0 % (seeing) vs 83.3 % (doing), +5.4 pp over B. What is new is *why* the weights are $P(x)$: they fall out of the surgery. The next slide shows it live.]{.small .muted}
+[Kidney stones: the Foundations numbers, A at 78.0 % (seeing) vs **83.3 % (doing), +5.4 pp over B**. What is new is *why* the weights are $P(x)$: they fall out of the surgery.]{.small}
+
+[This derivation adjusts for the **parents** of $T$, the arrows into it. That works whenever every parent is measured. The backdoor criterion, later in this section, says what to do when a parent is unmeasured or there are many candidates, like the five columns.]{.small .muted}
 
 ::: {.notes}
 The numbers here are not new: students computed them on the Foundations standardization slide. What is new is the derivation. Start from the truncated factorization on the previous slide, P(x, y | do(t)) = P(x) P(y | t, x), and add it up over x: that is the whole proof of the doing formula. Then contrast it with seeing, which is the law of total probability over x applied to the observed P(y | t), so its weights are P(x | t). The surgery is what replaces P(x | t) by P(x): with the arrow from X into T cut, knowing t tells us nothing about x any more. If students ask why P(y | t, x) is the same in both: Y's mechanism was not touched by the surgery, and in this graph nothing else links T and Y once X is fixed. Arithmetic for the curious, A: seeing 0.25 × 93.1 + 0.75 × 73.0 = 78.0 %; doing 0.51 × 93.1 + 0.49 × 73.0 = 83.3 %.
 :::
 
-## Cut the arrow, watch the weights change {.smaller data-menu-title="Seeing vs doing: live"}
+## Cut the arrow, watch the weights change {.smaller .deeper data-menu-title="Seeing vs doing: live"}
 
 :::: {.columns}
 ::: {.column width="45%"}
@@ -3622,7 +3648,7 @@ html`<div class="readout" style="font-size:0.95em">
 ::::
 
 ::: {.notes}
-This widget is the previous slide's derivation, made physical. The numbers are the Foundations ones; the new part is that the weights switch exactly when the arrow is cut. In the seeing world the arrow from stone size into treatment is there, so the patients who got A carry the doctors' case mix: 25 % small, 75 % large. Cutting the arrow (doing) replaces that mix with the population's 51 % / 49 %, because under do(T = 1) everybody gets A, whatever their stone. The two success rates per size are the same in both worlds; only the weights change, and that alone flips the conclusion from −4.6 pp to +5.4 pp. Ask: which weights would a randomized trial use? The population's, because a coin also cuts the arrow.
+Optional slide: a replay of the previous slide's derivation for students who want to see it move; skip it if the room already has it. This widget is the previous slide's derivation, made physical. The numbers are the Foundations ones; the new part is that the weights switch exactly when the arrow is cut. In the seeing world the arrow from stone size into treatment is there, so the patients who got A carry the doctors' case mix: 25 % small, 75 % large. Cutting the arrow (doing) replaces that mix with the population's 51 % / 49 %, because under do(T = 1) everybody gets A, whatever their stone. The two success rates per size are the same in both worlds; only the weights change, and that alone flips the conclusion from −4.6 pp to +5.4 pp. Ask: which weights would a randomized trial use? The population's, because a coin also cuts the arrow.
 :::
 
 ## Putting it together: $T$, $\operatorname{do}(T{=}t)$ and $Y(t)$ {data-menu-title="Linking T, do(T), Y(t)"}
@@ -3631,7 +3657,7 @@ This widget is the previous slide's derivation, made physical. The numbers are t
 | | **Seeing**: the world as it was | **Doing**: the world under $\operatorname{do}(T{=}1)$ |
 |:--|:--|:--|
 | Who sets $T$? | the doctors: $T := f_T(X, U_T)$ | we do: $T := 1$ for everyone |
-| The data | only the rows with $T = 1$ | every row, $T$ rewritten to 1 **and $Y$ replaced by $Y(1)$**, half of it unseen here (B's 350 patients) |
+| The data | only the rows with $T = 1$ | all 700 rows, each with its $Y(1)$: unseen for the 350 who got B |
 | The graph | arrow $X \to T$ kept | arrows into $T$ cut |
 | Probability | $P(Y{=}1 \mid T{=}1) = 78.0\,\%$ | $P(Y{=}1 \mid \operatorname{do}(T{=}1)) = 83.3\,\%$ |
 | Potential outcomes | $\mathbb{E}[Y(1) \mid T{=}1]$: A's patients only | $\mathbb{E}[Y(1)]$: everyone |
@@ -3649,7 +3675,7 @@ So $P(Y(1){=}1) = P(Y{=}1 \mid \operatorname{do}(T{=}1))$, and the ATE compares 
 ::: {.block .example data-title="Observed meets unobserved"}
 **Consistency**: a patient who actually got $t$ already lives in the $\operatorname{do}(T{=}t)$ world, so their observed $Y$ *is* $Y(t)$. Their other world is the [?]{.q}.
 
-**Ignorability**: given $X$, no unrecorded $U$ drives both $T$ and $Y$. Then within each $X$, seeing $=$ doing.
+**Ignorability** (in the graph: no red arrow): given $X$, no unrecorded $U$ drives both $T$ and $Y$. Then within each $X$, seeing $=$ doing.
 :::
 :::
 ::::
@@ -3697,7 +3723,80 @@ This is a consolidation slide: no new ideas, just the connections. Students have
 [**Conditioning** on a variable = holding it fixed: looking within one level of it, adding it to a regression, or keeping only units with certain values of it. Every path in every DAG is built from these three pieces; the collider is the one that surprises people.]{.small}
 
 ::: {.notes}
-Conditioning means holding the middle variable fixed: stratifying on it, adjusting for it in a regression, or selecting only certain values of it. Chain: once you know the tar level, smoking tells you nothing more about cancer — and that is bad news if you wanted smoking's effect, because the effect runs through tar. Fork: on days with the same weather, ice-cream sales tell you nothing about drownings — conditioning on a confounder removes the spurious association, which is exactly what we want. Collider: talent and looks are unrelated in the population, but once you know someone is famous, learning they have little talent tells you they must be very good-looking. Next slide makes the collider concrete.
+Conditioning means holding the middle variable fixed: stratifying on it, adjusting for it in a regression, or selecting only certain values of it. Chain: once you know the tar level, smoking tells you nothing more about cancer — and that is bad news if you wanted smoking's effect, because the effect runs through tar. Fork: on days with the same weather, ice-cream sales tell you nothing about drownings — conditioning on a confounder removes the spurious association, which is exactly what we want. Collider: talent and looks are unrelated in the population, but once you know someone is famous, learning they have little talent tells you they must be very good-looking. The next slide shows all three live; then the collider, the surprising one, gets two slides of its own.
+:::
+
+## Chain, fork, collider, live {.smaller data-menu-title="Building blocks, live"}
+
+:::: {.columns}
+::: {.column width="58%"}
+```{ojs}
+viewof grBbStruct = Inputs.radio(["Chain T → M → Y", "Fork T ← X → Y", "Collider T → C ← Y"], {value: "Chain T → M → Y"})
+viewof grBbCond = Inputs.toggle({label: "Condition on the middle variable", value: false})
+```
+
+```{ojs}
+grBbData = {
+  const rng = mulberry32(5), n = 1200, rows = [];
+  for (let i = 0; i < n; i++) {
+    let T, mid, Y;
+    if (grBbStruct.startsWith("Chain")) { T = randn(rng); mid = T + randn(rng); Y = mid + randn(rng); }
+    else if (grBbStruct.startsWith("Fork")) { mid = randn(rng); T = mid + randn(rng); Y = mid + randn(rng); }
+    else { T = randn(rng); Y = randn(rng); mid = T + Y + 0.5 * randn(rng); }
+    rows.push({T, mid, Y});
+  }
+  const sd = Math.sqrt(rows.reduce((s, r) => s + r.mid * r.mid, 0) / n);
+  rows.forEach(r => r.sel = Math.abs(r.mid) < 0.2 * sd);
+  return rows;
+}
+Plot.plot({
+  ariaLabel: "Scatter plot of Y against T with a regression line; conditioning marks in orange the units whose middle variable is near zero and fits their own line: flat for chain and fork, tilted for collider.",
+  width: 640, height: 330, grid: true,
+  marginBottom: 44, x: {domain: [-4.5, 4.5], label: "T", labelAnchor: "center", labelOffset: 36}, y: {domain: [-5, 5], label: "Y"},
+  marks: [
+    Plot.dot(grBbData, {x: "T", y: "Y", r: 2, fill: grBbCond ? "#b9c1d0" : "#14213d", fillOpacity: grBbCond ? 0.4 : 0.5}),
+    grBbCond ? Plot.dot(grBbData.filter(d => d.sel), {x: "T", y: "Y", r: 3, fill: "#c8742b"}) : null,
+    Plot.linearRegressionY(grBbCond ? grBbData.filter(d => d.sel) : grBbData, {x: "T", y: "Y", stroke: grBbCond ? "#c8742b" : "#14213d", strokeWidth: 3, ci: 0})
+  ]
+})
+```
+:::
+::: {.column width="42%"}
+```{ojs}
+{
+  const r = rows => {
+    const n = rows.length, mt = d3.mean(rows, d => d.T), my = d3.mean(rows, d => d.Y);
+    let sty = 0, stt = 0, syy = 0;
+    for (const d of rows) { sty += (d.T - mt) * (d.Y - my); stt += (d.T - mt) ** 2; syy += (d.Y - my) ** 2; }
+    return sty / Math.sqrt(stt * syy);
+  };
+  const all = r(grBbData), sel = r(grBbData.filter(d => d.sel));
+  const kind = grBbStruct.split(" ")[0], v = {Chain: "M", Fork: "X", Collider: "C"}[kind];
+  const msg = {
+    Chain: grBbCond ? "Holding the mediator M fixed <b>blocks</b> the path: the correlation vanishes. Conditioning on a mediator hides a real effect."
+                 : "T affects Y through M, so they are correlated — and this association is causal. Now condition on M.",
+    Fork: grBbCond ? "Holding the confounder X fixed <b>blocks</b> the back door: the spurious correlation vanishes."
+                : "X drives both T and Y, so they are correlated even though T has no effect on Y. Now condition on X.",
+    Collider: grBbCond ? "Holding the collider C fixed <b>opens</b> the path: a strong <b>negative</b> correlation appears out of nothing: with C fixed, a high T must be offset by a low Y."
+                    : "T and Y both cause C but not each other: no correlation. Now condition on C."
+  }[kind];
+  return html`<div class="readout">
+    corr(T, Y), all data: <b>${all.toFixed(2)}</b><br>
+    corr(T, Y) among units with ${v} ≈ 0: <b>${grBbCond ? sel.toFixed(2) : "tick the box"}</b><br><br>
+    ${msg}
+  </div>`;
+}
+```
+
+[Orange points: units whose middle variable is close to 0 — holding it (nearly) fixed is what "conditioning" means.]{.small}
+
+**Predict first:** in which of the three structures does conditioning *create* a correlation that was not there? Then try Chain → Fork → Collider, ticking the box each time.
+
+:::
+::::
+
+::: {.notes}
+Suggested sequence: start on Chain — the cloud is tilted (T really affects Y through M); tick the box and the orange slice is flat, because holding M fixed blocks the effect. Switch to Fork: tilted again, but now the association is pure confounding; conditioning on X removes it, which is what we want. Finally Collider: a round cloud with no correlation; condition on C and the orange slice becomes a tilted band — the Berkson effect again. The orange slice approximates conditioning: we keep only units whose middle variable lies in a narrow band around zero. This is the table on the previous slide, made visible; the formal rule that strings these pieces together along longer paths (d-separation) comes a few slides on. For the curious, the R package dagitty gives the collider verdicts from the graph alone, without any data: dseparated(dagitty("dag { T -> C <- Y }"), "T", "Y", list()) is TRUE (blocked at C), and with "C" as the conditioning set it is FALSE (C opens the path).
 :::
 
 ## Collider bias: selection creates association {.smaller}
@@ -3766,7 +3865,7 @@ Flip the toggle. The navy regression line through everyone is flat; the orange l
 ::: {.column width="52%"}
 Among **all** adults, obesity raised the risk of death (risk ratio **1.24**). Among adults **with heart disease**, obese patients died *less* often: risk ratio **0.79** (95 % CI 0.68–0.91). Should cardiologists tell heart patients to gain weight?
 
-**Your turn:** name $T$, $Y$, $X$ and $U$, and find the collider.
+**Your turn:** what role does heart disease play? (Then name $T$, $Y$, $X$ and $U$ before you open the answer.) Hint: obesity *causes* heart disease, so "heart patients only" filters on something obesity changed.
 
 ```{ojs}
 viewof opQ = Inputs.radio(["Obesity protects heart patients", "Heart disease is a collider: selecting on it creates the paradox", "Heart disease is a confounder we should adjust for"], {value: null})
@@ -3825,13 +3924,13 @@ This is the collider slide with real data. Banack and Kaufman used NHANES III (1
 
 A **path** from $T$ to $Y$ is any route along arrows, **ignoring direction** ($T \leftarrow X \to Y$ counts), that never revisits a variable. Given a conditioning set $S$, a path is **blocked** if it contains
 
-- a chain $\to V \to$ or a fork $\leftarrow V \to$ whose middle variable $V$ **is in** $S$, or
+- a chain ($\to V \to$ or $\leftarrow V \leftarrow$) or a fork $\leftarrow V \to$ whose middle variable $V$ **is in** $S$, or
 - a collider $\to V \leftarrow$ such that **neither $V$ nor any descendant of $V$** is in $S$ (a *descendant* of $V$: anything $V$ causes, directly or not).
 
 $T$ and $Y$ are **d-separated** by $S$ if *every* path between them is blocked.
 
 ::: {.block .theorem data-title="Theorem 7 (d-separation implies independence)"}
-If $T$ and $Y$ are d-separated by $S$ in graph $G$, then $T \perp\!\!\!\perp Y \mid S$ in every distribution from an SCM with graph $G$ (independent background factors), for **any** two variables, not just $T$ and $Y$.
+For any two variables $A$ and $B$ and a set $S$ not containing them: if $S$ d-separates $A$ and $B$ in graph $G$, then $A \perp\!\!\!\perp B \mid S$ in every distribution from an SCM with graph $G$ and independent background factors.
 :::
 
 ::: {.block .intuition data-title="In plain words"}
@@ -3839,7 +3938,7 @@ Paths are pipes carrying association. Chains and forks are **open until you cond
 :::
 
 ::: {.notes}
-This is the only formal rule in the section, and it is just the three building blocks applied to every path. The descendant clause matters: conditioning on something caused by a collider (say, "appeared on a magazine cover", caused by fame) opens the collider too. Theorem 7 is stated for T and Y because that is the pair we care about, but nothing in it is special to them: the code slide later uses it on M and X. Why care: d-separation turns a picture into a list of independences you can test, and it is the engine behind the backdoor criterion coming up. Students do not need to run it by hand on big graphs — software does that (code slide later). The next slide runs it by hand once, on a small graph.
+This is the only formal rule in the section, and it is just the three building blocks applied to every path. The descendant clause matters: conditioning on something caused by a collider (say, "appeared on a magazine cover", caused by fame) opens the collider too. Theorem 7 is stated for any pair A, B: in this section we mostly apply it to T and Y, but the code slide later uses it on M and X. Why care: d-separation turns a picture into a list of independences you can test, and it is the engine behind the backdoor criterion coming up. Students do not need to run it by hand on big graphs — software does that (code slide later). The next slide runs it by hand once, on a small graph.
 :::
 
 ## d-separation by hand: list every path {.smaller data-menu-title="d-separation: worked example"}
@@ -3868,7 +3967,7 @@ This is the only formal rule in the section, and it is just the three building b
   </g>
 </svg>
 ```
-[The graph from *Check your understanding: adjust or not?* a few slides on. $Z$ and $W$ each touch only one end ($Z \to T$, $W \to Y$), so no $T$–$Y$ path runs through them.]{.small .muted}
+[The five columns, drawn: $X$ severity, $M$ blood pressure, $C$ came back, $Z$ doctor on call, $W$ gene. $Z$ and $W$ each touch only one end, so no $T$–$Y$ path runs through them.]{.small .muted}
 :::
 ::: {.column width="60%"}
 ::: {.compact style="font-size: 1.15em"}
@@ -3881,93 +3980,17 @@ This is the only formal rule in the section, and it is just the three building b
 :::
 
 - $S = \{X\}$ blocks the only **non-causal path through $X$** and leaves the two **causal** paths open: exactly what we want (the *backdoor criterion*, coming up).
-- Adding $C$ opens a non-causal path that was blocked. $T$ and $Y$ are never d-separated here, because the direct arrow $T \to Y$ can never be blocked.
+- Adding $C$ opens a non-causal path that was blocked.
+- For an effect we don't *want* $T$ and $Y$ d-separated: we want every **non-causal** path blocked and every causal one open. The backdoor criterion is that check.
 
 ::: {.block .intuition data-title="Why a descendant of a collider counts"}
-A descendant is a **noisy copy** of the collider. If $D$ = "a follow-up note is in the file", caused by $C$ = "came back", then conditioning on $D$ partly conditions on $C$, so it opens the path too.
+A descendant is a **noisy copy** of the collider. If $D$ = "a follow-up note is in the file", caused by $C$ = "came back for the 3-month check", then conditioning on $D$ partly conditions on $C$, so it opens the path too.
 :::
 :::
 ::::
 
 ::: {.notes}
-Run the rule once by hand before the widgets do it for us. Step 1: list every path from T to Y, ignoring arrow directions; there are four, because Z and W each connect to only one end. Step 2: for each path, find the middle variables and classify each as chain, fork or collider. Step 3: apply the rule for each S. With S empty, three paths are open: the two causal ones (good) and the back door through X (bad); the collider path is blocked on its own. With S = {X}, the back door closes and the causal paths stay open: this is the adjustment we want, and it previews the backdoor criterion. With S = {X, C}, conditioning on the collider opens T → C ← Y, a non-causal path that was blocked, so the estimate would be biased again. The descendant intuition: a descendant of a collider carries information about the collider, like a noisy copy; conditioning on it is a weaker version of conditioning on the collider itself, so it opens the path too (often less strongly). The path explorer, after the adjust-or-not quiz, lets students click through these sets and more graphs.
-:::
-
-## d-separation, live {.smaller}
-
-:::: {.columns}
-::: {.column width="58%"}
-```{ojs}
-viewof estructura = Inputs.radio(["Chain T → M → Y", "Fork T ← X → Y", "Collider T → C ← Y"], {value: "Chain T → M → Y"})
-viewof condB = Inputs.toggle({label: "Condition on the middle variable", value: false})
-```
-
-```{ojs}
-dsep = {
-  const rng = mulberry32(5), n = 1200, rows = [];
-  for (let i = 0; i < n; i++) {
-    let T, mid, Y;
-    if (estructura.startsWith("Chain")) { T = randn(rng); mid = T + randn(rng); Y = mid + randn(rng); }
-    else if (estructura.startsWith("Fork")) { mid = randn(rng); T = mid + randn(rng); Y = mid + randn(rng); }
-    else { T = randn(rng); Y = randn(rng); mid = T + Y + 0.5 * randn(rng); }
-    rows.push({T, mid, Y});
-  }
-  const sd = Math.sqrt(rows.reduce((s, r) => s + r.mid * r.mid, 0) / n);
-  rows.forEach(r => r.sel = Math.abs(r.mid) < 0.2 * sd);
-  return rows;
-}
-Plot.plot({
-  ariaLabel: "Scatter plot of Y against T with a regression line; conditioning marks in orange the units whose middle variable is near zero and fits their own line: flat for chain and fork, tilted for collider.",
-  width: 640, height: 330, grid: true,
-  marginBottom: 44, x: {domain: [-4.5, 4.5], label: "T", labelAnchor: "center", labelOffset: 36}, y: {domain: [-5, 5], label: "Y"},
-  marks: [
-    Plot.dot(dsep, {x: "T", y: "Y", r: 2, fill: condB ? "#b9c1d0" : "#14213d", fillOpacity: condB ? 0.4 : 0.5}),
-    condB ? Plot.dot(dsep.filter(d => d.sel), {x: "T", y: "Y", r: 3, fill: "#c8742b"}) : null,
-    Plot.linearRegressionY(condB ? dsep.filter(d => d.sel) : dsep, {x: "T", y: "Y", stroke: condB ? "#c8742b" : "#14213d", strokeWidth: 3, ci: 0})
-  ]
-})
-```
-:::
-::: {.column width="42%"}
-```{ojs}
-{
-  const r = rows => {
-    const n = rows.length, mt = d3.mean(rows, d => d.T), my = d3.mean(rows, d => d.Y);
-    let sty = 0, stt = 0, syy = 0;
-    for (const d of rows) { sty += (d.T - mt) * (d.Y - my); stt += (d.T - mt) ** 2; syy += (d.Y - my) ** 2; }
-    return sty / Math.sqrt(stt * syy);
-  };
-  const all = r(dsep), sel = r(dsep.filter(d => d.sel));
-  const kind = estructura.split(" ")[0], v = {Chain: "M", Fork: "X", Collider: "C"}[kind];
-  const msg = {
-    Chain: condB ? "Holding the mediator M fixed <b>blocks</b> the path: the correlation vanishes. Conditioning on a mediator hides a real effect."
-                 : "T affects Y through M, so they are correlated — and this association is causal. Now condition on M.",
-    Fork: condB ? "Holding the confounder X fixed <b>blocks</b> the back door: the spurious correlation vanishes."
-                : "X drives both T and Y, so they are correlated even though T has no effect on Y. Now condition on X.",
-    Collider: condB ? "Holding the collider C fixed <b>opens</b> the path: a strong correlation appears out of nothing."
-                    : "T and Y both cause C but not each other: no correlation. Now condition on C."
-  }[kind];
-  return html`<div class="readout">
-    corr(T, Y), all data: <b>${all.toFixed(2)}</b><br>
-    corr(T, Y) among units with ${v} ≈ 0: <b>${condB ? sel.toFixed(2) : "tick the box"}</b><br><br>
-    ${msg}
-  </div>`;
-}
-```
-
-[Orange points: units whose middle variable is close to 0 — holding it (nearly) fixed is what "conditioning" means.]{.small}
-
-```r
-library(dagitty)
-g <- dagitty("dag { T -> C <- Y }")
-dseparated(g, "T", "Y", list())   # TRUE: blocked at C
-dseparated(g, "T", "Y", "C")      # FALSE: C opens it
-```
-:::
-::::
-
-::: {.notes}
-Suggested sequence: start on Chain — the cloud is tilted (T really affects Y through M); tick the box and the orange slice is flat, because holding M fixed blocks the effect. Switch to Fork: tilted again, but now the association is pure confounding; conditioning on X removes it, which is what we want. Finally Collider: a round cloud with no correlation; condition on C and the orange slice becomes a tilted band — the Berkson effect again. The orange slice approximates conditioning: we keep only units whose middle variable lies in a narrow band around zero. The dagitty lines give the collider verdicts from the graph alone, without any data.
+Run the rule once by hand before the widgets do it for us. Step 1: list every path from T to Y, ignoring arrow directions; there are four, because Z and W each connect to only one end. Step 2: for each path, find the middle variables and classify each as chain, fork or collider. Step 3: apply the rule for each S. With S empty, three paths are open: the two causal ones (good) and the back door through X (bad); the collider path is blocked on its own. With S = {X}, the back door closes and the causal paths stay open: this is the adjustment we want, and it previews the backdoor criterion. With S = {X, C}, conditioning on the collider opens T → C ← Y, a non-causal path that was blocked, so the estimate would be biased again. The descendant intuition: a descendant of a collider carries information about the collider, like a noisy copy; conditioning on it is a weaker version of conditioning on the collider itself, so it opens the path too (often less strongly). Point back to the votes on the five-columns slide: this table already settles severity (adjust) and came back (don't). Blood pressure, gene and doctor on call wait for the backdoor criterion. The path explorer, after the adjust-or-not quiz, lets students click through these sets and more graphs.
 :::
 
 ## The backdoor criterion
@@ -3981,7 +4004,7 @@ A set $S$ of observed variables satisfies the backdoor criterion for $(T, Y)$ if
 :::
 
 ::: {.block .intuition data-title="In plain words"}
-**Close every back door into $T$, and never condition on anything $T$ causes.** Rule (ii) removes the non-causal association; rule (i) keeps mediators and downstream colliders out of the adjustment set.
+**Close every back door into $T$, and never condition on anything $T$ causes.** Rule (ii) removes the non-causal association; rule (i) keeps mediators and downstream colliders out of the adjustment set. In d-separation terms: delete the arrows *out of* $T$; then $S$ must d-separate $T$ and $Y$.
 :::
 
 ::: {.block .example data-title="Running example: kidney stones"}
@@ -3995,8 +4018,9 @@ The only backdoor path is $T \leftarrow X \to Y$. Conditioning on stone size $X$
 ## The backdoor adjustment formula
 
 ::: {.block .theorem data-title="Theorem 9 (Backdoor adjustment)"}
-If $S = \{X\}$ satisfies the backdoor criterion for $(T, Y)$ and $P(t \mid x) > 0$ wherever $P(x) > 0$ (positivity), then
-$$P(y \mid \operatorname{do}(t)) = \sum_x P(y \mid t, x)\, P(x).$$
+If a set $X$ of measured variables satisfies the backdoor criterion for $(T, Y)$ (Definition 8 with $S = X$) and $P(t \mid x) > 0$ wherever $P(x) > 0$ (positivity), then
+$$P(y \mid \operatorname{do}(t)) = \sum_x P(y \mid t, x)\, P(x),$$
+summing over every combination of values $x$ of the variables in $X$. This is also called the **g-formula** (Robins, 1986).
 :::
 
 ::: {.block .intuition data-title="In plain words"}
@@ -4019,6 +4043,7 @@ Callback to the opening hospital example: "were they already sicker?" is exactly
 | **Mediator** $M$ | $T \to M \to Y$ | ✗ no | blocks part of the effect you want (overadjustment) |
 | **Collider** $C$ | $T \to C \leftarrow Y$ | ✗ no | opens a spurious path (collider bias) |
 | **Pre-treatment collider** $C$ | $T \leftarrow U_1 \to C \leftarrow U_2 \to Y$ | ✗ no | *M-bias* (named for the M the graph makes with $U_1, U_2$ drawn on top, not for a mediator): adjusting for $C$ opens the path |
+| **Cause of $Y$ only** $W$ | $T \to Y \leftarrow W$ | optional, usually yes | no bias; explains outcome noise, so it shrinks the standard error |
 | **Cause of $T$ only** $Z$ | $Z \to T \to Y$ | no need | adds variance; if some $U$ still confounds, it usually makes that bias **larger**: fixing $Z$ removes the clean part of $T$'s variation |
 :::
 
@@ -4026,11 +4051,11 @@ Callback to the opening hospital example: "were they already sicker?" is exactly
 - **Collider:** analyzing only patients who came back for follow-up, when treatment and recovery both affect who comes back.
 
 ::: {.block .alert data-title="A tempting rule that is wrong"}
-"Adjust for everything measured before treatment" fails under M-bias. **The graph decides**, not the timing (Cinelli, Forney & Pearl, 2022).
+Timing rules things **out**: never adjust for anything $T$ causes. It does not rule everything **in**: "adjust for everything measured before treatment" fails under M-bias (usually only a little). **The graph decides** (Cinelli, Forney & Pearl, 2022).
 :::
 
 ::: {.notes}
-Walk the rows with the backdoor criterion in hand. Confounder: the classic good control — it sits on a back door. Mediator and collider: both are descendants of T, so rule (i) already forbids them. Pre-treatment collider: C is a collider of two unmeasured causes; the path T ← U1 → C ← U2 → Y is blocked as long as you leave C alone, and adjusting for C opens it. "M-bias" refers to the shape of the drawn graph, not to the mediator M. In practice M-bias is often small, and if C is also a confounder there is a genuine trade-off. Cause of T only (like the doctor on call): no back door runs through it, so it is not needed; adjusting for it removes useful variation in T and, if any unmeasured confounding remains, amplifies that bias.
+Walk the rows with the backdoor criterion in hand. Confounder: the classic good control — it sits on a back door. Mediator and collider: both are descendants of T, so rule (i) already forbids them. Pre-treatment collider: C is a collider of two unmeasured causes; the path T ← U1 → C ← U2 → Y is blocked as long as you leave C alone, and adjusting for C opens it. "M-bias" refers to the shape of the drawn graph, not to the mediator M. In practice M-bias is often small, and if C is also a confounder there is a genuine trade-off. Cause of Y only (like the gene): no back door runs through it, so adjusting adds no bias, and because it explains part of Y's noise it usually tightens the estimate. Cause of T only (like the doctor on call): no back door runs through it, so it is not needed; adjusting for it removes useful variation in T and, if any unmeasured confounding remains, amplifies that bias.
 :::
 
 ## Check your understanding: adjust or not? {.smaller}
@@ -4080,7 +4105,7 @@ Walk the rows with the backdoor criterion in hand. Confounder: the classic good 
 ```
 :::
 ::: {.column width="50%"}
-You want the **total effect** of a new drug $T$ on recovery $Y$ — its effect through all paths, including the one via $M$. For each variable: must you adjust for it, must you *not*, or is it optional?
+**Back to the five columns.** You want the **total effect** of the drug $T$ on recovery $Y$ — through all paths, including the one via $M$. For each variable: must you adjust, must you *not*, or is it optional? Compare with your vote.
 
 ```{ojs}
 grOpts = ["Must adjust", "Must not adjust", "Optional"]
@@ -4114,7 +4139,7 @@ viewof grQZ = Inputs.radio(grOpts, {label: "Z · doctor on call", value: null})
 ::::
 
 ::: {.notes}
-Give students a minute before anyone clicks. Answers: X must be adjusted (confounder); M and C must not (mediator, collider — both are descendants of T, so the backdoor criterion's rule (i) already rules them out); W and Z are optional, but for opposite reasons in practice. W explains outcome variation, so adjusting for it typically shrinks the standard error. Z only moves T; adjusting for it throws away useful variation in treatment, inflating the variance, and if there is any unmeasured confounding it amplifies that bias. Z behaves like an instrument — it comes back in the designs section.
+This closes the loop opened by the five-columns slide: ask who changed their vote, and why. Give students a minute before anyone clicks. Answers: X must be adjusted (confounder); M and C must not (mediator, collider — both are descendants of T, so the backdoor criterion's rule (i) already rules them out); W and Z are optional, but for opposite reasons in practice. W explains outcome variation, so adjusting for it typically shrinks the standard error. Z only moves T; adjusting for it throws away useful variation in treatment, inflating the variance, and if there is any unmeasured confounding it amplifies that bias. Z behaves like an instrument — it comes back in the designs section.
 :::
 
 ## Path explorer: run d-separation yourself {.smaller data-menu-title="Path explorer"}
@@ -4142,7 +4167,7 @@ grPeGraphs = ({
     pos: {X: [300, 50], T: [110, 210], M: [300, 210], Y: [490, 210], U: [300, 370]},
     cap: {X: "observed", U: "unmeasured", M: "mediator"},
     edges: [["X","T"],["X","Y"],["U","T"],["U","Y"],["T","M"],["M","Y"]], latent: ["U"],
-    note: "The graph from the 3-D scene a few slides on: U is never measured. Can any S meet the backdoor criterion?"}
+    note: "The graph of the 3-D scene on the next slide: U is never measured. Can any S meet the backdoor criterion?"}
 })
 viewof grPe = {
   const root = document.createElement("div"); root.className = "gr-pe";
@@ -4281,7 +4306,38 @@ grPeLab = v => ({U1: "U₁", U2: "U₂"})[v] ?? v
 ::::
 
 ::: {.notes}
-This widget runs d-separation exactly as defined on the d-separation slide: it lists every path between T and Y in the graph with directions ignored, classifies each middle variable as chain, fork or collider, and applies the rule for the current S. Each path shows the rule that decides it. Two verdicts sit on top. "d-separated given S" asks whether all paths are blocked, which is what independence of T and Y given S needs; when T has an effect, the causal paths stay open, so the answer is no, and that is fine. "Backdoor criterion" (stated formally on 'The backdoor criterion', a few slides back) asks the question we actually need for adjustment: is every back door into T blocked, and does S avoid everything T causes? Suggested tour. Quiz graph: S = {X} meets the criterion; adding C opens T → C ← Y and puts a descendant of T in S; swapping C for M blocks part of the effect. M-bias: with S empty the only path is blocked at the collider C, so the naive comparison is fine; "adjust for every pre-treatment variable" puts C in S, and the path through the two unmeasured U's opens. Timing does not decide, the graph does. Collider plus descendant: D is a noisy copy of C, and conditioning on D opens T → C ← Y just as conditioning on C would. Hidden U + mediator (the graph of the 3-D scene a few slides on): the back door through the unmeasured U can never be blocked, so no S works; that is why the deck later turns to the frontdoor route and to designs for unmeasured confounding.
+This widget runs d-separation exactly as defined on the d-separation slide: it lists every path between T and Y in the graph with directions ignored, classifies each middle variable as chain, fork or collider, and applies the rule for the current S. Each path shows the rule that decides it. Two verdicts sit on top. "d-separated given S" asks whether all paths are blocked, which is what independence of T and Y given S needs; when T has an effect, the causal paths stay open, so the answer is no, and that is fine. "Backdoor criterion" (stated formally on 'The backdoor criterion', a few slides back) asks the question we actually need for adjustment: is every back door into T blocked, and does S avoid everything T causes? Suggested tour. Quiz graph: S = {X} meets the criterion; adding C opens T → C ← Y and puts a descendant of T in S; swapping C for M blocks part of the effect. M-bias: with S empty the only path is blocked at the collider C, so the naive comparison is fine; "adjust for every pre-treatment variable" puts C in S, and the path through the two unmeasured U's opens. Timing does not decide, the graph does. Collider plus descendant: D is a noisy copy of C, and conditioning on D opens T → C ← Y just as conditioning on C would. Hidden U + mediator (the graph of the 3-D scene on the next slide): the back door through the unmeasured U can never be blocked, so no S works; that is why the deck later turns to the frontdoor route and to designs for unmeasured confounding.
+:::
+
+## Back doors in 3D {data-menu-title="Back doors in 3D"}
+
+::: {.three-stage data-three="dag" data-prevent-swipe="" style="height: 450px"}
+:::
+
+[Two back doors ($T \leftarrow X \to Y$ and $T \leftarrow U \to Y$) and one causal path through the mediator $M$. **Adjust for X** closes one back door; $U$ is unmeasured, so the other stays open. **do(T)** deletes both. **Adjust for M** would block the effect itself.]{.small .muted}
+
+::: {.notes}
+Drive this live; it pulls the whole section together. Start with everything open: two orange back doors and the green causal path through M. Click "Adjust for X": the X back door goes gray, but the U back door stays orange — you cannot adjust for what you did not measure, so no backdoor set exists here. Reset and click "do(T)": both back doors vanish because nothing points into T any more; this is why experiments are the gold standard. Then "Adjust for M": the green path is blocked — overadjustment. With everything open, the status box says no backdoor adjustment identifies the effect. This is the graph of the path explorer's "Hidden U + mediator" example, now in 3D. Clicking T, X or M toggles the same switches as the buttons. The next slide asks the natural question: what now?
+:::
+
+## When no back door can be closed {data-menu-title="No adjustment set: what now?"}
+
+If an unmeasured $U$ sits on a back door, **no column of the data can close it**: no regression, weighting or matching on $X$ will remove the bias. Three ways forward:
+
+::: {.compact}
+| Route | The idea | Where |
+|:--|:--|:--|
+| **Find a mechanism** | $T$ acts on $Y$ only through a measured mediator $M$ that $U$ does not touch: chain $T \to M$ and $M \to Y$ | frontdoor, next (optional) |
+| **Find a design** | something other than $U$ moved $T$: a lottery, a cutoff, a policy change. Compare along it | Section 5: DiD, IV, RDD, synthetic control |
+| **Bound the damage** | how strong would $U$ have to be to explain the effect away? | Section 5: E-value, negative controls |
+:::
+
+::: {.block .example data-title="Kidney stones"}
+If the doctors also acted on an unrecorded frailty that affects success, the graph gains $T \leftarrow U \to Y$, and **no column of the Charig table could rescue the +5.4 pp**. The honest move then is the third route: report the estimate with how strong such a $U$ would need to be.
+:::
+
+::: {.notes}
+This slide closes the core path of the section. Everything so far assumed that the back doors run through measured variables. When one runs through U, adjustment is finished, and the rest of the course is largely about what to do instead. The frontdoor route is elegant but rare (optional slides next). Designs are the workhorse of applied economics and policy (Section 5). Sensitivity analysis is what you do when you have neither (also Section 5, and the kidney-stone conclusion in Section 7 uses it). Ask: for the kidney stones, which route is open to us? Not a design (the doctors chose freely), not a frontdoor (no mediator that frailty leaves alone): only the third.
 :::
 
 ## The frontdoor criterion: the idea {.deeper}
@@ -4338,18 +4394,7 @@ Here $t'$ is a summation index running over all treatment values, kept apart fro
 [**Honest caveat:** these conditions are strong, and doubtful for real smoking data. Frontdoor designs are rare in practice; the idea matters more than the formula.]{.small}
 
 ::: {.notes}
-Optional slide. Read the formula from the inside out: the inner sum is the effect of setting tar to m (step 2, a backdoor adjustment for T); the outer sum weights it by how likely each tar level is when we set smoking to t (step 1). The 3D graph on the next slide satisfies these conditions too: there, X is observed and U is not, and M carries the whole effect of T. That is why the frontdoor route via M can identify the effect in the 3D graph even though no backdoor adjustment does (the status box itself only says no backdoor set works).
-:::
-
-## Graph surgery in 3D {data-menu-title="DAG 3D"}
-
-::: {.three-stage data-three="dag" data-prevent-swipe="" style="height: 450px"}
-:::
-
-[Two back doors ($T \leftarrow X \to Y$ and $T \leftarrow U \to Y$) and one causal path through the mediator $M$. **Adjust for X** closes one back door; $U$ is unmeasured, so the other stays open. **do(T)** deletes both. **Adjust for M** would block the effect itself. Clicking a node does the same as its button.]{.small .muted}
-
-::: {.notes}
-Drive this live; it pulls the whole section together. Start with everything open: two orange back doors and the green causal path through M. Click "Adjust for X": the X back door goes gray, but the U back door stays orange — you cannot adjust for what you did not measure, so no backdoor set exists here. Reset and click "do(T)": both back doors vanish because nothing points into T any more; this is why experiments are the gold standard. Then "Adjust for M": the green path is blocked — overadjustment. With everything open, the status box says no backdoor adjustment identifies the effect; if you covered the optional frontdoor slides, point out that the route via M still can. Clicking T, X or M toggles the same switches as the buttons. The next slide asks software to confirm all of this.
+Optional slide. Read the formula from the inside out: the inner sum is the effect of setting tar to m (step 2, a backdoor adjustment for T); the outer sum weights it by how likely each tar level is when we set smoking to t (step 1). The 3D graph (*Back doors in 3D*, before the frontdoor slides) satisfies these conditions too: there, X is observed and U is not, and M carries the whole effect of T. That is why the frontdoor route via M can identify the effect in the 3D graph even though no backdoor adjustment does (the status box itself only says no backdoor set works).
 :::
 
 ## In code: identification from the DAG {.deeper}
@@ -4380,7 +4425,7 @@ from dowhy import CausalModel
 
 g = nx.DiGraph([("X", "T"), ("X", "Y"), ("U", "T"), ("U", "Y"), ("T", "M"), ("M", "Y")])
 model = CausalModel(data=df, treatment="T", outcome="Y", graph=g)
-# U is not a column of df, so DoWhy treats it as unobserved
+# df: a DataFrame with columns X, T, M, Y. U is not a column, so DoWhy treats it as unobserved
 estimand = model.identify_effect()        # no backdoor set; finds another route via M (frontdoor, optional slides)
 print(estimand)
 est = model.estimate_effect(estimand, method_name="frontdoor.two_stage_regression")
@@ -4395,23 +4440,22 @@ The dagitty output reproduces what we argued by hand: no backdoor set exists for
 
 ## do-calculus {.smaller .deeper}
 
-Backdoor and frontdoor are special cases. The general engine is three rules. As everywhere in the deck, $T$ is what we intervene on and $Y$ the outcome; $Z$ and $W$ stand for **any** other sets of variables. $G_{\overline{T}}$ is the graph with arrows *into* $T$ deleted (graph surgery); $G_{\underline{Z}}$ deletes arrows *out of* $Z$.
+Backdoor and frontdoor are special cases. The general engine is three rules, written with placeholder sets: $A$ is a set we have already intervened on, $B$ the set the rule acts on, $D$ a set we condition on, $Y$ the outcome. $G_{\overline{A}}$ is the graph with arrows *into* $A$ deleted (graph surgery); $G_{\underline{B}}$ deletes arrows *out of* $B$.
 
-1. **Ignore an observation:** $P(y \mid \operatorname{do}(t), z, w) = P(y \mid \operatorname{do}(t), w)$ if $Y$ and $Z$ are d-separated by $\{T, W\}$ in $G_{\overline{T}}$.<br>[After intervening on $T$, observing $Z$ adds no information about $Y$ once $T$ and $W$ are known.]{.muted}
-2. **Swap an action for an observation:** $P(y \mid \operatorname{do}(t), \operatorname{do}(z), w) = P(y \mid \operatorname{do}(t), z, w)$ if $Y$ and $Z$ are d-separated by $\{T, W\}$ in $G_{\overline{T}\underline{Z}}$.<br>[Setting $Z$ equals seeing $Z$ when no back door from $Z$ to $Y$ is open.]{.muted}
-3. **Ignore an action:** $P(y \mid \operatorname{do}(t), \operatorname{do}(z), w) = P(y \mid \operatorname{do}(t), w)$ if $Y$ and $Z$ are d-separated by $\{T, W\}$ in $G_{\overline{T}\,\overline{Z(W)}}$, where $Z(W)$ are the $Z$-nodes that are not ancestors of any $W$-node in $G_{\overline{T}}$.<br>[Setting $Z$ is irrelevant when, with $T$ already set, $Z$ has no causal path left to $Y$.]{.muted}
+1. **Ignore an observation:** $P(y \mid \operatorname{do}(a), b, d) = P(y \mid \operatorname{do}(a), d)$ if $Y$ and $B$ are d-separated by $A \cup D$ in $G_{\overline{A}}$.<br>[After intervening on $A$, observing $B$ adds no information about $Y$ once $A$ and $D$ are known.]{.muted}
+2. **Swap an action for an observation:** $P(y \mid \operatorname{do}(a), \operatorname{do}(b), d) = P(y \mid \operatorname{do}(a), b, d)$ if $Y$ and $B$ are d-separated by $A \cup D$ in $G_{\overline{A}\underline{B}}$.<br>[Setting $B$ equals seeing $B$ when no back door from $B$ to $Y$ is open.]{.muted}
+3. **Ignore an action:** $P(y \mid \operatorname{do}(a), \operatorname{do}(b), d) = P(y \mid \operatorname{do}(a), d)$ if $Y$ and $B$ are d-separated by $A \cup D$ in $G_{\overline{A}\,\overline{B(D)}}$, where $B(D)$ are the $B$-nodes that are not ancestors of any $D$-node in $G_{\overline{A}}$.<br>[Setting $B$ is irrelevant when, with $A$ already set, $B$ has no causal path left to $Y$.]{.muted}
 
 ::: {.block .theorem data-title="Theorem 10 (Completeness: Shpitser–Pearl; Huang–Valtorta, 2006)"}
 A causal effect is identifiable from the distribution of the observed variables and the graph $G$ **if and only if** it can be rewritten without any $\operatorname{do}(\cdot)$ using these three rules (plus the ordinary rules of probability).
 :::
 
-::: {.block .intuition data-title="What the rules buy"}
-The goal is to transform an expression with $\operatorname{do}$ into one with only ordinary conditional probabilities. If the rules cannot do it, **no method can** without extra assumptions. **The backdoor formula, derived:**
-$P(y \mid \operatorname{do}(t)) = \sum_x P(y \mid \operatorname{do}(t), x)\,P(x \mid \operatorname{do}(t)) = \sum_x P(y \mid t, x)\,P(x)$, where $P(y \mid \operatorname{do}(t), x)$ is $Y$'s law under the intervention among units with $X = x$. In the rules, leave the $\operatorname{do}(t)$ slot empty and let $Z$ be the treatment. **First factor:** rule 2 with $W = X$; its condition is the backdoor criterion. **Second:** rule 3 with $W$ empty; the treatment does not cause $X$.
+::: {.block .intuition data-title="What the rules buy: the backdoor formula, derived"}
+If the rules cannot remove every $\operatorname{do}$, **no method can** without extra assumptions. Backdoor: $P(y \mid \operatorname{do}(t)) = \sum_x P(y \mid \operatorname{do}(t), x)\,P(x \mid \operatorname{do}(t))$ by total probability. **First factor:** rule 2 with $A$ empty, $B = \{T\}$, $D = X$ gives $P(y \mid t, x)$ if $X$ d-separates $Y$ and $T$ in $G_{\underline{T}}$: that *is* the backdoor criterion. **Second:** rule 3 with $A$, $D$ empty gives $P(x)$, because $T$ does not cause $X$.
 :::
 
 ::: {.notes}
-Optional slide: skip it on a first pass. Each rule says when you may delete or convert a term, and each condition is a d-separation check in a modified graph. The completeness result is what makes do-calculus powerful: it is not one trick among many, it is the full answer to "can this effect be identified from observational data and this graph?" The rules are written with T as the intervened variable, as in the rest of the deck; Z and W are placeholders for any other sets of variables. Software (dagitty, DoWhy) runs the ID algorithm, which applies the rules for you.
+Optional slide: skip it on a first pass. Each rule says when you may delete or convert a term, and each condition is a d-separation check in a modified graph. The completeness result is what makes do-calculus powerful: it is not one trick among many, it is the full answer to "can this effect be identified from observational data and this graph?" The rules use placeholder sets A, B, D rather than T, Z, W, because in the backdoor derivation the treatment itself plays the role of B, and Z and W already name the doctor on call and the gene. Software (dagitty, DoWhy) runs the ID algorithm, which applies the rules for you.
 :::
 
 ## Counterfactuals in an SCM {.smaller .deeper}
@@ -4644,16 +4688,11 @@ So far **we** drew the graph, from knowledge. **Causal discovery** runs d-separa
 ```
 :::
 ::: {.column width="50%"}
-::: {.block data-title="Markov equivalence (Verma & Pearl, 1990)"}
-Graphs with the same d-separations are **Markov equivalent**: independence tests cannot separate them. They share the **skeleton** (which pairs are joined) and the **v-structures**: colliders $A \to B \leftarrow C$ whose two parents are not joined.
+::: {.block .intuition data-title="The one thing data can see: colliders"}
+Chains and forks leave the **same fingerprint** (dependent, then independent given $B$), so no amount of data tells them apart. A collider leaves the **opposite** one. So data can orient arrows **into colliders**, and little else.
 :::
 
-Independence tests reveal this class, and no more, if:
-
-- **faithfulness**: no two paths cancel exactly;
-- **no hidden common causes** of the measured variables.
-
-Drawn as a **CPDAG** (completed partially directed acyclic graph): arrows where all agree, lines where they differ.
+Graphs with the same fingerprints are **Markov equivalent** (Verma & Pearl, 1990): same **skeleton** (which pairs are joined) and same colliders. Data reveal this class, and no more, if no two paths cancel exactly (*faithfulness*) and no hidden variable causes two measured ones.
 :::
 ::::
 
@@ -4661,13 +4700,15 @@ Drawn as a **CPDAG** (completed partially directed acyclic graph): arrows where 
 Orient what the data leave open, and veto the impossible, with knowledge: **time order** (stone size comes before treatment), **forbidden arrows** (nothing in the study can change age), the design.
 :::
 
-[**Your turn:** talent, looks, fame (*Collider bias*): which graph would data find? **Kidney stones:** in the population every pair is dependent, so nothing can be oriented. In our sample it is worse: the treatment–success gap has $p = 0.13$; a 5 % test treats "not rejected" as "independent", so a discovery algorithm (PC, next) reports *treatment → size ← success*: impossible.]{.small}
+[**Your turn:** talent, looks, fame (*Collider bias*): which row is it, and which arrows would data find? **Kidney stones:** every pair is dependent, so data alone cannot orient a single arrow. Ours came from medicine and time order.]{.small}
 
 ::: {.notes}
-This slide is on the core path: the rest of the section assumed the graph was given, and students always ask where it comes from. Answer: mostly from knowledge, but data can narrow the options, and that is what causal discovery does. It is a genuinely different activity from everything else in the deck: instead of estimating an effect given a graph, it proposes the graph. The engine is d-separation used in reverse. Walk the four rows. In both chains and in the fork, A and C are dependent (the path through B is open) and become independent once you condition on B (the middle of a chain or fork blocks the path). Three different causal stories, one pattern of independences: they are Markov equivalent, and no amount of data from this system can tell them apart. The collider is the exception: A and C are independent (the path is blocked at B), and conditioning on B makes them dependent. That different fingerprint is why colliders, called v-structures when the two parents are not joined, are what data can detect. Verma and Pearl (1990) proved that two DAGs are Markov equivalent exactly when they have the same skeleton and the same v-structures. Two assumptions make the step from data to graph: faithfulness (if two variables are independent in the data, it is because the graph says so, not because two paths happen to cancel, like a drug that raises blood pressure through one route and lowers it by exactly as much through another) and no hidden common causes. Under them, data identify the equivalence class, drawn as a CPDAG. Ask the room: in the talent, looks and fame example of the collider-bias slide, which row is it? The collider: talent and looks are independent, dependent among the famous, so data alone would find the arrows into fame. Then the kidney stones, twice. In the population every pair of the three variables is dependent, the skeleton is complete, there is no v-structure, so all six orderings of the three variables fit equally well: the arrows we drew came from medicine and time order, not from the table. And in the actual sample it is worse. Treatment and success differ by only 4.6 points overall (A 78.0 %, B 82.6 %), and with 350 patients per arm a test of their independence gives p = 0.13 (likelihood-ratio test; 0.18 within stone sizes). At the usual 5 % level the PC algorithm of the next slide therefore deletes the treatment–success edge, sees stone size between two "independent" variables, and orients treatment → size ← success: treatment and success causing stone size. Nobody would believe that, because size is settled before treatment; that is the alert box in action: discovery output is a set of hypotheses to defend or reject with knowledge; time order and forbidden edges often orient what the data leave open.
+This slide is on the core path: the rest of the section assumed the graph was given, and students always ask where it comes from. Answer: mostly from knowledge, but data can narrow the options, and that is what causal discovery does. It is a genuinely different activity from everything else in the deck: instead of estimating an effect given a graph, it proposes the graph. The engine is d-separation used in reverse. Walk the four rows. In both chains and in the fork, A and C are dependent (the path through B is open) and become independent once you condition on B (the middle of a chain or fork blocks the path). Three different causal stories, one pattern of independences: they are Markov equivalent, and no amount of data from this system can tell them apart. The collider is the exception: A and C are independent (the path is blocked at B), and conditioning on B makes them dependent. That different fingerprint is why colliders, called v-structures when the two parents are not joined, are what data can detect. Verma and Pearl (1990) proved that two DAGs are Markov equivalent exactly when they have the same skeleton and the same v-structures. Two assumptions make the step from data to graph: faithfulness (if two variables are independent in the data, it is because the graph says so, not because two paths happen to cancel, like a drug that raises blood pressure through one route and lowers it by exactly as much through another) and no hidden common causes. Under them, data identify the equivalence class, drawn as a CPDAG. Ask the room: in the talent, looks and fame example of the collider-bias slide, which row is it? The collider: talent and looks are independent, dependent among the famous, so data alone would find the arrows into fame. Then the kidney stones. In the population every pair of the three variables is dependent, the skeleton is complete, there is no v-structure, so all six orderings of the three variables fit equally well: the arrows we drew came from medicine and time order, not from the table. (The optional PC slide adds a warning: in the actual sample it is worse. Treatment and success differ by only 4.6 points overall (A 78.0 %, B 82.6 %), and with 350 patients per arm a test of their independence gives p = 0.13 (likelihood-ratio test; 0.18 within stone sizes). At the usual 5 % level the PC algorithm of the next slide therefore deletes the treatment–success edge, sees stone size between two "independent" variables, and orients treatment → size ← success: treatment and success causing stone size. Nobody would believe that, because size is settled before treatment; that is the alert box in action: discovery output is a set of hypotheses to defend or reject with knowledge; time order and forbidden edges often orient what the data leave open.)
 :::
 
 ## The PC algorithm, live {.smaller .deeper data-menu-title="PC algorithm: live"}
+
+PC returns the equivalence class as a **CPDAG**: arrows where every equivalent graph agrees, plain lines where they differ. **Kidney stones, a warning:** the treatment–success gap has $p = 0.13$; a 5 % test treats "not rejected" as "independent", so PC would report *treatment → size ← success*, which is impossible.
 
 **Predict first:** with $n = 50$, which true edge will PC lose first? Then set $n = 1000$ and $\alpha = 0.20$: what kind of mistake appears?
 
@@ -5016,17 +5057,17 @@ Optional slide. Two ideas. First, a way around Markov equivalence: the left widg
 ## Recap: Causal graphs {.recap}
 
 - A **DAG** writes down your causal story; **missing arrows are the strong assumptions**.
-- $\operatorname{do}(T = t)$ is **graph surgery**: delete arrows into $T$. Seeing weights by $P(x \mid t)$, doing by $P(x)$.
-- **Chains, forks** carry association until you condition on the middle; **colliders** block it until you do.
+- $\operatorname{do}(T = t)$ is **graph surgery**: delete arrows into $T$. Seeing weights by $P(x \mid t)$, doing by $P(x)$. $Y(t)$ is $Y$ in the $\operatorname{do}(T{=}t)$ world.
+- **Chains, forks** carry association until you condition on the middle; **colliders** block it until you do. Keeping only survivors, patients or responders is conditioning on a collider.
 - **Backdoor criterion:** block every back door into $T$, adjust for nothing $T$ causes (kidney stones: adjust for stone size → A beats B by 5.4 pp).
 - **One formula, many names:** standardization = backdoor adjustment = g‑formula; g‑computation and IPW (Section 4) *estimate* it.
-- **Causal discovery** learns a graph from independence tests, but only up to an equivalence class. *Optional:* **mediation** splits an effect into direct + indirect parts.
+- **No adjustment set** (an unmeasured $U$ on a back door)? Find a design or bound the damage (Section 5). **Causal discovery** proposes graphs, only up to an equivalence class.
 
-[**Test yourself:** name a pre-treatment variable you must *not* adjust for.]{.small}
+[**Test yourself:** of the five columns (severity, doctor on call, gene, blood pressure, came back), which would you now put in the regression? And name a *pre-treatment* variable you must not adjust for.]{.small}
 
 <details class="answer"><summary>Show the answer</summary>
 
-A **pre-treatment collider** of two unobserved causes (M-bias: $T \leftarrow U_1 \to C \leftarrow U_2 \to Y$). The path is blocked at $C$; adjusting for $C$ opens it. A cause of $T$ only (the doctor on call) is also better left out, though it adds no bias unless there is unmeasured confounding.
+Severity, yes; gene, optional and usually yes; doctor on call, better left out; blood pressure and came back, never (the drug changes both). A **pre-treatment collider** of two unobserved causes (M-bias: $T \leftarrow U_1 \to C \leftarrow U_2 \to Y$). The path is blocked at $C$; adjusting for $C$ opens it. A cause of $T$ only (the doctor on call) is also better left out, though it adds no bias unless there is unmeasured confounding.
 
 </details>
 
