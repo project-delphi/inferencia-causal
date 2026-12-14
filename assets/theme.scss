@@ -505,7 +505,7 @@ $presentation-h2-font-size: 1.45em;
 .reveal .intro-no { grid-column: 1; text-align: center; color: $muted; font-weight: 600; font-size: 0.85em; line-height: 1.1; }
 .reveal .intro-head { color: $muted; font-size: 0.85em; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
 /* "Every method in this deck, on one map": the fdMm mind map (OJS). Fill = school, size = core or optional */
-.reveal .fd-mm svg.fd-mm-map { display: block; width: 100%; height: auto; font-family: "Source Sans 3", sans-serif; }
+.reveal .fd-mm svg.fd-mm-map { display: block; width: 100%; height: auto; overflow: visible; font-family: "Source Sans 3", sans-serif; }
 .reveal .fd-mm-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.8em; }
 .reveal .fd-mm-bar .es-btns { margin: 0; align-items: center; }
 .reveal .fd-mm-bar .es-head { margin: 0 0.2em 0 0; }

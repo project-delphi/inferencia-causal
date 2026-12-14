@@ -248,7 +248,8 @@ viewof fdMm = {
   // Filter pills double as the colour legend
   const sw = (school, r = 7) => `<svg width="${2 * r + 4}" height="${2 * r + 4}" aria-hidden="true" style="vertical-align:-0.15em"><circle cx="${r + 2}" cy="${r + 2}" r="${r}" fill="${FILL[school]}" stroke="${school === "I" ? "#14213d" : "#fff"}" stroke-width="${school === "I" ? 2 : 1.5}"/></svg>`;
   const pills = [["all", "All"], ["C", `${sw("C")} Classical`], ["B", `${sw("B")} Bayesian`], ["I", `${sw("I")} Either school`], ["core", "Core path"]]
-    .map(([id, lab]) => { const b = html`<button type="button" class="es-btn">${lab}</button>`; b.onclick = () => set({f: id, sel: null}); b.dataset.f = id; return b; });
+    .map(([id, lab]) => { const b = html`<button type="button" class="es-btn">${lab}</button>`; b.onclick = () => set({f: id, sel: null}); b.dataset.f = id;
+      b.onkeydown = e => { if (e.key === " " || e.key === "Enter") e.stopPropagation(); }; return b; });  // keep Space from turning the slide
   const root = html`<div class="fd-mm">
     <div class="fd-mm-bar"><div class="es-btns"><span class="es-head">Show:</span>${pills}</div>
     <div class="fd-mm-key">colour = classical or Bayesian, as taught here · ${sw("C", 9)} core path · ${sw("C", 5)}° optional</div></div>
