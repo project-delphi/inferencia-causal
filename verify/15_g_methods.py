@@ -619,8 +619,8 @@ MACS = {"crude": (3.55, 2.95, 4.27), "baseline": (2.32, 1.92, 2.81), "msm": (0.7
 for k, (est, lo, hi) in MACS.items():
     ck.close(f"{T1} MACS {k}: CI symmetric on the log scale around {est}", math.sqrt(lo * hi), est, 0.01)
 quoted(T1, "2,178 men seen every 6 months", s1)
-quoted(T1, "crude **3.6** · adjusted for baseline **2.3** · usual regression adjusted for current CD4 **0.4** · IPW weighting (a g-method, below) **0.7**", s1)
-quoted(T1, "0.7: MSM by IPW (CI 0.6–1.0)", s1)
+quoted(T1, "the usual regression, holding current CD4 fixed, **0.4**; IPW weighting, a g-method (optional slides), **0.7**", s1)
+quoted(T1, "0.7: weighted (IPW) model, 95 % CI 0.6–1.0", s1)
 ck.true(f"{T1} rounding: 3.55 -> 3.6, 2.32 -> 2.3, 0.74 -> 0.7, 0.57-0.96 -> 0.6-1.0",
         (f"{3.55 + 1e-9:.1f}", f"{2.32:.1f}", f"{0.74:.1f}", f"{0.57:.1f}", f"{0.96:.1f}")
         == ("3.6", "2.3", "0.7", "0.6", "1.0"))
