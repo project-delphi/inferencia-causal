@@ -14,6 +14,7 @@ comment. As of this review no number in this part is wrong; text-only findings (
 conditions) are noted in comments next to the related checks and cannot be tested numerically.
 """
 import itertools
+import os
 import math
 
 import numpy as np
@@ -22,6 +23,7 @@ from scipy import stats
 from deckjs import Checker, expit, mulberry32, randn
 
 C = Checker("01 Foundations + Potential Outcomes (index.en.qmd, title to end of Section 2)")
+DECK = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "index.en.qmd"), encoding="utf-8").read()
 PP = 100.0  # proportions -> percentage points
 
 # ---------------------------------------------------------------------------------------------
@@ -373,6 +375,36 @@ C.true(f"{S}: k=-1 bias negative, naive understates", sel_res(-1, False)[2] < 0)
 nv, att, b = sel_res(1, True)
 C.true(f"{S}: coin -> bias vanishes (|bias| < 0.01, bar shows 0.00)", abs(b) < 0.01, f"bias {b:.4f}")
 rng_k = np.round(np.arange(-2, 2.0001, 0.05), 2)
+# Readout poSelMsg: without the coin each unit draws x, eta, eps in the same order whatever k is, so one
+# stream gives the seeded result at every slider value (checked against sel_res at k = +-1 below).
+_rng = mulberry32(42)
+_xs = np.array([[randn(_rng) for _ in range(3)] for _ in range(20000)])
+def sel_vec(k):
+    x, eta, eps = _xs[:, 0], _xs[:, 1], _xs[:, 2]
+    t = k * x + eta > 0
+    y0 = x + eps
+    return (y0[t] + 1).mean() - y0[~t].mean(), y0[t].mean() - y0[~t].mean()
+for kk in (-1, 1):
+    C.close(f"{S}: vectorized stream matches the seeded port at k={kk}", sel_vec(kk)[1], sel_res(kk, False)[2], 1e-9)
+def sel_msg(k, coin):
+    nv, b = sel_vec(k)
+    if coin: return "coin"
+    if abs(k) < 0.025: return "zero"
+    if b > 0: return "over"
+    return "under-harmful" if nv < -0.005 else "under"
+_msgs = {k: sel_msg(k, False) for k in rng_k}
+C.true(f"{S} readout: 'healthier ... overstates' exactly when k > 0, 'sicker ... understates' when k < 0",
+       all((m == "over") == (k > 0.025) and m.startswith("under") == (k < -0.025) for k, m in _msgs.items()))
+C.true(f"{S} readout: at k = 0 the bias is under 0.05, so 'naive ≈ effect' holds", abs(sel_vec(0.0)[1]) < 0.05)
+C.true(f"{S} readout: the coin message's 'bias about 0' holds", abs(sel_res(1, True)[2]) < 0.01)
+_harm = sorted(k for k, m in _msgs.items() if m == "under-harmful")
+C.true(f"{S} readout: 'looks harmful' appears from about k = -0.85 down (naive < 0), not at k = -0.5",
+       _harm and max(_harm) <= -0.75 and _msgs[-0.5] == "under" and _msgs[-1.0] == "under-harmful", str(_harm[-3:]))
+C.true(f"{S}: slide says 'Predict first' and no longer gives the sign away",
+       "**Predict first:** at $k = 1$ the healthy get treated" in DECK and "bias **positive**, the naive difference overstates" not in DECK)
+C.true(f"{S}: slider starts at k = 0, so the default readout is the k = 0 message, not the answer to the prediction",
+       'viewof kSel = Inputs.range([-2, 2], {value: 0,' in DECK and sel_msg(0.0, False) == "zero")
+C.close(f"{S} notes: default k = 0 gives naive about 1.0", round(1 + sel_vec(0.0)[1], 1), 1.0, 1e-9)
 C.true(f"{S}: all bars inside the x-axis domain [-2, 3] over the slider range",
        all(-2 < min(1 + sel_bias_exact(k), sel_bias_exact(k)) and 1 + sel_bias_exact(k) < 3 for k in rng_k))
 
@@ -514,6 +546,12 @@ C.true(f"{S}: ... but fail for Y(1) (1/3 vs 1)",
        np.isclose(Y1[lg & tr].mean(), 1 / 3) and Y1[lg & ~tr].mean() == 1)
 C.close(f"{S} (notes): large: naive 1/3 = effect on A's patients 5-7", tau8[lg & tr].mean(), 1 / 3, 1e-12)
 C.close(f"{S} (notes): small: naive 0 = effect on patient 4 (1) + bias (-1)", tau8[sm & tr].mean() - 1, 0, 1e-12)
+C.true(f"{S}: example bullets now check both halves (small Y(0), large Y(1)) on the slide",
+       "**Small stones, $Y(0)$:**" in DECK and "**Large stones, $Y(1)$:** A's patients 5–7 average $\\tfrac13$; B's patient 8 has 1." in DECK)
+C.true(f"{S}: table puts Y(1) before Y(0), like every other 8-patient table",
+       "| Patient | Stone | Got | $Y_i(1)$ | $Y_i(0)$ |" in DECK and "| Patient | Stone | Got | $Y_i(0)$ | $Y_i(1)$ |" not in DECK)
+_rows = [(1, 1), (1, 1), (1, 1), (1, 0), (1, 0), (0, 0), (0, 0), (1, 0)]
+C.true(f"{S}: table rows match the 8-patient Y(1), Y(0)", _rows == list(zip(Y1.tolist(), Y0.tolist())))
 
 # --- Positivity / Identification ------------------------------------------------------------
 S = "Positivity"

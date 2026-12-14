@@ -421,6 +421,7 @@ r_all = np.corrcoef(berk[:, 0], berk[:, 1])[0, 1]
 r_fam = np.corrcoef(berk[fam, 0], berk[fam, 1])[0, 1]
 c.close(f"{S}: corr(talent, looks), everyone (seeded readout)", round(r_all, 2), 0.01, 1e-9)
 c.close(f"{S}: corr(talent, looks), famous only (seeded readout, n={fam.sum()})", round(r_fam, 2), -0.56, 1e-9)
+c.true(f"{S}: toggled readout says 'Negative' and the famous-only corr is negative", r_fam < 0)
 # Population value: with S = T + L ~ N(0,2), corr among S > 1.5 is (v-2)/(v+2), v = Var(S | S > 1.5).
 
 a_ = 1.5 / math.sqrt(2)
@@ -428,6 +429,11 @@ lam = norm.pdf(a_) / norm.sf(a_)
 v_ = 2 * (1 + a_ * lam - lam ** 2)
 c.close(f"{S}: population corr among the famous (analytic; seeded draw is in its 4 % tail)",
         r_fam, (v_ - 2) / (v_ + 2), 0.15)
+c.true(f"{S} notes: 132 famous", int(fam.sum()) == 132, str(fam.sum()))
+c.close(f"{S} notes: population corr among the famous about -0.68", round((v_ - 2) / (v_ + 2), 2), -0.68, 1e-9)
+c.true(f"{S} notes: 'this seed's draw is on the mild side' (|seeded| < |population|)", abs(r_fam) < abs((v_ - 2) / (v_ + 2)))
+c.true(f"{S}: notes, not the slide, carry the readout numbers 0.01 and -0.56",
+       "corr 0.01 for everyone, −0.56 among the 132 famous" in deck_text)
 c.true(f"{S}: notes 'navy line through everyone is flat' (|slope| < 0.05)",
        abs(np.polyfit(berk[:, 0], berk[:, 1], 1)[0]) < 0.05)
 
@@ -451,6 +457,9 @@ def death_rate(o, h=None):
 rr_all, rr_hd = death_rate(1) / death_rate(0), death_rate(1, 1) / death_rate(0, 1)
 c.true(f"{S}: obesity harmful for everyone, yet RR < 1 among heart patients (collider stratification)",
        rr_all > 1 and rr_hd < 1, f"RR all {rr_all:.2f}, RR | heart disease {rr_hd:.2f}")
+# U must not cause obesity (else it is a confounder, not part of the collider story): no 'diet history' in U
+c.true(f"{S}: U's examples do not cause weight ('diet history' gone; diet named as a confounder)",
+       "diet history" not in deck_text and "(diet would be a confounder instead)" in deck_text)
 
 
 # ---------------------------------------------------------------------------

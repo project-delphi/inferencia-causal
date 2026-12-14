@@ -238,7 +238,7 @@ ate = 100 * sum(px[x] * (p1[x] - p0[x]) for x in px)
 att = 100 * sum(pxa[x] * (p1[x] - p0[x]) for x in px)
 C.close(f"{EST}] standardization ATE (pp)", ate, 5.4, 0.05)
 C.close(f"{EST}] ATT, the target of matching (pp)", att, 4.8, 0.05)
-has(f"{EST}]", s_est, "**+5.4 pp**", "+4.8", "**the default**")
+has(f"{EST}]", s_est, "**+5.4 pp**", "+4.8", "**a sensible default**", "both models wrong, biased too")
 has(f"{EST} · notes]", s_est, "from 740 to 2,369 dollars", "+5.1 pp against +5.4")
 C.true(f"{EST} · notes] the LaLonde lessons slide says the same 740 to 2,369",
        "moves regression from $740 to $2,369" in slide("What LaLonde teaches"))
