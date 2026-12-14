@@ -718,4 +718,42 @@ C.true("[In code: IPW and AIPW · notes] ... but not when the outcome model is w
 C.true("[In code: IPW and AIPW · notes] notes state the condition for the plug-in AIPW SE",
        "which is fine asymptotically for AIPW." not in DECK)
 
+# ---------------------------------------------------------------------------
+# "Two models, two ways to fail", the regression catch box and the ATT weights box (core path)
+# ---------------------------------------------------------------------------
+cells = {("A", "s"): (81, 87), ("A", "l"): (192, 263), ("B", "s"): (234, 270), ("B", "l"): (55, 80)}
+n_x = {"s": 357, "l": 343}
+mu = {k: v[0] / v[1] for k, v in cells.items()}
+e_x = {x: cells[("A", x)][1] / n_x[x] for x in "sl"}
+ate = sum(n_x[x] / 700 * (mu[("A", x)] - mu[("B", x)]) for x in "sl")
+# g-computation with mu-hat ignoring stone size: each arm's overall rate for everyone
+g_wrong = 273 / 350 - 289 / 350
+# Horvitz-Thompson IPW with e-hat = 0.5 for everyone
+ipw_wrong = sum(2 * cells[("A", x)][0] for x in "sl") / 700 - sum(2 * cells[("B", x)][0] for x in "sl") / 700
+# IPW with the right e-hat
+ipw_right = sum(cells[("A", x)][0] / e_x[x] for x in "sl") / 700 - sum(cells[("B", x)][0] / (1 - e_x[x]) for x in "sl") / 700
+TM = "[Two models, two ways to fail]"
+C.close(f"{TM} g-computation, mu-hat ignores stone size (pp)", 100 * g_wrong, -4.6, 0.05)
+C.close(f"{TM} IPW, e-hat = 0.5 for everyone (pp)", 100 * ipw_wrong, -4.6, 0.05)
+C.close(f"{TM} both with the right model (pp)", 100 * ate, 5.4, 0.05)
+C.close(f"{TM} IPW with the right e-hat equals standardization", ipw_right, ate, 1e-12)
+C.true(f"{TM} table on the slide", "| g-computation | $\\hat\\mu_t$, here **ignoring** stone size | +5.4 pp | **−4.6 pp** |" in DECK
+       and "| IPW | $\\hat e$, here **0.5 for everyone** | +5.4 pp | **−4.6 pp** |" in DECK)
+# Regression catch: 98 % of large stones get A
+tau = {x: mu[("A", x)] - mu[("B", x)] for x in "sl"}
+def beta(es, el):
+    w = {"s": 0.51 * es * (1 - es), "l": 0.49 * el * (1 - el)}
+    return (w["s"] * tau["s"] + w["l"] * tau["l"]) / (w["s"] + w["l"])
+C.close("[Regression adjustment · catch box] 98 % of large stones on A: beta_T (pp)", 100 * beta(e_x["s"], 0.98), 6.2, 0.05)
+C.true("[Regression adjustment · catch box] quotes 5.38 vs 5.37 and 6.2", "(5.38 vs 5.37 pp)" in DECK and "would be **6.2** pp, not 5.4" in DECK)
+# ATT weights
+odds = {x: e_x[x] / (1 - e_x[x]) for x in "sl"}
+C.close("[Remedies · ATT box] B-small odds weight", odds["s"], 0.32, 0.005)
+C.close("[Remedies · ATT box] B-large odds weight", odds["l"], 3.29, 0.005)
+C.close("[Remedies · ATT box] reweighted B small count", 270 * odds["s"], 87, 1e-9)
+C.close("[Remedies · ATT box] reweighted B large count", 80 * odds["l"], 263, 1e-9)
+att = sum(cells[("A", x)][1] / 350 * tau[x] for x in "sl")
+C.close("[Remedies · ATT box] ATT (pp)", 100 * att, 4.8, 0.05)
+
+
 C.done()
