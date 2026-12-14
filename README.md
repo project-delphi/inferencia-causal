@@ -32,8 +32,10 @@ Every method in the deck answers that question. Each one is one stage of the sam
 
 Before Section 1, the deck states its objective, gives a course outline (the question each section answers and the
 data it uses), introduces the four real datasets side by side (what the treatment is, what is measured, what was
-recorded before treatment) and draws a **"Which method when?"** map: randomize if you can; otherwise adjust for
-recorded common causes, use a natural experiment, or fall back on bounds, with examples from the deck for each branch.
+recorded before treatment), draws every method in the deck as a clickable **mind map** (seven families, each named by
+the problem it solves; colour for classical, Bayesian or either school; size for core or optional), and then a
+**"Which method when?"** map: randomize if you can; otherwise adjust for recorded common causes, use a natural
+experiment, or fall back on bounds, with examples from the deck for each branch.
 
 | Section | What you learn |
 |:--|:--|

@@ -145,18 +145,18 @@ Walk down the middle column: these seven questions are the course. Sections 2 an
 [Each term (estimand, identification…) is defined when it first appears. Every section title shows this strip with its stages highlighted; when you feel lost, come back here.]{.small .muted}
 
 ::: {.notes}
-This is the map of the whole course. The key idea is that stages 2 and 3 come before any statistics. Stage 3, identification, is the uniquely causal step: it asks whether, under stated assumptions, the quantity we want can be written in terms of things we can observe. Only then does estimation (stage 4) begin, and that part looks like ordinary statistics. The kidney-stone column previews the running example, which is introduced properly three slides from now. The next slide names the four real datasets; the one after, the method map, is this pipeline seen from stage 3: which assumption you can defend decides which method you use. A common student mistake is to jump straight to stage 4: run a regression, read off a coefficient, and call it an effect.
+This is the map of the whole course. The key idea is that stages 2 and 3 come before any statistics. Stage 3, identification, is the uniquely causal step: it asks whether, under stated assumptions, the quantity we want can be written in terms of things we can observe. Only then does estimation (stage 4) begin, and that part looks like ordinary statistics. The kidney-stone column previews the running example, which is introduced properly four slides from now. The next slide names the four real datasets. Then come two maps of the methods: a mind map of every method by family and school, and the decision map, which is this pipeline seen from stage 3: which assumption you can defend decides which method you use. A common student mistake is to jump straight to stage 4: run a regression, read off a coefficient, and call it an effect.
 :::
 
 ## The data in this deck {#datasets .smaller data-menu-title="The datasets"}
 
-Four real datasets carry the deck; the method map on the next slide refers to them. For each, ask three questions: what is the **treatment** (we will call it $T$), what **outcome** do we measure ($Y$), and what was **recorded before** treatment ($X$)?
+Four real datasets carry the deck; the decision map two slides on uses three of them. For each, ask three questions: what is the **treatment** (we will call it $T$), what **outcome** do we measure ($Y$), and what was **recorded before** treatment ($X$)?
 
 ::: {.intro-data}
 | | 1 · Kidney stones | 2 · Berkeley admissions | 3 · NSW job training | 4 · NHEFS smokers |
 |:--|:--|:--|:--|:--|
 | **Source** | Charig et al. (1986), *BMJ* | Bickel, Hammel & O'Connell (1975) | LaLonde (1986); Dehejia & Wahba (1999) | Hernán & Robins, *What If* (2020) |
-| **Rows** | 700 patients | 4,526 applicants to the six largest graduate departments, fall 1973 | 445 men in a lottery for places (185 won, 260 lost); plus 2,490 men who never applied, from a national survey (the Panel Study of Income Dynamics, PSID): can adjustment recover the lottery's answer? | 1,629 smokers aged 25–74 in a US national health survey, weighed in 1971–75; 1,566 weighed again in 1982 |
+| **Rows** | 700 patients | 4,526 applicants to the six largest graduate departments, fall 1973 | 445 men in a lottery for places (185 won, 260 lost); plus 2,490 men who never applied, from a national survey (PSID), put in place of the 260 to test whether adjusting for $X$ recovers the lottery's answer | 1,629 smokers aged 25–74 in a US national health survey, weighed in 1971–75; 1,566 weighed again in 1982 |
 | **Treatment $T$** | open surgery (A) or keyhole surgery (B), chosen by doctors | the applicant's gender (nobody can assign it: see Section 1) | a place in the program: a guaranteed job for 9 to 18 months | quitting smoking by 1982 |
 | **Outcome $Y$** | **success**: three months later, the stone gone or only fragments under 2 mm (millimetres) left | **admitted** or not | **earnings in 1978**, in 1982 dollars (adjusted for inflation) | **weight change**, 1971 to 1982, in kg |
 | **Recorded before $T$** | stone size: under 2 cm, or 2 cm and over | nothing: department is chosen *after* gender | age, schooling, race, marriage, degree, earnings in 1974 and 1975 | sex, race, age, education, cigarettes a day, years smoked, exercise, activity, 1971 weight |
@@ -170,6 +170,238 @@ Four real datasets carry the deck; the method map on the next slide refers to th
 Introduce the four datasets by name now, so students recognize them when they return. Each column answers the same questions, and those questions are the habit to build: who are the rows, what is the treatment, what exactly is measured, and what was recorded before the treatment was decided. Point out that the "treatment" is not always a medical treatment: for Berkeley it is the applicant's gender, which nobody can assign, and Section 1 discusses what that means. Point out too that the outcome definitions are specific: in the kidney-stone study, "success" meant that three months after treatment the stone had gone or only fragments smaller than 2 mm remained (Charig et al. 1986, abstract), which is a different 2 than the 2 cm used to split stone size.
 
 Where the data come from. Kidney stones: 700 of the study's 1,052 patients, the 350 treated by open surgery and the 350 by percutaneous nephrolithotomy (the other 352 had shock-wave lithotripsy, 24 of them combined with percutaneous nephrolithotomy; we leave them out). Berkeley: R's built-in UCBAdmissions table, the six largest departments. NSW: the Dehejia and Wahba subsample of LaLonde's men, with the PSID-1 comparison group from the Panel Study of Income Dynamics; the 260 men the lottery turned away give the experimental benchmark, and the PSID men stand in for them to test whether adjustment can recover it. With a lottery, the effect on the men who took part and the average effect over the lottery's men are the same thing. NHEFS: the subset of the NHANES I Epidemiologic Follow-up Study that Hernán and Robins use in chapters 12 to 17 of What If. Sources and versions are in data/README.md. The last row of the table says where each dataset appears: the kidney stones in every part, Berkeley in Foundations and in the optional mediation slides of Section 3, LaLonde's data at the end of Classical estimation, NHEFS in the take-home exercises. Many live slides use simulated data instead, and that is a feature: because we wrote the simulation, we know the right answer and can watch a method miss it.
+:::
+
+## Every method in this deck, on one map {#methods-mindmap .smaller data-menu-title="Methods mind map"}
+
+```{ojs}
+viewof fdMm = {
+  const D = fdMmData, W = 1160, H = 436, cx = W / 2, cy = H / 2, R0 = 44;
+  const S = 25, G = 11, LX = 212, HX = 378, BW = 172, BH = 44;   // leaf spacing, family gap, leaf / hub x, hub box
+  const FILL = {C: "#1f5f8b", B: "#c8742b", I: "#fff"}, SCHOOL = {C: "classical", B: "Bayesian", I: "either school"};
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, at, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in at) e.setAttribute(k, at[k]);
+    if (parent) parent.append(e);
+    return e;
+  };
+  const link = d3.linkHorizontal();
+  // Layout: families stacked down each side, their methods in a column further out; a hub sits level with its methods
+  const fams = D.families.map(f => ({...f, ms: D.methods.filter(m => m.fam === f.id).map(m => ({...m}))}));
+  for (const side of ["L", "R"]) {
+    const fs = fams.filter(f => f.side === side), sx = side === "L" ? -1 : 1;
+    const n = d3.sum(fs, f => f.ms.length);
+    let y = cy - ((n - 1) * S + (fs.length - 1) * G) / 2;
+    for (const f of fs) {
+      for (const m of f.ms) { m.x = cx + sx * (cx - LX); m.y = y; m.sx = sx; m.r = m.core ? 10 : 6; y += S; }
+      y += G;
+      Object.assign(f, {sx, x: cx + sx * (cx - HX), y: d3.mean(f.ms, m => m.y)});
+    }
+  }
+  const ms = fams.flatMap(f => f.ms), byId = new Map(ms.map(m => [m.id, m]));
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, class: "fd-mm-map", role: "group",
+    "aria-label": `Mind map of the deck's ${ms.length} methods. Centre: the effect of T on Y. ${fams.length} family boxes, each with the problem it solves, branch into methods. Blue nodes are classical, orange Bayesian, hollow work with either school; large nodes are on the core path, small ones on optional slides.`});
+  const gE = el("g", {}, svg), gX = el("g", {}, svg), gN = el("g", {}, svg);
+  const button = (g, label, fn) => {
+    g.setAttribute("tabindex", 0); g.setAttribute("role", "button"); g.setAttribute("aria-label", label);
+    g.addEventListener("click", fn);
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); fn(); } });
+  };
+  // Edges: centre → family, family → method
+  for (const f of fams) {
+    f.edge = el("path", {d: link({source: [cx + f.sx * R0, cy], target: [f.x - f.sx * BW / 2, f.y]}),
+      fill: "none", stroke: "#14213d", "stroke-width": 3, class: "fd-mm-fade"}, gE);
+    for (const m of f.ms) m.edge = el("path", {d: link({source: [f.x + f.sx * BW / 2, f.y], target: [m.x, m.y]}),
+      fill: "none", stroke: "#9aa3b5", "stroke-width": 1.6, class: "fd-mm-fade"}, gE);
+  }
+  // Centre
+  const gc = el("g", {class: "fd-mm-node"}, gN);
+  el("circle", {cx, cy, r: R0, fill: "#14213d"}, gc);
+  const t1 = el("text", {x: cx, y: cy - 4, "text-anchor": "middle", fill: "#fff", "font-size": 17, "font-weight": 700}, gc);
+  t1.textContent = "Effect of";
+  const t2 = el("text", {x: cx, y: cy + 17, "text-anchor": "middle", fill: "#f3c99b", "font-size": 19, "font-style": "italic", "font-family": "Georgia, serif"}, gc);
+  t2.textContent = "T on Y";
+  button(gc, "Centre: the effect of T on Y. Clears the selection.", () => set({sel: null, f: "all"}));
+  // Family hubs
+  for (const f of fams) {
+    const g = f.g = el("g", {class: "fd-mm-node fd-mm-fade"}, gN);
+    f.box = el("rect", {x: f.x - BW / 2, y: f.y - BH / 2, width: BW, height: BH, rx: 8, fill: "#14213d", stroke: "#14213d", "stroke-width": 0}, g);
+    const a = el("text", {x: f.x, y: f.y - 4, "text-anchor": "middle", fill: "#fff", "font-size": 15.5, "font-weight": 700}, g);
+    a.textContent = f.name;
+    const b = el("text", {x: f.x, y: f.y + 14, "text-anchor": "middle", fill: "#f3c99b", "font-size": 12.5, "font-style": "italic"}, g);
+    b.textContent = f.problem;
+    button(g, `Family: ${f.name}. The problem: ${f.problem}`, () => set({f: "all", sel: root.value.sel === "fam:" + f.id ? null : "fam:" + f.id}));
+  }
+  // Methods: fill = school, size = core or optional
+  for (const m of ms) {
+    const g = m.g = el("g", {class: "fd-mm-node fd-mm-fade"}, gN);
+    el("rect", {x: m.sx < 0 ? m.x - 205 : m.x - 14, y: m.y - S / 2, width: 219, height: S, fill: "transparent"}, g);
+    m.ring = el("circle", {cx: m.x, cy: m.y, r: m.r + 5, fill: "none", stroke: "#14213d", "stroke-width": 2.5, visibility: "hidden"}, g);
+    el("circle", {cx: m.x, cy: m.y, r: m.r, fill: FILL[m.school], stroke: m.school === "I" ? "#14213d" : "#fff",
+      "stroke-width": m.school === "I" ? (m.core ? 2.5 : 2) : 1.5}, g);
+    m.text = el("text", {x: m.x + m.sx * (m.r + 9), y: m.y + 5, "text-anchor": m.sx < 0 ? "end" : "start",
+      fill: m.core ? "#14213d" : "#5b6478", "font-size": m.core ? 15 : 13.5}, g);
+    m.text.textContent = m.label + (m.core ? "" : "°");
+    button(g, `${m.label}: ${SCHOOL[m.school]}, ${m.core ? "core path" : "optional"}`, () => set({f: "all", sel: root.value.sel === m.id ? null : m.id}));
+  }
+  // Filter pills double as the colour legend
+  const sw = (school, r = 7) => `<svg width="${2 * r + 4}" height="${2 * r + 4}" aria-hidden="true" style="vertical-align:-0.15em"><circle cx="${r + 2}" cy="${r + 2}" r="${r}" fill="${FILL[school]}" stroke="${school === "I" ? "#14213d" : "#fff"}" stroke-width="${school === "I" ? 2 : 1.5}"/></svg>`;
+  const pills = [["all", "All"], ["C", `${sw("C")} Classical`], ["B", `${sw("B")} Bayesian`], ["I", `${sw("I")} Either school`], ["core", "Core path"]]
+    .map(([id, lab]) => { const b = html`<button type="button" class="es-btn">${lab}</button>`; b.onclick = () => set({f: id, sel: null}); b.dataset.f = id; return b; });
+  const root = html`<div class="fd-mm">
+    <div class="fd-mm-bar"><div class="es-btns"><span class="es-head">Show:</span>${pills}</div>
+    <div class="fd-mm-key">colour = classical or Bayesian, as taught here · ${sw("C", 9)} core path · ${sw("C", 5)}° optional</div></div>
+    ${svg}</div>`;
+  function set(patch) {
+    root.value = {...root.value, ...patch};
+    draw();
+    root.dispatchEvent(new Event("input", {bubbles: true}));
+  }
+  function draw() {
+    const {f, sel} = root.value;
+    const show = m => f === "all" || (f === "core" ? m.core : m.school === f);
+    const selF = sel && sel.startsWith("fam:") ? sel.slice(4) : null, selM = selF ? null : sel;
+    const rel = D.links.filter(l => l.includes(selM));
+    const near = new Set([selM, ...rel.flatMap(l => l.slice(0, 2))]);
+    pills.forEach(b => { b.classList.toggle("on", b.dataset.f === f); b.setAttribute("aria-pressed", b.dataset.f === f); });
+    for (const m of ms) {
+      let op = show(m) ? 1 : 0.15;
+      if ((selF && m.fam !== selF) || (selM && !near.has(m.id))) op = Math.min(op, 0.3);
+      m.g.style.opacity = m.edge.style.opacity = op;
+      m.ring.setAttribute("visibility", m.id === selM ? "visible" : "hidden");
+      m.text.setAttribute("font-weight", m.id === selM ? 700 : 400);
+    }
+    for (const fm of fams) {
+      const lit = selF ? fm.id === selF : selM ? fm.ms.some(m => near.has(m.id)) : fm.ms.some(show);
+      fm.g.style.opacity = fm.edge.style.opacity = lit ? 1 : 0.3;
+      fm.box.setAttribute("stroke-width", fm.id === selF ? 4 : 0);
+      fm.box.setAttribute("stroke", "#c8742b");
+    }
+    gX.replaceChildren();
+    for (const [a, b] of rel) {
+      const p = byId.get(a), q = byId.get(b), same = p.sx === q.sx;
+      const kx = same ? p.x - p.sx * 90 : cx, ky = (p.y + q.y) / 2;
+      el("path", {d: `M${p.x},${p.y} Q${kx},${ky} ${q.x},${q.y}`, fill: "none", stroke: "#a95c16", "stroke-width": 2.2, "stroke-dasharray": "6 4"}, gX);
+    }
+  }
+  root.value = {f: "all", sel: null};
+  draw();
+  return root;
+}
+```
+
+```{ojs}
+{
+  const D = fdMmData, {f, sel} = fdMm;
+  const SCHOOL = {C: "classical", B: "Bayesian", I: "either school"};
+  const SEC = ["foundations", "potential-outcomes", "causal-graphs", "classical-estimation", "designs", "bayesian", "synthesis"];
+  const secs = ns => { const u = [...new Set(ns)].sort(); const a = u.map(n => `<a href="#${SEC[n - 1]}">${n}</a>`);
+    return (u.length > 1 ? "Sections " + a.slice(0, -1).join(", ") + " and " + a.at(-1) : "Section " + a[0]); };
+  const fam = id => D.families.find(x => x.id === id), lab = id => D.methods.find(m => m.id === id).label;
+  const count = (xs, s) => xs.filter(m => m.school === s).length;
+  const famsWith = s => D.families.filter(x => D.methods.some(m => m.fam === x.id && m.school === s));
+  const N = D.methods.length, F = D.families.length;
+  let msg;
+  if (sel && sel.startsWith("fam:")) {
+    const x = fam(sel.slice(4)), xs = D.methods.filter(m => m.fam === x.id);
+    const mix = ["C", "B", "I"].filter(s => count(xs, s)).map(s => `${count(xs, s)} ${SCHOOL[s]}`).join(", ");
+    msg = `<b>${x.name}</b> · <i>${x.problem}</i> · ${x.text}<br>${xs.length} methods (${mix}) · ${secs(xs.map(m => m.sec))} · click the box again, or the centre, to clear`;
+  } else if (sel) {
+    const m = D.methods.find(m => m.id === sel);
+    const rel = D.links.filter(l => l.includes(sel)), why = [...new Set(rel.map(l => l[2]))];
+    const links = why.map(w => rel.filter(l => l[2] === w).map(l => `<b>${lab(l[0] === sel ? l[1] : l[0])}</b>`).join(", ") + `: ${w}`);
+    msg = `<b>${m.label}</b> · <span class="fd-mm-tag fd-mm-${m.school}">${SCHOOL[m.school]}</span> · ${m.core ? "core path" : "optional°"} · ${secs([m.sec])}, “${m.slide}”<br>${m.does} <b>Needs:</b> ${m.needs}` +
+      (links.length ? `<br><span class="fd-mm-rel">Linked: ${links.join("; ")}.</span>` : "");
+  } else if (f === "all") {
+    msg = `<b>${N} methods in ${F} families</b>, each labelled with the question it handles: ${count(D.methods, "C")} classical (frequentist), ${count(D.methods, "B")} Bayesian, ${count(D.methods, "I")} for either school. Names are labels for now.<br><b>Predict first:</b> doctors chose mostly by stone size, which also affects success: a <i>common cause</i> of <i>T</i> and <i>Y</i>. It was recorded. Which family computes the effect? Would a Bayesian analysis sit in another family? Press <b>Bayesian</b>, then click any method or family.`;
+  } else if (f === "core") {
+    const k = D.methods.filter(m => m.core).length;
+    msg = `<b>${k} methods on the core path</b> (big nodes). The ${N - k} small ones, marked °, are on optional slides: skip them on a first pass. Click a method or family for details.`;
+  } else {
+    const k = count(D.methods, f), fs = famsWith(f);
+    const own = D.families.filter(x => D.methods.filter(m => m.fam === x.id).every(m => m.school === f));
+    msg = f === "C"
+      ? `<b>${k} classical (frequentist) methods</b>, in ${fs.length} of the ${F} families. The data are random: uncertainty is how much the estimate would move in another sample (confidence intervals, p-values). Click a method or family for details.`
+      : f === "B"
+      ? `<b>${k} Bayesian methods</b>, spread over ${fs.length} of the ${F} families` + (own.length ? `; ${own.map(x => x.name).join(", ")} is Bayesian throughout.` : `, with no family of their own. A family is set by the question you face: how <i>T</i> was assigned, what to adjust for, how wrong you could be, who benefits. Classical or Bayesian is a later choice: how to estimate the answer and state its uncertainty. A Bayesian effect gets a posterior distribution, so you can say how probable it is that the treatment helps (Section 6).`)
+      : `<b>${k} identification and design tools</b>, for either school, in ${fs.length} of the ${F} families: they say which comparison answers the question, what it needs, or how wrong it could be. None needs a probability model of its own, so classical and Bayesian analysts use them alike. Click a method or family for details.`;
+  }
+  return html`<div class="readout fd-mm-readout">${msg}</div>`;
+}
+```
+
+```{ojs}
+//| output: false
+// The map's content. 18_opening.py parses this JSON: each method's slide must exist, in section "sec", with .deeper
+// exactly when "core" is false; school B exactly when the slide is in Section 6. "links" are drawn on selection.
+fdMmData = ({
+"families": [
+  {"id": "exp", "side": "L", "name": "Experiments", "problem": "a coin chose who got T", "text": "The coin makes the groups alike, up to chance, so the simplest comparison is the right one; what is left is noise."},
+  {"id": "graph", "side": "L", "name": "Causal graphs", "problem": "what to adjust for?", "text": "Draw what causes what. The graph, not the dataset, decides which variables to adjust for and which to leave alone."},
+  {"id": "adj", "side": "L", "name": "Adjustment", "problem": "all common causes measured", "text": "Compare like with like on the measured <i>X</i>, three ways: model the outcome, model who gets treated, or both."},
+  {"id": "gm", "side": "L", "name": "Treatment in time", "problem": "when T starts, or changes", "text": "Start follow-up when the treatment decision is made, as a trial would; when treatment and its common causes change visit by visit and push on each other, use the g-methods."},
+  {"id": "nat", "side": "R", "name": "Natural experiments", "problem": "an unmeasured common cause", "text": "A rule, a policy or chance made a fair comparison. Each design trades its own assumption for a narrower question."},
+  {"id": "sens", "side": "R", "name": "Stress tests", "problem": "how wrong could we be?", "text": "How strong would a hidden common cause have to be? How much does the prior matter? Does the model fit the data?"},
+  {"id": "het", "side": "R", "name": "Beyond the average", "problem": "who benefits? what to do?", "text": "The effect for each kind of patient, the effect in another population, and what to decide."}
+],
+"methods": [
+  {"id": "dim", "fam": "exp", "label": "Difference in means", "school": "C", "core": true, "sec": 2, "slide": "Analyzing a randomized experiment", "does": "Compare the average outcome of the two groups.", "needs": "a coin that decided who got T, and people who took what they were assigned."},
+  {"id": "fisher", "fam": "exp", "label": "Fisher test, Lin adjustment", "school": "C", "core": false, "sec": 2, "slide": "Two refinements: Fisher's test and Lin's adjustment", "does": "An exact test of “no effect for anyone”, and covariates that shrink the standard error.", "needs": "randomization, nothing more."},
+  {"id": "power", "fam": "exp", "label": "Power, CUPED, no peeking", "school": "C", "core": false, "sec": 2, "slide": "Before you randomize: power, and buying precision", "does": "Plan how many units you need, borrow precision from data collected before the experiment, and don't stop at the first significant look.", "needs": "randomization, and a plan fixed in advance."},
+  {"id": "backdoor", "fam": "graph", "label": "Backdoor criterion", "school": "I", "core": true, "sec": 3, "slide": "The backdoor criterion", "does": "Reads off the graph which variables to adjust for, and which to leave alone.", "needs": "a graph that is right."},
+  {"id": "frontdoor", "fam": "graph", "label": "Frontdoor criterion", "school": "I", "core": false, "sec": 3, "slide": "The frontdoor criterion: the idea", "does": "Recovers the effect through a mediator, even when a confounder of <i>T</i> and <i>Y</i> was never measured.", "needs": "a mediator that carries all of <i>T</i>'s effect, with nothing unmeasured confounding <i>T</i> → mediator, or mediator → <i>Y</i> given <i>T</i>."},
+  {"id": "mediation", "fam": "graph", "label": "Direct and indirect effects", "school": "I", "core": false, "sec": 3, "slide": "Direct and indirect effects: Berkeley's real question", "does": "Splits an effect into the part that runs through a mediator and the rest: Berkeley's real question.", "needs": "no unmeasured common cause of the mediator and <i>Y</i>, nor of <i>T</i> with either."},
+  {"id": "discovery", "fam": "graph", "label": "Discovery (PC algorithm)", "school": "C", "core": true, "sec": 3, "slide": "Where do graphs come from? Learning structure from data", "does": "Proposes graphs that fit the independences in the data, using significance tests.", "needs": "reliable tests, no hidden common causes; a start, never a substitute for knowledge."},
+  {"id": "gcomp", "fam": "adj", "label": "Regression, g-computation", "school": "C", "core": true, "sec": 4, "slide": "g-computation: fill in the missing column", "does": "Model the outcome in each group, predict everyone's outcome under both treatments, and average the difference.", "needs": "a good model of the average <i>Y</i> given <i>T</i> and <i>X</i>."},
+  {"id": "bgcomp", "fam": "adj", "label": "Bayesian g-computation", "school": "B", "core": true, "sec": 6, "slide": "Bayesian g-computation", "does": "The same outcome model with priors; each posterior draw fills in the missing outcomes, so their uncertainty is kept.", "needs": "the outcome model and a defensible prior."},
+  {"id": "bart", "fam": "adj", "label": "BART", "school": "B", "core": false, "sec": 6, "slide": "Nonparametric outcome models: BART", "does": "A flexible Bayesian outcome model built from many small trees.", "needs": "overlap: like any outcome model, it extrapolates where one group has no data."},
+  {"id": "matching", "fam": "adj", "label": "Matching", "school": "C", "core": true, "sec": 4, "slide": "Matching: find each treated unit a twin", "does": "Find each treated unit an untreated twin with similar <i>X</i>, then compare the pairs.", "needs": "close matches on <i>X</i>; units without a twin are dropped."},
+  {"id": "ipw", "fam": "adj", "label": "Weighting (IPW)", "school": "C", "core": true, "sec": 4, "slide": "IPW by hand: the kidney stones", "does": "Weight each unit by one over its chance of the treatment it got, so the two arms look alike.", "needs": "a good model of the chance of treatment given <i>X</i>, never near 0 or 1."},
+  {"id": "aipw", "fam": "adj", "label": "Doubly robust (AIPW)", "school": "C", "core": true, "sec": 4, "slide": "Doubly robust estimation (AIPW): the idea", "does": "An outcome model (as in regression) plus a model of who gets treated (as in weighting); right if either is.", "needs": "either model, plus overlap (both treatments at every <i>X</i>)."},
+  {"id": "dml", "fam": "adj", "label": "Double ML, TMLE", "school": "C", "core": false, "sec": 4, "slide": "Double/debiased machine learning", "does": "AIPW's idea with machine-learning models, built to give honest intervals.", "needs": "both models reasonably good, plus overlap: both treatments occur at every <i>X</i>."},
+  {"id": "tte", "fam": "gm", "label": "Target trial emulation", "school": "I", "core": true, "sec": 2, "slide": "Target trial emulation: design the trial you wish you could run", "does": "Design the trial you wish you could run, then copy it with observational data, starting follow-up at the decision.", "needs": "no unmeasured common cause."},
+  {"id": "gform", "fam": "gm", "label": "g-formula, IPW over time", "school": "C", "core": false, "sec": 4, "slide": "g-formula and IPW over time, live", "does": "Adjust, visit by visit, for confounders that earlier treatment has itself changed.", "needs": "a right model at every visit, or weights that stay stable."},
+  {"id": "did", "fam": "nat", "label": "Difference in differences", "school": "C", "core": true, "sec": 5, "slide": "Difference in differences: the idea", "does": "Compare the change in the treated group with the change in an untouched group.", "needs": "parallel trends: without the treatment, both would have moved alike."},
+  {"id": "iv", "fam": "nat", "label": "Instrumental variables", "school": "C", "core": true, "sec": 5, "slide": "Instrumental variables: the idea", "does": "Use a nudge that changes who takes <i>T</i> but touches <i>Y</i> only through <i>T</i>.", "needs": "a valid instrument; the answer is the effect for those the nudge moves."},
+  {"id": "rdd", "fam": "nat", "label": "Regression discontinuity", "school": "C", "core": true, "sec": 5, "slide": "Regression discontinuity: the idea", "does": "Compare units just either side of a cutoff that switches treatment on.", "needs": "nothing else jumps at the cutoff; the answer is the effect near it."},
+  {"id": "synth", "fam": "nat", "label": "Synthetic control", "school": "C", "core": true, "sec": 5, "slide": "Synthetic control: a data-driven doppelgänger", "does": "Blend untreated units into a look-alike of the one treated unit, and compare after the change.", "needs": "a blend that tracked the treated unit before the change."},
+  {"id": "bdesign", "fam": "nat", "label": "Bayesian designs", "school": "B", "core": false, "sec": 6, "slide": "Bayesian versions of the design-based methods", "does": "Bayesian versions of instrumental variables, synthetic control and before-and-after time series (CausalImpact).", "needs": "the design's own assumption, plus priors."},
+  {"id": "evalue", "fam": "sens", "label": "E-value", "school": "I", "core": true, "sec": 5, "slide": "Sensitivity analysis: the E-value", "does": "How strong would a hidden common cause have to be to explain the effect away?", "needs": "only the estimate and its interval."},
+  {"id": "negctl", "fam": "sens", "label": "Negative controls", "school": "I", "core": true, "sec": 5, "slide": "Negative controls: look for an effect that cannot exist", "does": "Look for an effect that cannot exist; finding one reveals bias.", "needs": "an outcome or a treatment that shares the confounding but cannot be affected."},
+  {"id": "manski", "fam": "sens", "label": "Manski bounds", "school": "I", "core": false, "sec": 5, "slide": "Manski bounds: what the data say on their own", "does": "The range of effects the data allow with no assumption about confounding at all.", "needs": "only the data and an outcome with known limits, such as success or failure; the price is a range, not a number."},
+  {"id": "priorsens", "fam": "sens", "label": "Prior sensitivity", "school": "B", "core": true, "sec": 6, "slide": "Prior sensitivity as a curve", "does": "Repeat the analysis with other priors and watch how far the conclusion moves.", "needs": "a range of priors a sceptic would accept."},
+  {"id": "ppc", "fam": "sens", "label": "Predictive checks", "school": "B", "core": true, "sec": 6, "slide": "Prior predictive check, live", "does": "Simulate data from the prior (are they plausible?) or from the posterior (do they look like the real data?).", "needs": "a model that can generate data."},
+  {"id": "cate", "fam": "het", "label": "Subgroup effects", "school": "C", "core": true, "sec": 4, "slide": "Who benefits? Is the difference real?", "does": "The effect within each subgroup (stone size, say), and a test of whether the subgroups really differ.", "needs": "the average effect's assumptions, within each subgroup."},
+  {"id": "learners", "fam": "het", "label": "Causal forests, learners", "school": "C", "core": false, "sec": 4, "slide": "Causal forests and testing heterogeneity", "does": "Machine learning for subgroup effects when there are many covariates: S-, T- and DR-learners, causal forests.", "needs": "plenty of data, and honest intervals from split samples."},
+  {"id": "transport", "fam": "het", "label": "Transport to new patients", "school": "I", "core": true, "sec": 4, "slide": "Will it work in another hospital?", "does": "Reweight the subgroup effects to another population's mix of patients.", "needs": "every effect modifier whose mix differs is measured."},
+  {"id": "decide", "fam": "het", "label": "Decide with the posterior", "school": "B", "core": true, "sec": 6, "slide": "Decisions with the causal posterior", "does": "Turn the posterior into a decision: how probable a benefit is, and whether it is big enough to matter.", "needs": "a threshold or a utility from the subject, not from statistics."}
+],
+"links": [
+  ["backdoor", "gcomp", "the graph picks the <i>X</i> to adjust for"],
+  ["discovery", "backdoor", "discovery proposes a graph; the criterion reads it"],
+  ["gcomp", "bgcomp", "same model, other school"],
+  ["bgcomp", "bart", "a more flexible Bayesian outcome model"],
+  ["gcomp", "aipw", "AIPW combines the two models"],
+  ["ipw", "aipw", "AIPW combines the two models"],
+  ["aipw", "dml", "AIPW with machine learning"],
+  ["tte", "gform", "the g-methods estimate the trial you wrote down"],
+  ["did", "bdesign", "a Bayesian version exists"],
+  ["iv", "bdesign", "a Bayesian version exists"],
+  ["synth", "bdesign", "a Bayesian version exists"],
+  ["cate", "learners", "the same question with many covariates"],
+  ["cate", "transport", "transport reweights these subgroup effects"],
+  ["bgcomp", "decide", "decisions use its posterior"]
+]
+})
+```
+
+::: {.notes}
+A picture of the whole toolbox, before the next slide asks which tool to pick. Walk the encodings once. The centre is the one question every method answers: the effect of T on Y. Each navy box is a family of methods, and under its name is the problem it solves (a coin chose who got T; all common causes were measured; a common cause was never measured; and so on). Colour is the school, as this deck teaches each method: blue is classical (frequentist), orange is Bayesian, and hollow nodes are identification and design tools that need no probability model of their own, so either school uses them. Size is the route through the deck: big nodes are on the core path, small ones with a degree sign are on optional slides. Tell students that every name is a label for now; nobody is expected to know them yet. Clicking a method or a family resets the filter to All.
+
+The numbers: 30 methods in 7 families; 16 classical, 6 Bayesian, 8 identification and design tools; 20 on the core path, 10 optional. Ask the room the readout's question first and take a vote. The kidney stones are in Adjustment (all common causes measured: stone size), and a Bayesian analysis of the same records stays there: Bayesian g-computation is in the same family. Then press Bayesian: the 6 orange nodes sit in 4 different families (adjustment, natural experiments, stress tests, beyond the average), and no family is orange throughout. That is the lesson of the slide. The family is chosen by the question you face: how the treatment was assigned, what to adjust for, how wrong you could be, who benefits. Classical or Bayesian is a later choice about how to estimate and how to state uncertainty, and almost every node could be done either way (the deck shows the Bayesian versions where they teach something new). Press Classical: 16 methods in 6 families (all but stress tests). Press Either school: 8 tools in 4 families; point out that the backdoor criterion and the E-value need no model of their own, and that this is where most of the real arguing happens. Two placements to explain if asked: target trial emulation sits with the g-methods under "Treatment in time" because both are about when treatment starts and how it unfolds (its own assumption is the same as adjustment's), and "Decide with the posterior" sits under "Beyond the average" because it asks a question the average effect alone does not answer: what to do.
+
+Click Doubly robust (AIPW) to show the dashed links: AIPW combines the outcome model of regression with the propensity model of IPW, and double ML and TMLE are the same idea with machine learning. Click a family box to see its methods and sections. The readout gives each method's slide, so students can come back to this map as an index. Then: which family applies to your problem? The next slide answers that with four questions.
 :::
 
 ## Which method when? A map of the deck {#method-map .smaller data-menu-title="Method map: which method when"}
@@ -191,7 +423,7 @@ Where the data come from. Kidney stones: 700 of the study's 1,052 patients, the 
   <div class="intro-no">no ↓ (a yes? ask 3 as well)</div>
   <div class="intro-q span4"><b>3</b><span>Did a rule, a policy or chance create a fair comparison for you? (a <i>natural experiment</i>, <a href="#designs">Section 5</a>)</span></div>
   <div class="intro-yes span4">yes</div>
-  <div class="intro-a">A change reached some groups and not others, and before it both had moved in parallel → <b>difference in differences</b>. <span class="intro-get">Effect on those it reached</span></div>
+  <div class="intro-a">A change reached some groups and not others, and without it both would have kept moving in parallel → <b>difference in differences</b>. <span class="intro-get">Effect on those it reached</span></div>
   <div class="intro-eg"><span>Scotland's smoking ban; Germany's minimum wage</span></div>
   <div class="intro-a">A lottery or nudge only <i>offers</i> the treatment, and touches the outcome only through it → <b>instrumental variables</b>. <span class="intro-get">Effect on those the nudge moves</span></div>
   <div class="intro-eg"><span>Colombia's school-voucher lottery</span></div>
@@ -202,19 +434,19 @@ Where the data come from. Kidney stones: 700 of the study's 1,052 patients, the 
   <div class="intro-no">no ↓</div>
   <div class="intro-q"><b>4</b><span>None of these?</span></div>
   <div class="intro-yes">→</div>
-  <div class="intro-a"><b>Bound the effect</b>: with no assumption beyond the data, a range, not a number · <a href="#designs">Section 5</a></div>
+  <div class="intro-a"><b>Bound the effect</b>: with no assumption beyond the data, a range, not a number (for an outcome with limits, such as success or failure) · <a href="#designs">Section 5</a></div>
   <div class="intro-eg"><span>kidney stones: from −52 to +48 percentage points</span></div>
 </div>
 ```
 
 ::: {.block .intuition data-title="Which to prefer"}
-**A yes to question 1 settles it:** a coin makes groups comparable by design, up to chance. Every other branch rests on an assumption you must argue, so **ask both 2 and 3**; if both are open, run both and compare. **On every branch**, estimate classically (Section 4) or as a Bayesian (Section 6), and ask how strong a missed cause would have to be (Section 5).
+**A yes to question 1 settles it:** a coin makes groups comparable by design, up to chance. Every other branch rests on an assumption you must argue, so **ask both 2 and 3**; if both are open, run both and compare. **On every branch**, estimate classically (Section 4) or as a Bayesian (Section 6); **on branches 2 and 3**, also ask how strong a missed cause would have to be (Section 5).
 :::
 
 ::: {.notes}
-This slide answers the question students ask most often once the methods pile up: which one should I use? The answer is a decision about the world, not about software. Read the four questions top to bottom. Question 1: did someone flip a coin, and did people take what the coin gave them? (Or can you run such an experiment yourself? Then do.) Then the comparison is fair by construction, up to chance; if many refuse or drop out, you are in instrument territory, which is why a second lottery appears lower down: in Colombia the lottery only offered a voucher, and not every winner used one. Question 2: if not, can you list everything that drove both who got treated and how they did, and did you record it? Nobody can prove this from the data, which is why the question says "argue": you defend it with the story of how treatment was chosen. For the kidney stones, the story is that doctors chose mainly by stone size, which was recorded, so we adjust for it; a causal graph (Section 3) is how you decide what belongs on the list. The second half of the question is positivity: if some kind of patient could only ever get one treatment, the data say nothing about the other treatment for them. Question 3: if something important was never recorded, look for a natural experiment, a rule or accident that made treatment as good as random for some comparison. Ask it even after a yes to question 2: the two branches are not ranked, and a natural experiment that agrees with the adjusted estimate is strong support, while one that disagrees says something was missed. Each design has its own condition, written in plain words on the slide (groups moving in parallel before the change; a nudge that touches the outcome only through the treatment; nothing else jumping at the cutoff; a blend of untreated units that tracks the treated one), and each answers a narrower question than the average effect: only the groups a policy reached, only the people a nudge moves, only those near a cutoff, only one treated unit. Question 4: when nothing works, the data alone still give a range. For the kidney stones, with no assumption about confounding, the effect of A could be anywhere from −52 to +48 percentage points (the Manski bounds slide in Section 5): the data cannot even give the sign. Every branch above buys a single number with an assumption. Sensitivity analysis is the other half of Section 5 and applies on every branch: the kidney stones' branch-2 answer is stress-tested with an E-value. One detail for sharp students: for the NSW lottery the deck reports the effect on the men who enrolled (the ATT); with random assignment that equals the average effect over the randomized men, so the two labels agree.
+This slide answers the question students ask most often once the methods pile up: which one should I use? The answer is a decision about the world, not about software. Read the four questions top to bottom. Question 1: did someone flip a coin, and did people take what the coin gave them? (Or can you run such an experiment yourself? Then do.) Then the comparison is fair by construction, up to chance; if many refuse or drop out, you are in instrument territory, which is why a second lottery appears lower down: in Colombia the lottery only offered a voucher, and not every winner used one. Question 2: if not, can you list everything that drove both who got treated and how they did, and did you record it? Nobody can prove this from the data, which is why the question says "argue": you defend it with the story of how treatment was chosen. For the kidney stones, the story is that doctors chose mainly by stone size, which was recorded, so we adjust for it; a causal graph (Section 3) is how you decide what belongs on the list. The second half of the question is positivity: if some kind of patient could only ever get one treatment, the data say nothing about the other treatment for them. Question 3: if something important was never recorded, look for a natural experiment, a rule or accident that made treatment as good as random for some comparison. Ask it even after a yes to question 2: the two branches are not ranked, and a natural experiment that agrees with the adjusted estimate is strong support, while one that disagrees says something was missed. Each design has its own condition, written in plain words on the slide (groups that, without the change, would have kept moving in parallel; a nudge that touches the outcome only through the treatment; nothing else jumping at the cutoff; a blend of untreated units that tracks the treated one), and each answers a narrower question than the average effect: only the groups a policy reached, only the people a nudge moves, only those near a cutoff, only one treated unit. Question 4: when nothing works, the data alone still give a range. For the kidney stones, with no assumption about confounding, the effect of A could be anywhere from −52 to +48 percentage points (the Manski bounds slide in Section 5): the data cannot even give the sign. Every branch above buys a single number with an assumption. Sensitivity analysis is the other half of Section 5 and applies on branches 2 and 3, which rest on assumptions the data cannot check: the kidney stones' branch-2 answer is stress-tested with an E-value. One detail for sharp students: for the NSW lottery the deck reports the effect on the men who enrolled (the ATT); with random assignment that equals the average effect over the randomized men, so the two labels agree.
 
-On preferences. Randomization wins whenever it is possible, because the coin removes confounding by design, up to chance, as long as people take what they are assigned and stay in the study. Between adjustment and natural experiments there is no fixed ranking: use the first branch whose assumption you can defend, and when the other is also open, run both; agreement between two analyses that rest on different assumptions is much stronger than either alone. Within the adjustment branch, the doubly robust estimators (Section 4) are a sensible default, but which variables you adjust for, and whether treated and untreated units overlap, matter more than the estimator; the slide "Which estimator should you prefer?" in Section 7 has the details. Two branches are not drawn here: treatment that changes over time, where Section 4's g-methods take over, and the choice between classical and Bayesian estimation, which is available on every branch. The examples column points to where each branch appears in the deck, and uses the datasets from the previous slide. Do not explain the designs now: each name is defined when it first appears, and Section 7 returns to this map with every assumption spelled out ("A map of the methods").
+On preferences. Randomization wins whenever it is possible, because the coin removes confounding by design, up to chance, as long as people take what they are assigned and stay in the study. Between adjustment and natural experiments there is no fixed ranking: use the first branch whose assumption you can defend, and when the other is also open, run both; agreement between two analyses that rest on different assumptions is much stronger than either alone. Within the adjustment branch, the doubly robust estimators (Section 4) are a sensible default, but which variables you adjust for, and whether treated and untreated units overlap, matter more than the estimator; the slide "Which estimator should you prefer?" in Section 7 has the details. Two branches are not drawn here: treatment that changes over time, where Section 4's g-methods take over, and the choice between classical and Bayesian estimation, which is available on every branch (the mind map on the previous slide shows both). The examples column points to where each branch appears in the deck, and uses the datasets from the data slide two slides back. Do not explain the designs now: each name is defined when it first appears, and Section 7 returns to this map with every assumption spelled out ("A map of the methods").
 :::
 
 ## Our running example: kidney stones {data-menu-title="Running example"}
@@ -10198,7 +10430,7 @@ LaLonde: the **Randomization** row for the experiment; the **No unmeasured confo
 </details>
 
 ::: {.notes}
-This is the one-page index of the deck, and the formal version of the decision map students saw at the start ("Which method when?"); jump back to it if they have forgotten. Read it from left to right: the first column is what you have to defend in front of a skeptical audience; the second is what that buys you (note how the target changes: compliers for IV, the units at the cutoff for RDD, the treated for DiD and synthetic control); the third is the arithmetic; the fourth is how you try to catch yourself out. Two points to stress. First, the estimators in the "no unmeasured confounding" row all target the same quantity; DML, TMLE, BART and causal forests are better arithmetic, not weaker assumptions. Second, the last row is honest: with no assumption at all, the data only give an interval of possible effects, which is what the fill-in exercise in Potential Outcomes showed. The kidney stones are the no-unmeasured-confounding row (stone size, with the E-value as the check); the previous slide says so, so ask about new cases instead. Which row for the LaLonde job-training data? (Randomization for the experiment; no unmeasured confounding, much less convincingly, for the PSID comparison.) The hospital that switched from B to A on a date, with a similar hospital that did not: the parallel-trends row, difference in differences, which estimates the ATT for the switching hospital (the untouched hospital is what makes it better than a jump at the date, the continuity row, which would need nothing else to change on 1 March); the first thing to plot is both hospitals' success rates before the switch, to see whether they moved in parallel.
+This is the one-page index of the deck, and the formal version of the decision map students saw at the start ("Which method when?"); jump back to it if they have forgotten. The slide before that map ("Every method in this deck, on one map") shows the same methods as a picture, by family and by school, and works as a clickable index. Read it from left to right: the first column is what you have to defend in front of a skeptical audience; the second is what that buys you (note how the target changes: compliers for IV, the units at the cutoff for RDD, the treated for DiD and synthetic control); the third is the arithmetic; the fourth is how you try to catch yourself out. Two points to stress. First, the estimators in the "no unmeasured confounding" row all target the same quantity; DML, TMLE, BART and causal forests are better arithmetic, not weaker assumptions. Second, the last row is honest: with no assumption at all, the data only give an interval of possible effects, which is what the fill-in exercise in Potential Outcomes showed. The kidney stones are the no-unmeasured-confounding row (stone size, with the E-value as the check); the previous slide says so, so ask about new cases instead. Which row for the LaLonde job-training data? (Randomization for the experiment; no unmeasured confounding, much less convincingly, for the PSID comparison.) The hospital that switched from B to A on a date, with a similar hospital that did not: the parallel-trends row, difference in differences, which estimates the ATT for the switching hospital (the untouched hospital is what makes it better than a jump at the date, the continuity row, which would need nothing else to change on 1 March); the first thing to plot is both hospitals' success rates before the switch, to see whether they moved in parallel.
 :::
 
 ## Which estimator should you prefer? {#which-estimator .smaller data-menu-title="Which estimator when"}

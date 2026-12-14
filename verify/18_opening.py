@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Regression suite for the opening slides of index.en.qmd and the "Which estimator should you prefer?" slide.
 
-Slides: "The objective", "Course outline", "Which method when? A map of the deck" (menu: Method map), "The data in
-this deck" (The datasets), the dataset tags where each dataset first appears, and "Which estimator should you
-prefer?" in Section 7 (Which estimator when).
+Slides: "The objective", "Course outline", "Every method in this deck, on one map" (menu: Methods mind map), "Which
+method when? A map of the deck" (menu: Method map), "The data in this deck" (The datasets), the dataset tags where
+each dataset first appears, and "Which estimator should you prefer?" in Section 7 (Which estimator when).
 
 What is checked:
   1. Every number on the data slide, recomputed: the kidney-stone cells (Charig et al. 1986), the Berkeley table
@@ -20,10 +20,15 @@ What is checked:
   5. The estimator slide's numbers: standardization +5.4 pp (ATE) and +4.8 pp (ATT) on the kidney stones.
   6. The honest conclusion on "The whole story on one slide": the E-value (1.97) recomputed, and the wording states
      its size rather than claiming a factor of that strength is enough.
+  7. The mind map (fdMmData, parsed as JSON): every method points at a slide that exists, in the section it names,
+     optional (.deeper) exactly when the map draws it small; Bayesian exactly when that slide is in Section 6; the
+     counts the notes quote; the readout's branch for each filter (e.g. "no family of their own"); labels short
+     enough for their column.
 
 Run: cd verify && python3 18_opening.py      (Python 3.9, numpy; under a second)
 """
 import csv
+import json
 import os
 import re
 
@@ -66,9 +71,9 @@ s_est, s_kid = slide("Which estimator should you prefer?"), slide("Our running e
 # ---------------------------------------------------------------------------
 order = [m.group(1) for m in re.finditer(r"^## ([^{\n]*)", DECK[:DECK.index("# Foundations {")], flags=re.M)]
 want = ["", "Why should you care?", "The objective", "Course outline", "The anatomy of a causal analysis",
-        "The data in this deck", "Which method when? A map of the deck", "Our running example: kidney stones",
-        "Small stones, large stones"]
-C.true(f"{OBJ}] opening slides in order: title, motivation, objective, outline, anatomy, data, map, example",
+        "The data in this deck", "Every method in this deck, on one map", "Which method when? A map of the deck",
+        "Our running example: kidney stones", "Small stones, large stones"]
+C.true(f"{OBJ}] opening slides in order: title, motivation, objective, outline, anatomy, data, mind map, map, example",
        [t.strip() for t in order] == want, str([t.strip() for t in order]))
 has(f"{OBJ}]", s_obj, "**Objective:** learn to estimate what a treatment *caused*, not just who did better")
 C.true(f"{OBJ}] every slide before Foundations has speaker notes",
@@ -118,10 +123,10 @@ C.true(f"{MAP}] the map links to the estimator slide", "which-estimator" in link
 C.true(f"{MAP}] the Synthesis map links back to the opening map", "](#method-map)" in slide("A map of the methods"))
 has(f"{MAP}]", s_map, "Can you argue you recorded everything that pushed on both", "could have got either treatment",
     "did people take what they were assigned", "only <i>offers</i> the treatment",
-    "before it both had moved in parallel", "nothing else jumps there", "Names in bold are labels for now",
+    "without it both would have kept moving in parallel", "nothing else jumps there", "Names in bold are labels for now",
     "A yes to question 1 settles it", "**ask both 2 and 3**", "no ↓ (a yes? ask 3 as well)", "up to chance",
     "difference in differences", "instrumental variables", "regression discontinuity", "synthetic control",
-    "<b>Bound the effect</b>: with no assumption beyond the data, a range, not a number")
+    "<b>Bound the effect</b>: with no assumption beyond the data, a range, not a number (for an outcome with limits")
 
 # Branch 4's example: the Manski bounds on the kidney stones, from the cells (no assumption about the missing outcomes)
 lo1, hi1 = 273 / 700, (273 + 350) / 700
@@ -255,5 +260,97 @@ C.true(f"{STORY}] 'twice as common, doubling the risk' is not enough at ordinary
 has(f"{STORY}]", s_story, "E-value 1.97", "the E-value, about 2, is modest",
     "would not have to be very strong to explain the gap away")
 C.true(f"{STORY}] the sufficiency claim is gone", "doubling the risk of failure, could explain the gap away" not in s_story)
+
+# ---------------------------------------------------------------------------
+# 8 · The mind map ("Every method in this deck, on one map"): its data agree with the deck
+# ---------------------------------------------------------------------------
+MM = "[Methods mind map"
+s_mm = slide("Every method in this deck, on one map")
+mm_json = re.search(r"^fdMmData = \((\{.*?^\})\)", s_mm, flags=re.S | re.M)
+C.true(f"{MM}] fdMmData is on the slide and parses as JSON", mm_json is not None)
+MMD = json.loads(mm_json.group(1))
+fams, meths, mlinks = MMD["families"], MMD["methods"], MMD["links"]
+fam_ids, m_ids = [f_["id"] for f_ in fams], [m_["id"] for m_ in meths]
+C.true(f"{MM}] family and method ids are unique", len(set(fam_ids)) == len(fams) and len(set(m_ids)) == len(meths))
+C.true(f"{MM}] every method's family exists, and every family has a method",
+       {m_["fam"] for m_ in meths} == set(fam_ids))
+C.true(f"{MM}] methods are listed family by family (the layout stacks them in this order)",
+       [m_["fam"] for m_ in meths] == sorted((m_["fam"] for m_ in meths), key=fam_ids.index))
+C.true(f"{MM}] every link joins two methods on the map, with a reason",
+       all(a_ in m_ids and b_ in m_ids and a_ != b_ and w_ for a_, b_, w_ in mlinks))
+C.true(f"{MM}] schools are C, B or I; sides L or R", {m_["school"] for m_ in meths} <= {"C", "B", "I"}
+       and {f_["side"] for f_ in fams} <= {"L", "R"})
+# Each side's column must fit the 436-unit viewBox at the layout's spacing (25 per method, 11 between families)
+for side in ("L", "R"):
+    fs_ = [f_["id"] for f_ in fams if f_["side"] == side]
+    n_ = sum(m_["fam"] in fs_ for m_ in meths)
+    C.true(f"{MM}] side {side}: {n_} methods in {len(fs_)} families fit the map's height",
+           (n_ - 1) * 25 + (len(fs_) - 1) * 11 <= 436 - 2 * 14, f"{(n_ - 1) * 25 + (len(fs_) - 1) * 11}")
+C.true(f"{MM}] labels fit their ~197 px column (at most 28 characters with the ° of optional ones)",
+       all(len(m_["label"]) + (not m_["core"]) <= 28 for m_ in meths),
+       str([m_["label"] for m_ in meths if len(m_["label"]) + (not m_["core"]) > 28]))
+C.true(f"{MM}] hub texts fit their box (name <= 20, problem <= 26 characters)",
+       all(len(f_["name"]) <= 20 and len(f_["problem"]) <= 26 for f_ in fams))
+
+SEC_IDS = [a_ for _, a_ in sections]
+for m_ in meths:
+    lbl = f"{MM}] {m_['label']}"
+    heads = [h for h in re.finditer(r"^## (.*)$", DECK, flags=re.M) if h.group(1).startswith(m_["slide"])]
+    C.true(f"{lbl}: its slide {m_['slide']!r} exists, once", len(heads) == 1, str(len(heads)))
+    if len(heads) != 1:
+        continue
+    pos, head = heads[0].start(), heads[0].group(1)
+    C.true(f"{lbl}: drawn {'big (core)' if m_['core'] else 'small (optional)'}, and its slide "
+           f"{'is not' if m_['core'] else 'is'} .deeper", ("{" in head and ".deeper" in head.split("{", 1)[1]) != m_["core"])
+    C.true(f"{lbl}: its slide is in Section {m_['sec']}", section_of(pos) == [SEC_IDS[m_["sec"] - 1]], str(section_of(pos)))
+    C.true(f"{lbl}: Bayesian exactly when its slide is in Section 6 (Bayesian)",
+           (m_["school"] == "B") == (section_of(pos) == ["bayesian"]))
+
+# The counts the notes quote, and the readout's claims for each filter (the readout computes them from the same data)
+n_m, n_f = len(meths), len(fams)
+by_school = {k: [m_ for m_ in meths if m_["school"] == k] for k in "CBI"}
+fams_with = {k: {m_["fam"] for m_ in by_school[k]} for k in "CBI"}
+n_core = sum(m_["core"] for m_ in meths)
+C.true(f"{MM}] 30 methods in 7 families", (n_m, n_f) == (30, 7), f"{n_m}, {n_f}")
+C.true(f"{MM}] 16 classical, 6 Bayesian, 8 either school",
+       tuple(len(by_school[k]) for k in "CBI") == (16, 6, 8), str({k: len(v) for k, v in by_school.items()}))
+C.true(f"{MM}] 20 on the core path, 10 optional", (n_core, n_m - n_core) == (20, 10), str(n_core))
+C.true(f"{MM}] classical methods sit in 6 families, all but stress tests",
+       len(fams_with["C"]) == 6 and set(fam_ids) - fams_with["C"] == {"sens"})
+C.true(f"{MM}] Bayesian methods sit in 4 families: adjustment, natural experiments, stress tests, beyond the average",
+       fams_with["B"] == {"adj", "nat", "sens", "het"})
+C.true(f"{MM}] assumption tools sit in 4 families", len(fams_with["I"]) == 4)
+own_b = [f_ for f_ in fam_ids if all(m_["school"] == "B" for m_ in meths if m_["fam"] == f_)]
+C.true(f"{MM} · readout] the Bayesian filter's 'no family of their own' branch is the one shown (no family is all "
+       "Bayesian)", not own_b and len(fams_with["B"]) > 1, str(own_b))
+has(f"{MM} · notes]", s_mm, "30 methods in 7 families; 16 classical, 6 Bayesian, 8 identification and design tools; "
+    "20 on the core path, 10 optional", "the 6 orange nodes sit in 4 different families (adjustment, natural "
+    "experiments, stress tests, beyond the average), and no family is orange throughout", "Press Classical: 16 methods in 6 families (all but "
+    "stress tests)", "Press Either school: 8 tools in 4 families")
+has(f"{MM} · readout]", s_mm, "with no family of their own", "Names are labels for now",
+    "A family is set by the question you face", "doctors chose mostly by stone size, which also affects success: a "
+    "<i>common cause</i> of <i>T</i> and <i>Y</i>. It was recorded. Which family computes the effect? Would a Bayesian "
+    "analysis sit in another family?")
+C.true(f"{MAP}] sensitivity to a missed cause is asked on branches 2 and 3, not after a coin or for bounds",
+       "**on branches 2 and 3**, also ask how strong a missed cause would have to be" in s_map
+       and "applies on branches 2 and 3" in s_map and "and ask how strong a missed cause" not in s_map)
+# The prompt's answer, as the notes give it: the kidney stones are Adjustment, and a Bayesian version sits there too
+adj_b = [m_["label"] for m_ in meths if m_["fam"] == "adj" and m_["school"] == "B"]
+C.true(f"{MM} · notes] kidney stones = Adjustment (all common causes measured), which holds a Bayesian method",
+       next(f_["problem"] for f_ in fams if f_["id"] == "adj") == "all common causes measured"
+       and "Bayesian g-computation" in adj_b and "Bayesian g-computation is in the same family" in s_mm, str(adj_b))
+manski = next(m_ for m_ in meths if m_["id"] == "manski")
+C.true(f"{MM}] Manski bounds need an outcome with known limits (unbounded outcomes give infinite bounds)",
+       "known limits" in manski["needs"])
+C.true(f"{MM} · readout] no symbol the deck has not defined yet (τ, μ, e(x)) in the map's texts",
+       not re.search(r"τ|μ<sub>|<i>e</i>\(", mm_json.group(1)) and "τ > 0" not in s_mm)
+# The readout links each method to its section: the anchors it uses must be the seven sections, in order
+anchors = re.search(r"const SEC = \[([^\]]+)\]", s_mm)
+C.true(f"{MM} · readout] section anchors are the deck's seven sections in order",
+       anchors and re.findall(r'"([\w-]+)"', anchors.group(1)) == SEC_IDS)
+# The examples the notes use: AIPW links to regression, IPW and double ML / TMLE
+aipw_nb = {b_ if a_ == "aipw" else a_ for a_, b_, _ in mlinks if "aipw" in (a_, b_)}
+C.true(f"{MM} · notes] AIPW's dashed links go to regression, IPW and double ML/TMLE", aipw_nb == {"gcomp", "ipw", "dml"})
+C.true(f"{MM}] the decision map's notes point back to the mind map", "the mind map on the previous slide shows both" in s_map)
 
 C.done()
