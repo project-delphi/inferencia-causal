@@ -163,10 +163,10 @@ ck.true(f"{T1} readout below 49 %: 'the interval is narrowest near 25 % large'",
 quoted(T1, "The interval is narrowest near 25 % large", body[0])
 ck.true(f"{T1} readout: 'the interval excludes 0' shows only at 7-29 %, where small stones are most of the mix",
         all(q < 50 for q in excl), f"{excl[0]}..{excl[-1]}")
-ck.true(f"{T1} readout: 'excludes 0 only because averaging two independent estimates cancels some noise': "
+ck.true(f"{T1} readout: 'clears 0 because averaging two independent estimates cancels some noise': "
         "neither CATE's own interval excludes 0 at 0 % or 100 % large, yet the blend's does near the narrowest mix",
         tr_at(0.0)[1] < 0 and tr_at(1.0)[1] < 0 and round(100 * qmin) in excl, f"qmin {100 * qmin:.1f}, excl {excl[0]}..{excl[-1]}")
-quoted(T1, "Here the interval excludes 0 only because averaging two independent estimates cancels some noise: the same data reweighted, not a new finding.", body[0])
+quoted(T1, "The interval clears 0 because averaging two independent estimates cancels some noise. That is fair for a hospital named in advance, not for a share picked because its interval clears 0.", body[0])
 ck.true(f"{T1} readout: 'only 80 large-stone patients got B'", B["l"][1] == 80)
 ck.true(f"{T1} readout: the estimate moves less (6.4 → 4.3) than its own uncertainty (smallest half-width)",
         100 * (tS - tL) < 1.96 * min(tr_at(q / 100)[3] for q in range(101)))
@@ -377,6 +377,33 @@ for s_ in ["errors S 0.89, T 0.26, DR 0.28", "S-learner's number 1.02", "only 2 
            "T 0.24, DR 0.19, S 0.73", "from −0.46 (mild harm at low X) to +1.46", "about 0.93 in large samples"]:
     quoted(N2, s_, notes[1])
 quoted(T2, "the best straight line through τ(x) has 0.61", body[1])
+# plain-language glosses and the Predict-first prompt
+for s_ in ["**Predict first:** at only **10 %** treated, where along $X$ will T and DR go wrong? Why?",
+           "(1) **10 %** treated: were you right?", "($\\hat f$: a smooth curve)",
+           "not the ATE, but weighted toward $e(x)$ near 0.5 (*Regression vs ATE vs ATT*)",
+           "With models fitted *without* $i$ (cross-fitting)", "a penalty on wiggliness",
+           "(the average effect is 0.50)"]:
+    quoted(T2, s_, body[1])
+for s_ in ["The answer is low X, where treated patients are rare", "predicted at T = 1 minus T = 0",
+           "the DR-learner averages them locally, by regressing them on X", "tau(x) = 2 expit(2x) − 0.5"]:
+    quoted(N2, s_, notes[1])
+ck.true(f"{T2} Predict first comes before the plot, Try this after it",
+        body[1].find("**Predict first:**") < body[1].find("esHxSim = ") < body[1].find("**Try this:**"))
+# 'favours patients whose chance of treatment is near 50 %': the S-learner's target is the e(1 - e)-weighted average of
+# tau(x). At 10 % and 25 % treated those weights sit at high X (tau large); at 50 % they are symmetric (target = 0.5).
+for s_ in ("10%", "25%", "50%"):
+    e_ = 1 / (1 + np.exp(-(ALPHA[s_] + GAM * xq)))
+    w_ = e_ * (1 - e_)
+    xbar, ow_ = float(np.sum(w_ * xq) / np.sum(w_)), float(np.sum(w_ * tq) / np.sum(w_))
+    if s_ == "50%":
+        ck.close(f"{T2} 50 %: overlap weights symmetric, so the S-learner's target is the ATE 0.5", ow_, 0.5, 1e-6)
+    else:
+        ck.true(f"{T2} {s_}: overlap weights centred at high X (mean X {xbar:.2f}), target {ow_:.2f} > ATE 0.5",
+                xbar > 0.3 and ow_ > 0.6)
+# Predict-first answer: treated patients are rare at low X (10 % treated: about 2 % of the treated have X < -1 in the population)
+pt_ = 1 / (1 + np.exp(-(ALPHA["10%"] + GAM * xq)))
+ck.true(f"{N2} 10 %: under 5 % of the treated have X < −1 (population)", float(np.sum(pt_[xq < -1]) / np.sum(pt_)) < 0.05,
+        f"{np.sum(pt_[xq < -1]) / np.sum(pt_):.3f}")
 
 # fresh samples: the claims of the readout and the notes, 60 per setting
 print("   (fresh samples: 3 shares x 3 smoothers x 3 sizes x 60 seeds)")

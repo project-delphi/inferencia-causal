@@ -3874,52 +3874,65 @@ Take the prediction first, then flip the toggle. Readout: corr 0.01 for everyone
 
 :::: {.columns}
 ::: {.column width="52%"}
-Among **all** adults, obesity raised the risk of death (risk ratio **1.24**). Among adults **with heart disease**, obese patients died *less* often: risk ratio **0.79** (95 % CI 0.68–0.91). Should cardiologists tell heart patients to gain weight?
+Among **all** adults, obese people died more often: adjusted risk ratio **1.24** (their death rate ÷ the others'). Among adults **with heart disease**, obese patients died *less* often: risk ratio **0.79** (95 % CI 0.68–0.91). Should cardiologists tell heart patients to gain weight?
 
-**Your turn:** what role does heart disease play? (Then name $T$, $Y$, $X$ and $U$ before you open the answer.) Hint: heart disease has other causes besides obesity. Do any of them also affect death?
+**Your turn:** what role does heart disease play? Then name $T$, $Y$, $X$ and $U$ before you open the answer. Hint: draw every arrow *into* heart disease.
 
 ```{ojs}
-viewof opQ = Inputs.radio(["Obesity protects heart patients", "Heart disease is a collider: selecting on it creates the paradox", "Heart disease is a confounder we should adjust for"], {value: null})
+viewof opQ = Inputs.radio(["Confounder: it causes obesity and death, so adjust for it", "Mediator only: restricting to it hides part of obesity's harm", "Collider: restricting to it links obesity to other causes of death", "None: obesity really does protect heart patients"], {value: null})
 ```
 ```{ojs}
-quiz(opQ, "Heart disease is a collider: selecting on it creates the paradox", {
-  "Obesity protects heart patients": "Possible, but the same reversal appears even if obesity is harmful for everyone: look at what causes heart disease.",
-  "Heart disease is a collider: selecting on it creates the paradox": "Obesity → heart disease ← other causes U (inherited heart risk, air pollution) → death. Among heart patients, the thin ones are more likely to have got heart disease from something else, and those other causes also kill. The talent–looks–fame picture again.",
-  "Heart disease is a confounder we should adjust for": "It comes <i>after</i> obesity and is partly caused by it, so it isn't a confounder. Stratifying on it opens a path."})
+quiz(opQ, "Collider: restricting to it links obesity to other causes of death", {
+  "Confounder: it causes obesity and death, so adjust for it": "A confounder comes before the treatment. Heart disease comes <i>after</i> obesity and is partly caused by it. Draw what else causes it.",
+  "Mediator only: restricting to it hides part of obesity's harm": "It is a mediator, so restricting hides the harm through heart disease. What is left is obesity's other routes, which look protective only if one of them protects. Without that, something else must link thinness to death among heart patients.",
+  "Collider: restricting to it links obesity to other causes of death": "And a mediator too. Obesity → heart disease ← U (inherited heart risk, air pollution) → death. Among heart patients, the thin ones are more likely to have got heart disease from U, and U also kills. The talent–looks–fame picture again.",
+  "None: obesity really does protect heart patients": "Possible, but these numbers can't show it: the same reversal appears even if obesity harms everyone. Draw what else causes heart disease."})
 ```
 :::
 ::: {.column width="48%"}
-```{=html}
-<svg viewBox="0 0 460 250" width="100%" style="font-family:'Source Sans 3',sans-serif;font-size:18px" role="img" aria-label="Obesity points to heart disease and to death; heart disease points to death; an unrecorded U points to heart disease and to death; heart disease is boxed because we select on it, which links obesity and U">
+```{ojs}
+{
+  const shown = opQ !== null;   // U, its arrows and the link appear once the room has answered
+  return html`<svg viewBox="0 0 460 250" width="100%" style="font-family:'Source Sans 3',sans-serif;font-size:18px" role="img" aria-label="${shown
+    ? "Obesity points to heart disease and to death; heart disease points to death; an unrecorded U points to heart disease and to death; heart disease is boxed because we select on it, which links obesity and U"
+    : "Obesity points to heart disease and to death; heart disease points to death; heart disease is boxed because we only look at people who have it. Answer the quiz to see the rest of the graph."}">
   <defs><marker id="opAh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#14213d"/></marker>
   <marker id="opAhG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6478"/></marker></defs>
   <rect x="150" y="92" width="140" height="54" rx="6" fill="#f8e3cf" stroke="#c8742b" stroke-width="3"/>
   <g stroke-width="2.2" fill="#eef1f7" stroke="#14213d"><rect x="10" y="200" width="130" height="40" rx="20"/><rect x="320" y="200" width="130" height="40" rx="20"/></g>
-  <rect x="282" y="10" width="172" height="40" rx="20" fill="#fff" stroke="#5b6478" stroke-width="2.2" stroke-dasharray="6 5"/>
   <g stroke-width="2.4" fill="none">
     <line x1="90" y1="200" x2="178" y2="149" stroke="#14213d" marker-end="url(#opAh)"/>
     <line x1="140" y1="220" x2="316" y2="220" stroke="#14213d" marker-end="url(#opAh)"/>
     <line x1="272" y1="148" x2="336" y2="196" stroke="#14213d" marker-end="url(#opAh)"/>
-    <line x1="330" y1="50" x2="266" y2="89" stroke="#5b6478" marker-end="url(#opAhG)"/>
-    <line x1="385" y1="50" x2="385" y2="196" stroke="#5b6478" marker-end="url(#opAhG)"/>
   </g>
-  <path d="M40 198 C 40 60, 120 30, 278 30" fill="none" stroke="#d1495b" stroke-width="2.4" stroke-dasharray="6 5"/>
   <g fill="#14213d" text-anchor="middle" dominant-baseline="central">
     <text x="75" y="220">Obesity (T)</text><text x="385" y="220">Death (Y)</text><text x="220" y="110">Heart disease</text>
-    <text x="368" y="30" fill="#5b6478" font-size="15">U: inherited heart risk</text>
     <text x="220" y="131" font-size="13" fill="#c8742b">we only look here</text>
-    <text x="175" y="68" font-size="14" fill="#d1495b">link created inside the box</text>
   </g>
-</svg>
+  <g visibility="${shown ? "visible" : "hidden"}">
+    <rect x="282" y="10" width="172" height="40" rx="20" fill="#fff" stroke="#5b6478" stroke-width="2.2" stroke-dasharray="6 5"/>
+    <g stroke-width="2.4" fill="none">
+      <line x1="330" y1="50" x2="266" y2="89" stroke="#5b6478" marker-end="url(#opAhG)"/>
+      <line x1="385" y1="50" x2="385" y2="196" stroke="#5b6478" marker-end="url(#opAhG)"/>
+    </g>
+    <path d="M40 198 C 40 60, 120 30, 278 30" fill="none" stroke="#d1495b" stroke-width="2.4" stroke-dasharray="6 5"/>
+    <g text-anchor="middle" dominant-baseline="central">
+      <text x="368" y="30" fill="#5b6478" font-size="15">U: inherited heart risk</text>
+      <text x="175" y="68" font-size="14" fill="#d1495b">link created inside the box</text>
+    </g>
+  </g>
+  <text visibility="${shown ? "hidden" : "visible"}" x="368" y="30" fill="#5b6478" font-size="15" font-style="italic" text-anchor="middle" dominant-baseline="central">anything missing?</text>
+</svg>`;
+}
 ```
 
 <details class="answer"><summary>Roles and the fix</summary>
 
-**Roles.** $T$ = obesity · $Y$ = death · $X$ = age, sex, smoking · $U$ = inherited heart risk, air pollution: they leave weight alone (diet would be a confounder instead) · **heart disease = collider** ($C$).
+**Roles.** $T$ = obesity · $Y$ = death · $X$ = age, sex, smoking · $U$ = inherited heart risk, air pollution: they don't change weight (unlike diet, a confounder) · **heart disease = collider** ($C$).
 
 Heart disease is both a **mediator** (obesity → heart disease → death) and a **collider** (obesity → heart disease ← $U$): selecting on it hides part of the effect *and* opens the obesity–$U$ path.
 
-**Fix:** don't select on the collider: ask in everyone (RR **1.24**). Among heart patients, adjusting for $U$ closes the opened path but leaves only the effect *not through* heart disease. The RR of **1.30** among people *without* heart disease is also a collider selection.
+**Fix:** don't select on the collider: ask in everyone (RR **1.24**, causal only if $X$ holds every confounder). Should heart patients gain weight? That is about change *after* diagnosis: emulate that target trial.
 
 </details>
 :::
@@ -3928,7 +3941,7 @@ Heart disease is both a **mediator** (obesity → heart disease → death) and a
 [Banack & Kaufman (2014), *Preventive Medicine* 62.]{.realdata}
 
 ::: {.notes}
-This is the collider slide with real data. Banack and Kaufman used NHANES III (17,636 adults). Obesity's adjusted risk ratio for death was 1.24 in the general population and 1.30 among people without cardiovascular disease, but 0.79 among people with cardiovascular disease: an "obesity paradox". Their explanation is collider stratification bias. Heart disease is caused by obesity and by other factors, such as inherited heart risk or air pollution, that also cause death (smoking is one too, but it was measured and adjusted for, so it sits in X). The U in the picture must not change weight: a cause such as diet that drives both weight and heart disease is a confounder of obesity and death (to be measured and put in X, or else a hidden confounder), not part of the collider story. The cardiologists' question is really about changing weight after diagnosis; then heart disease comes before the treatment and is a legitimate X, and the right design is a target trial emulation, not any of these risk ratios. Among people who have heart disease, a non-obese patient is more likely to have got it from one of those other causes, so within this group thinness is associated with the other, deadly causes. That is the same logic as talent and looks among the famous. Heart disease also causes death, so it is a mediator as well as a collider: restricting to heart patients both blocks part of obesity's effect and opens the path through U. Similar paradoxes appear for diabetes (Carnethon et al. 2012: normal-weight adults with new-onset diabetes had about twice the mortality of overweight or obese ones, HR 2.08). The lesson: "among patients with disease D" is a selection, and if the exposure causes D, the selection is on a collider. Point students back to the weight case in Foundations: there, reverse causation and confounding by smoking produced the paradox; here, it is selection.
+This is the collider slide with real data. Take a vote on the quiz first. Until someone answers, the graph shows only obesity, heart disease and death, which makes "mediator only" tempting: it is half right, but restricting to a mediator leaves obesity's effect by its other routes, which looks protective only if one of those routes protects (a mediator can flip a sign that way, as in Berkeley, but nothing here suggests a protective route). U and the link appear once an answer is picked. Banack and Kaufman used NHANES III (17,636 adults). Obesity's adjusted risk ratio for death was 1.24 in the general population and 1.30 among people without cardiovascular disease, but 0.79 among people with cardiovascular disease: an "obesity paradox". The 1.30 is also a collider selection (restricting to people without heart disease), so neither stratum gives the total effect. Among heart patients, adjusting for U, if it were measured, would close the opened path but still leave only the effect not through heart disease. Their explanation is collider stratification bias. Heart disease is caused by obesity and by other factors, such as inherited heart risk or air pollution, that also cause death (smoking is one too, but it was measured and adjusted for, so it sits in X). The U in the picture must not change weight: a cause such as diet that drives both weight and heart disease is a confounder of obesity and death (to be measured and put in X, or else a hidden confounder), not part of the collider story. The cardiologists' question is really about changing weight after diagnosis; then heart disease comes before the treatment and is a legitimate X, and the right design is a target trial emulation, not any of these risk ratios. Among people who have heart disease, a non-obese patient is more likely to have got it from one of those other causes, so within this group thinness is associated with the other, deadly causes. That is the same logic as talent and looks among the famous. Heart disease also causes death, so it is a mediator as well as a collider: restricting to heart patients both blocks part of obesity's effect and opens the path through U. Similar paradoxes appear for diabetes (Carnethon et al. 2012: normal-weight adults with new-onset diabetes had about twice the mortality of overweight or obese ones, HR 2.08). The lesson: "among patients with disease D" is a selection, and if the exposure causes D, the selection is on a collider. Point students back to the weight case in Foundations: there, reverse causation and confounding by smoking produced the paradox; here, it is selection.
 :::
 
 ## d-separation: reading independence off the graph
@@ -3941,7 +3954,7 @@ A **path** from $T$ to $Y$ is any route along arrows, **ignoring direction** ($T
 $T$ and $Y$ are **d-separated** by $S$ if *every* path between them is blocked.
 
 ::: {.block .theorem data-title="Theorem 7 (d-separation implies independence)"}
-For any two variables $A$ and $B$ and a set $S$ not containing them: if $S$ d-separates $A$ and $B$ in graph $G$, then $A \perp\!\!\!\perp B \mid S$ in every distribution from an SCM with graph $G$ and independent background factors.
+If $S$ d-separates $T$ and $Y$ in graph $G$, then $T \perp\!\!\!\perp Y \mid S$ in every distribution from an SCM with graph $G$ and independent background factors. The same holds for any other pair of variables.
 :::
 
 ::: {.block .intuition data-title="In plain words"}
@@ -3949,7 +3962,7 @@ Paths are pipes carrying association. Chains and forks are **open until you cond
 :::
 
 ::: {.notes}
-This is the only formal rule in the section, and it is just the three building blocks applied to every path. The descendant clause matters: conditioning on something caused by a collider (say, "appeared on a magazine cover", caused by fame) opens the collider too. Theorem 7 is stated for any pair A, B: in this section we mostly apply it to T and Y, but the code slide later uses it on M and X. Why care: d-separation turns a picture into a list of independences you can test, and it is the engine behind the backdoor criterion coming up. Students do not need to run it by hand on big graphs — software does that (code slide later). The next slide runs it by hand once, on a small graph.
+This is the only formal rule in the section, and it is just the three building blocks applied to every path. The descendant clause matters: conditioning on something caused by a collider (say, "appeared on a magazine cover", caused by fame) opens the collider too. Theorem 7 holds for any pair of variables: in this section we mostly apply it to T and Y, but the code slide later uses it on M and X. Why care: d-separation turns a picture into a list of independences you can test, and it is the engine behind the backdoor criterion coming up. Students do not need to run it by hand on big graphs — software does that (code slide later). The next slide runs it by hand once, on a small graph.
 :::
 
 ## d-separation by hand: list every path {.smaller data-menu-title="d-separation: worked example"}
@@ -4475,24 +4488,24 @@ Optional slide: skip it on a first pass. Each rule says when you may delete or c
 
 ## Counterfactuals in an SCM {.smaller .deeper}
 
-Rung 3 of the ladder: "*this* patient took B: what would A have done for *them*?" With an SCM whose functions $f$ and $P(U)$ are known, answer in three steps:
+Rung 3 of the ladder: "*this* patient took B: what would A have done for *them*?" With an SCM whose functions $f$ and background-factor distributions are known, answer in three steps:
 
-1. **Abduction** — use what you saw about this unit to update the background factors: $P(U) \to P(U \mid \text{evidence})$.
+1. **Abduction** — use what you saw about this unit to update its background factors ($U_X, U_T, U_Y$ from the SCM slide): from their distribution to their distribution *given the evidence*.
 2. **Action** — modify the model with $\operatorname{do}(T = t)$.
-3. **Prediction** — compute $Y$ in the modified model, using the updated $U$.
+3. **Prediction** — compute $Y$ in the modified model with the updated background factors. That is this unit's $Y_i(t)$.
 
 ::: {.block .example data-title="A tiny worked example"}
-Model: $Y := T + U$. We observed $T = 0,\ Y = 1$. **Abduction:** $U = Y - T = 1$. **Action:** set $T = 1$. **Prediction:** $Y = 1 + 1 = 2$. Had this unit been treated, its outcome would have been 2.
+Model (a toy, with numeric $Y$): $Y := T + U_Y$. We observed $T = 0,\ Y = 1$. **Abduction:** $U_Y = Y - T = 1$. **Action:** set $T = 1$. **Prediction:** $Y = 1 + 1 = 2$. So this unit's $Y_i(1) = 2$; with $Y_i(0) = 1$ (observed), its effect is $\tau_i = 1$, computable only because we assumed we know $f$.
 :::
 
 ::: {.block .intuition data-title="Why rung 3 needs more than rung 2"}
-Interventional questions average over $P(U)$; counterfactuals need *this unit's* $U$, so they depend on the exact form of $f$. Two models can agree on every ${P(y \mid \operatorname{do}(t))}$ yet disagree on counterfactuals. With $U \sim \text{Bernoulli}(0.5)$, both $Y := U$ and $Y := T \oplus U$ (exclusive or) give ${P(Y = 1 \mid \operatorname{do}(t)) = 0.5}$ for every $t$. But after seeing $T = 0,\ Y = 1$ (a success on B), the first model says $Y(1) = 1$ (A would also have worked) and the second says $Y(1) = 0$ (A would have failed).
+Interventional questions average over the distribution of $U_Y$; counterfactuals need *this unit's* $U_Y$, so they depend on the exact form of $f$. Two models can agree on every ${P(y \mid \operatorname{do}(t))}$ yet disagree on counterfactuals. With $U_Y \sim \text{Bernoulli}(0.5)$, both $Y := U_Y$ and $Y := T \oplus U_Y$ (exclusive or: 1 when exactly one of $T$, $U_Y$ is 1) give ${P(Y = 1 \mid \operatorname{do}(t)) = 0.5}$ for every $t$: in the second, A cures exactly the patients B fails, and the reverse. Now take a patient who **failed on B** ($T = 0,\ Y = 0$, so $U_Y = 0$ in both models). Would A have worked? The first model says no, $Y_i(1) = 0$; the second says yes, $Y_i(1) = 1 \oplus 0 = 1$.
 :::
 
-[Even perfect experiments pin such counterfactuals down only with extra assumptions, such as *monotonicity* (A never harms anyone B would have cured). Without them we get an interval, not a number.]{.small .muted}
+[A perfect experiment can't tell these two models apart. For patients who failed on B, it only bounds the chance that A would have worked: here anywhere from 0 to 1. *Monotonicity* (A never harms anyone B would have cured) rules out the XOR model and pins it at 0: A and B cure equally often, so then they cure the same patients.]{.small .muted}
 
 ::: {.notes}
-Optional slide. The worked example makes the three steps mechanical. The XOR example is the real lesson: data from experiments pin down rung 2, but rung 3 asks about individuals, and two mechanisms that look identical in every experiment can give opposite individual answers. This is why most applied work — and the rest of this deck — targets average effects (rung 2), which data plus assumptions can actually identify.
+Optional slide. The background factor is written U_Y, Y's own unrecorded cause from the SCM slide, not Foundations' U (everything else that is unrecorded). The worked example makes the three steps mechanical; in that model everyone has the same effect, 1, so abduction changes nothing about the effect. The XOR example is the real lesson: data from experiments pin down rung 2, but rung 3 asks about individuals, and two mechanisms that look identical in every experiment can give opposite individual answers. Ask the room the regret question first: a patient failed on B; would A have saved them? Under Y := U_Y, no: they would have failed whatever we did. Under Y := T xor U_Y, yes: A works exactly for the patients B fails. No experiment can tell the two apart. This is why most applied work — and the rest of this deck — targets average effects (rung 2), which data plus assumptions can actually identify.
 :::
 
 ## Direct and indirect effects: Berkeley's real question {.smaller .deeper data-menu-title="Mediation: direct and indirect"}
@@ -4532,7 +4545,7 @@ In Foundations, department turned out to be a **mediator**: gender → departmen
 :::
 ::: {.column width="60%"}
 - **Controlled direct effect** ${\text{CDE}(m) = \mathbb{E}[Y(1, m) - Y(0, m)]}$<br>[Swap the name on the file, send it to the **same** department $m$. One number per department.]{.muted}
-- **Natural direct effect** ${\text{NDE} = \mathbb{E}[Y(1, M(0))] - \mathbb{E}[Y(0, M(0))]}$<br>[Swap the name, but keep each applicant in the department **they would have chosen as a man**.]{.muted}
+- **Natural direct effect** ${\text{NDE} = \mathbb{E}[Y(1, M(0))] - \mathbb{E}[Y(0, M(0))]}$<br>[Swap only the gender on the file, but send it to the department **this applicant would have chosen as a man** (imagining the person as a man, not just the file).]{.muted}
 - **Natural indirect effect** ${\text{NIE} = \mathbb{E}[Y(1, M(1))] - \mathbb{E}[Y(1, M(0))]}$<br>[Keep the file a woman's; move **only** the department, from the man's choice to the woman's.]{.muted}
 
 **Total effect** $\tau = \mathbb{E}[Y(1)] - \mathbb{E}[Y(0)] = \text{NDE} + \text{NIE}$: add and subtract $\mathbb{E}[Y(1, M(0))]$. Add and subtract $\mathbb{E}[Y(0, M(1))]$ instead and you get a second split; the next slide shows both.
@@ -7083,7 +7096,7 @@ Plot.plot({
     : esHxQ > 49 ? "More large stones pull it toward τ(large) = +4.3 pp, and the interval widens: only 80 large-stone patients got B."
     : "More small stones pull it toward τ(small) = +6.4 pp. The interval is narrowest near 25 % large, where the two CATEs' noise averages out best.";
   return html`<div class="readout">With <b>${esHxQ} %</b> large stones: A − B = <b>${f(d.est)} pp</b>, 95 % CI [${f(d.lo)}, ${f(d.hi)}].<br>
-    ${msg}${d.lo > 0 ? " Here the interval excludes 0 only because averaging two independent estimates cancels some noise: the same data reweighted, not a new finding." : ""} Whatever the mix, the estimate stays between +4.3 and +6.4 pp, a smaller move than its own uncertainty.</div>`;
+    ${msg}${d.lo > 0 ? " The interval clears 0 because averaging two independent estimates cancels some noise. That is fair for a hospital named in advance, not for a share picked because its interval clears 0." : ""} Whatever the mix, the estimate stays between +4.3 and +6.4 pp, a smaller move than its own uncertainty.</div>`;
 }
 ```
 :::
@@ -7098,12 +7111,12 @@ The assumptions box is the transport version of ignorability. The selection diag
 ## Estimating $\tau(x)$, live: S-, T- and DR-learners {.smaller .deeper data-menu-title="Meta-learners, live"}
 
 :::: {.columns}
-::: {.column width="38%"}
-With many covariates we **learn** $\tau(x)$. Three recipes (*meta-learners*) work with any regression method:
+::: {.column width="40%"}
+With many covariates there are too many cells to tabulate $\tau(x)$: we **learn** it. Three recipes (*meta-learners*):
 
-- **S** (single model): one regression of $Y$ on $(X, T)$; predict with $T = 1$, then $T = 0$. Here: $\hat f(X) + \hat\beta_T T$, **no $T \times X$ term**, so $\hat\tau(x) = \hat\beta_T$ for all.
-- **T** (two models): $\hat\tau(x) = \hat\mu_1(x) - \hat\mu_0(x)$, one per arm.
-- **DR** (doubly robust): each cross-fitted AIPW term $\hat\psi_i$ (patient $i$'s bracket in the AIPW formula) is a noisy guess of $\tau(X_i)$, unbiased if either model is right: regress the $\hat\psi_i$ on $X$. AIPW averages them over everyone, the DR-learner *locally*.
+- **S** (one model of $Y$ on $X$ and $T$). Barest form: $\hat f(X) + \hat\beta_T T$ ($\hat f$: a smooth curve), **no $T \times X$ term**, so $\hat\tau(x) = \hat\beta_T$ for all: not the ATE, but weighted toward $e(x)$ near 0.5 (*Regression vs ATE vs ATT*).
+- **T** (two models): $\hat\tau(x) = \hat\mu_1(x) - \hat\mu_0(x)$, one fit per arm.
+- **DR** (doubly robust): regress each patient's AIPW bracket $\hat\psi_i$ on $X$. With models fitted *without* $i$ (cross-fitting), $\hat\psi_i$ guesses $\tau(X_i)$ noisily, unbiased if $\hat\mu_t$ or $\hat e$ is right.
 
 ```{ojs}
 viewof esHxShare = Inputs.radio(["10%", "25%", "50%"], {value: "25%", label: "Share treated"})
@@ -7112,9 +7125,11 @@ viewof esHxSmooth = Inputs.radio(["stiff", "medium", "flexible"], {value: "mediu
 viewof esHxNew = Inputs.button("New sample")
 ```
 
-[Simulation: $X \sim$ uniform$[-2, 2]$; treatment more likely at high $X$; true $\tau(x) = 2\,\text{expit}(2x) - 0.5$ (green); untreated outcome $0.6x^2$ + noise. All learners use one smoother, a penalized spline ("stiff" = straight line).]{.tiny .muted}
+[Simulated: $X$ uniform on $[-2, 2]$, treatment likelier at high $X$, true $\tau(x)$ in green, untreated outcome $0.6x^2$ + noise. One **smoother** for all: least squares with a penalty on wiggliness; stiff = straight line, flexible = very wiggly.]{.tiny .muted}
 :::
-::: {.column width="62%"}
+::: {.column width="60%"}
+**Predict first:** at only **10 %** treated, where along $X$ will T and DR go wrong? Why?
+
 ```{ojs}
 //| output: false
 esHxND = debounce(viewof esHxN)
@@ -7205,7 +7220,7 @@ esHxLib = {
 ```{ojs}
 esHxSim = esHxLib.simulate(esHxND, esHxShare, esHxSmooth, 159 + 1000 * esHxNew)
 Plot.plot({
-  width: 700, height: 265, marginLeft: 72, marginBottom: 38, clip: true,
+  width: 700, height: 245, marginLeft: 72, marginBottom: 38, clip: true,
   ariaLabel: "True effect curve tau(x) and three estimates of it: the S-learner's flat line, the T-learner's curve and the DR-learner's curve, for X from -2 to 2.",
   x: {domain: [-2, 2], label: "X (higher X: more likely to be treated)", labelAnchor: "center", labelOffset: 32},
   y: {domain: [-1.5, 2.5], label: "Effect of treatment at X", grid: true},
@@ -7246,16 +7261,16 @@ Plot.plot({
       : "A flexible smoother with few patients chases noise: raise n or choose medium.";
   }
   return html`<div class="readout">RMS error vs the true τ(x): ${b("S", "S")} · ${b("T", "T")} · ${b("DR", "DR")}<br>
-    S-learner (this one has no T × X term): one number for everyone, τ̂ = ${f(s.sConst)}. It cannot say who benefits, and need not equal the average effect, 0.50.<br>${msg}</div>`;
+    S-learner: one number for everyone, τ̂ = ${f(s.sConst)} (the average effect is 0.50); it can't say who benefits.<br>${msg}</div>`;
 }
 ```
 
-[**Try this:** (1) **10 %** treated: where do the T and DR curves go wrong, and why there? (2) **stiff**: whose line is too steep; whose matches the best line (slope 0.61)? (3) n = 4000: whose error does not shrink?]{.small}
+[**Try this:** (1) **10 %** treated: were you right? (2) **stiff**: whose line is too steep; whose matches the best line (slope 0.61)? (3) n = 4000: whose error does not shrink?]{.small}
 :::
 ::::
 
 ::: {.notes}
-Optional slide. Stage: estimation of the CATE. One sentence to land: a meta-learner turns any regression method into a CATE estimator, and the three recipes fail in different ways.
+Optional slide. Stage: estimation of the CATE. One sentence to land: a meta-learner turns any regression method into a CATE estimator, and the three recipes fail in different ways. Take the Predict-first answers before switching to 10 % treated. The answer is low X, where treated patients are rare (the orange ticks under the plot): a learner can't see the effect where one arm is missing. Two lines worth saying aloud: the S-learner in general is one regression of Y on (X, T), predicted at T = 1 minus T = 0; and AIPW averages the psi_i over everyone, while the DR-learner averages them locally, by regressing them on X.
 
 What is implemented, precisely. X is uniform on [−2, 2]; the treatment probability is logistic in X with slope 1.25 and an intercept that makes 10, 25 or 50 % of patients treated; the true effect is tau(x) = 2 expit(2x) − 0.5, from −0.46 (mild harm at low X) to +1.46; the untreated outcome is 0.6 x² plus standard normal noise. Every learner uses the same smoother: a cubic B-spline with 20 segments and a second-difference penalty (a P-spline, Eilers and Marx 1996), penalty 30 for "medium" and 0.3 for "flexible"; "stiff" is an ordinary straight line. The S-learner is one model, f(X) + beta_T T, with no T × X term, so its estimate is the single number beta_T. The T-learner fits each arm separately and subtracts. The DR-learner (Kennedy, 2023) uses 5-fold cross-fitting: on four folds it fits mu-hat_1, mu-hat_0 and a logistic e-hat(x) (correctly specified here, clipped to [0.01, 0.99]); on the fifth it computes the AIPW term psi_i of the AIPW slide; then it regresses all the psi_i on X with the same smoother. "Error" is the root-mean-square gap between the estimated and true curves over X. Real S-learners (a random forest or boosting with T as one more feature) sit between the flat line and the T-learner: they find heterogeneity only if the algorithm chooses to use T × X, and regularization shrinks it toward a constant (Künzel et al., 2019).
 
@@ -7283,10 +7298,10 @@ An honest caveat for curious students. In this one-variable example a well-chose
 - A spread of $\hat\tau(x_i)$ is not evidence: noise alone spreads them.
 - **Calibration test** (Chernozhukov et al., 2018): regress $\tilde Y_i$ on $\bar{\hat\tau}\tilde T_i$ and $(\hat\tau_i - \bar{\hat\tau})\tilde T_i$ (residuals as in DML; **out-of-bag** $\hat\tau_i$, from trees that never saw $i$; $\bar{\hat\tau}$: their mean). Second slope clearly above 0: real differences; near 1: also the right size.
 - **RATE** (rank-weighted average treatment effect; Yadlowsky et al., 2025): rank by $\hat\tau$ on one half; on the other, check that the top-ranked gain more (next slide).
-- **Forking paths:** test 20 independent subgroups when none differs, and the chance that one looks "significant" at 5 % is 64 %. Pre-register modifiers; explore on one half, confirm on the other.
+- **Forking paths:** test 20 independent subgroups when none differs, and the chance that at least one looks "significant" at 5 % is 64 %. Pre-register modifiers; explore on one half, confirm on the other.
 
 ::: {.block .example data-title="Realistic simulated data: a growth-mindset nudge"}
-A causal forest on 10 391 students in 76 schools (simulated, modelled on a real trial): ATE 0.25 (95 % CI ± 0.04). Calibration slope **0.32** (SE 0.31, $p = 0.29$): no reliable heterogeneity. Ignore that students share schools and the slope becomes **0.63** (SE 0.13, $p \approx 2 \times 10^{-6}$): a "discovery" of school-level noise.
+A causal forest on 10 391 students in 76 schools (simulated, modelled on a real trial): ATE 0.25 (95 % CI ± 0.04). Second slope **0.32** (SE 0.31, $p = 0.29$): none reliable. Grow the forest ignoring that students share schools: **0.63** (SE 0.13, $p \approx 2 \times 10^{-6}$), a "discovery" of school noise.
 :::
 :::
 ::::
