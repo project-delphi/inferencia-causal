@@ -43,6 +43,15 @@ with open(os.path.join(HERE, "..", "assets", "three-scenes.js"), encoding="utf-8
     scenes_js = fh.read()
 
 
+def slide(title):
+    """Text of the slide whose '## ' heading starts with title, up to the next '## ' heading."""
+    k = deck_text.find("\n## " + title)
+    if k < 0:
+        return ""
+    e = deck_text.find("\n## ", k + 4)
+    return deck_text[k:e if e > 0 else len(deck_text)]
+
+
 # ---------------------------------------------------------------------------
 # Kidney stones (Charig et al. 1986): successes / patients
 # ---------------------------------------------------------------------------
@@ -421,6 +430,7 @@ r_all = np.corrcoef(berk[:, 0], berk[:, 1])[0, 1]
 r_fam = np.corrcoef(berk[fam, 0], berk[fam, 1])[0, 1]
 c.close(f"{S}: corr(talent, looks), everyone (seeded readout)", round(r_all, 2), 0.01, 1e-9)
 c.close(f"{S}: corr(talent, looks), famous only (seeded readout, n={fam.sum()})", round(r_fam, 2), -0.56, 1e-9)
+c.true(f"{S}: toggled readout says 'Negative' and the famous-only corr is negative", r_fam < 0)
 # Population value: with S = T + L ~ N(0,2), corr among S > 1.5 is (v-2)/(v+2), v = Var(S | S > 1.5).
 
 a_ = 1.5 / math.sqrt(2)
@@ -428,6 +438,11 @@ lam = norm.pdf(a_) / norm.sf(a_)
 v_ = 2 * (1 + a_ * lam - lam ** 2)
 c.close(f"{S}: population corr among the famous (analytic; seeded draw is in its 4 % tail)",
         r_fam, (v_ - 2) / (v_ + 2), 0.15)
+c.true(f"{S} notes: 132 famous", int(fam.sum()) == 132, str(fam.sum()))
+c.close(f"{S} notes: population corr among the famous about -0.68", round((v_ - 2) / (v_ + 2), 2), -0.68, 1e-9)
+c.true(f"{S} notes: 'this seed's draw is on the mild side' (|seeded| < |population|)", abs(r_fam) < abs((v_ - 2) / (v_ + 2)))
+c.true(f"{S}: notes, not the slide, carry the readout numbers 0.01 and -0.56",
+       "corr 0.01 for everyone, −0.56 among the 132 famous" in deck_text)
 c.true(f"{S}: notes 'navy line through everyone is flat' (|slope| < 0.05)",
        abs(np.polyfit(berk[:, 0], berk[:, 1], 1)[0]) < 0.05)
 
@@ -451,6 +466,49 @@ def death_rate(o, h=None):
 rr_all, rr_hd = death_rate(1) / death_rate(0), death_rate(1, 1) / death_rate(0, 1)
 c.true(f"{S}: obesity harmful for everyone, yet RR < 1 among heart patients (collider stratification)",
        rr_all > 1 and rr_hd < 1, f"RR all {rr_all:.2f}, RR | heart disease {rr_hd:.2f}")
+# 'Mediator only' feedback: if obesity harms everyone and nothing else causes both heart disease and death,
+# restricting to heart patients (or to people without it) leaves RR >= 1. 2000 random harmful models, exact.
+med_rng, med_ok = np.random.default_rng(3871), True
+for _ in range(2000):
+    # death risk p[o, h, u]: any table, with interactions, that never falls when o or h goes from 0 to 1 (harm everywhere)
+    p_ = np.zeros((2, 2, 2))
+    p_[0, 0] = med_rng.uniform(0, 1, 2)
+    p_[0, 1] = p_[0, 0] + med_rng.uniform(0, 1, 2) * (1 - p_[0, 0])
+    p_[1, 0] = p_[0, 0] + med_rng.uniform(0, 1, 2) * (1 - p_[0, 0])
+    p_[1, 1] = np.maximum(p_[0, 1], p_[1, 0]) + med_rng.uniform(0, 1, 2) * (1 - np.maximum(p_[0, 1], p_[1, 0]))
+    pu_ = med_rng.uniform(0.05, 0.95)
+    h0 = med_rng.uniform(0, 0.5)
+    pH_ = (h0, h0 + med_rng.uniform(0, 0.5))          # obesity raises heart disease; U does not (mediator only)
+    def d_rate(o, h):                                  # U independent of obesity and of heart disease
+        return (1 - pu_) * p_[o, h, 0] + pu_ * p_[o, h, 1]
+    med_ok &= d_rate(1, 1) >= d_rate(0, 1) - 1e-12 and d_rate(1, 0) >= d_rate(0, 0) - 1e-12
+    all_ = lambda o: pH_[o] * d_rate(o, 1) + (1 - pH_[o]) * d_rate(o, 0)
+    med_ok &= all_(1) >= all_(0) - 1e-12
+c.true(f"{S}: quiz 'mediator only' feedback: with no U -> heart disease arrow and no protective route, harm stays harm within each stratum", med_ok)
+# ... but a protective direct route can flip the sign within a stratum even when the total effect is harmful (Berkeley-style):
+p_flip = np.array([[[0.10, 0.10], [0.50, 0.50]], [[0.05, 0.05], [0.45, 0.45]]])   # p[o, h, u]: direct route protects
+pHf = (0.1, 0.6)
+tot = [pHf[o] * p_flip[o, 1, 0] + (1 - pHf[o]) * p_flip[o, 0, 0] for o in (0, 1)]
+c.true(f"{S}: feedback says 'could look protective only if one of those routes protects': with a protective direct route, RR | H < 1 while total RR > 1",
+       tot[1] > tot[0] and p_flip[1, 1, 0] < p_flip[0, 1, 0], f"total {tot[1] / tot[0]:.2f}, within H=1 {p_flip[1, 1, 0] / p_flip[0, 1, 0]:.2f}")
+op_sl = slide("Collider bias in real data: the obesity paradox")
+c.true(f"{S}: quiz has four options, the correct one is the collider, and the hint no longer gives it away",
+       op_sl.count('"Confounder: it causes obesity and death, so adjust for it"') == 2
+       and 'quiz(opQ, "Collider: restricting to it links obesity to other causes of death"' in op_sl
+       and '"Mediator only: restricting to it hides part of obesity\'s harm"' in op_sl
+       and "Do any of them also affect death?" not in op_sl and "draw every arrow *into* heart disease" in op_sl)
+c.true(f"{S}: U, its arrows and the link are hidden until the quiz is answered",
+       "const shown = opQ !== null;" in op_sl and op_sl.count('visibility="${shown ? "visible" : "hidden"}"') == 1)
+# U must not cause obesity (else it is a confounder, not part of the collider story): no 'diet history' in U
+c.true(f"{S}: U's examples do not cause weight ('diet history' gone; diet named as a confounder)",
+       "diet history" not in deck_text and "they don't change weight (unlike diet, a confounder)" in deck_text)
+c.true(f"{S}: answer answers the cardiologists' question; adjusting for the unmeasured U is only in the notes, as an 'if'",
+       "Should heart patients gain weight? That is about change *after* diagnosis" in op_sl and "causal only if $X$ holds every confounder" in op_sl and "adjusting for $U$" not in op_sl
+       and "adjusting for U, if it were measured, would close" in op_sl)
+
+
+c.true("d-separation: Theorem 7 keeps the condition that S contains neither variable",
+       "If a set $S$ not containing $T$ or $Y$ d-separates them in graph $G$" in slide("d-separation: reading independence off the graph"))
 
 
 # ---------------------------------------------------------------------------
@@ -822,16 +880,41 @@ for k_ in (1, 2, 3):
 # Counterfactuals
 # ---------------------------------------------------------------------------
 S = "Counterfactuals in an SCM"
-U_ = 1 - 0                       # abduction: U = Y - T with T = 0, Y = 1
-c.close(f"{S}: Y := T + U, observed T=0, Y=1 -> Y(1)", 1 + U_, 2, 0)
-cf_ok = True
-for f, y1_after in ((lambda t, u: u, 1), (lambda t, u: t ^ u, 0)):
+U_ = 1 - 0                       # abduction: U_Y = Y - T with T = 0, Y = 1
+c.close(f"{S}: Y := T + U_Y, observed T=0, Y=1 -> Y_i(1)", 1 + U_, 2, 0)
+c.close(f"{S}: ... and tau_i = Y_i(1) - Y_i(0) = 2 - 1", (1 + U_) - (0 + U_), 1, 0)
+cf_ok, u_after = True, []
+for f, y1_after in ((lambda t, u: u, 0), (lambda t, u: t ^ u, 1)):
     for t in (0, 1):
         p_do = sum(0.5 * f(t, u) for u in (0, 1))
         cf_ok &= abs(p_do - 0.5) < 1e-12
-    us = [u for u in (0, 1) if f(0, u) == 1]          # abduction from T = 0, Y = 1
+    us = [u for u in (0, 1) if f(0, u) == 0]          # abduction from T = 0, Y = 0 (failed on B)
+    u_after += us
     cf_ok &= len(us) == 1 and f(1, us[0]) == y1_after
-c.true(f"{S}: Y:=U and Y:=T xor U agree on P(Y=1|do(t)) = 0.5 but give Y(1) = 1 vs 0 after T=0, Y=1", cf_ok)
+c.true(f"{S}: Y:=U_Y and Y:=T xor U_Y agree on P(Y=1|do(t)) = 0.5 but give Y(1) = 0 vs 1 after T=0, Y=0", cf_ok)
+c.true(f"{S}: after T=0, Y=0, abduction gives U_Y = 0 in both models", u_after == [0, 0], str(u_after))
+cf_sl = slide("Counterfactuals in an SCM")
+for s_ in ["$Y := T + U_Y$. We observed $T = 0,\\ Y = 1$", "this unit's $Y_i(1) = 2$", "its effect is $\\tau_i = 1$", "**failed on B** ($T = 0,\\ Y = 0$, so $U_Y = 0$ in both models)",
+           "The first model says no, $Y_i(1) = 0$; the second says yes, $Y_i(1) = 1 \\oplus 0 = 1$"]:
+    c.true(f"{S}: slide says '{s_}'", s_ in cf_sl)
+# Footnote: from the experiment, P(Y(1)=1) = P(Y(0)=1) = 0.5. The share of B's failures that A would have saved,
+# P(Y(1)=1 | Y(0)=0) = P(Y(1)=1, Y(0)=0) / P(Y(0)=0), ranges over [0, 1] across joint laws with these margins;
+# monotonicity (Y(1) >= Y(0)) forces it to 0, the value of Y := U_Y; XOR (Y(1) = 1 - Y(0)) violates monotonicity and gives 1.
+ps_vals = []
+for q in np.linspace(0, 0.5, 51):                 # q = P(Y(1)=1, Y(0)=0); margins 0.5/0.5 fix the rest
+    joint = {(1, 0): q, (0, 1): q, (1, 1): 0.5 - q, (0, 0): 0.5 - q}
+    ps_vals.append(joint[1, 0] / (joint[1, 0] + joint[0, 0]))
+c.true(f"{S} footnote: without monotonicity the experiment allows any value from 0 to 1", min(ps_vals) == 0 and abs(max(ps_vals) - 1) < 1e-12)
+mono = [v_ for q, v_ in zip(np.linspace(0, 0.5, 51), ps_vals) if q == 0]   # monotone: no (Y(1)=0, Y(0)=1) units, so q = 0
+c.true(f"{S} footnote: monotonicity gives 0; the XOR model (A harms those B cures) breaks it",
+       mono == [0.0] and any(f1 == 0 and f0 == 1 for f1, f0 in ((1 ^ u, 0 ^ u) for u in (0, 1))))
+c.true(f"{S}: XOR in words: A cures exactly the patients B fails, and the reverse",
+       all((1 ^ u) == 1 - u for u in (0, 1)) and "A cures exactly the patients B fails, and the reverse" in cf_sl)
+c.true(f"{S} footnote: monotonicity + equal cure rates (0.5, 0.5) force Y(1) = Y(0) for everyone ('they cure the same patients')",
+       "A and B cure equally often, so then they cure the same patients" in cf_sl and mono == [0.0])
+c.true(f"{S} footnote text", "*Monotonicity* (A never harms anyone B would have cured) rules out the XOR model and pins it at 0" in cf_sl and "anywhere from 0 to 1" in cf_sl)
+c.true(f"{S}: no bare U left in the worked examples (U_Y throughout)",
+       "Y := T + U$" not in cf_sl and "Y := U$" not in cf_sl and "P(U)" not in cf_sl)
 
 
 # ---------------------------------------------------------------------------

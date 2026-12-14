@@ -155,6 +155,32 @@ c.close("Warm-up results: 5.4 -> 5.1 is entirely the Beta(1,1) pull (plug-in of 
 pull = np.abs(mu0 - SUCC / TOT)
 c.true("Warm-up results: the pull is largest in A-small (87) and B-large (80)",
        set(np.argsort(pull)[-2:]) == {0, 3}, f"pulls (pp) {np.round(100 * pull, 2)}")
+# The pulls are uneven: the small-stone gap shrinks, the large-stone gap widens (slide and notes)
+gs_raw, gl_raw = 100 * (SUCC[0] / TOT[0] - SUCC[2] / TOT[2]), 100 * (SUCC[1] / TOT[1] - SUCC[3] / TOT[3])
+gs_post, gl_post = 100 * (mu0[0] - mu0[2]), 100 * (mu0[1] - mu0[3])
+c.close("Warm-up results (notes): small-stone gap 6.44 -> 5.74 pp", round(gs_raw, 2), 6.44, 1e-9)
+c.close("Warm-up results (notes): small-stone gap after the pull 5.74", round(gs_post, 2), 5.74, 1e-9)
+c.close("Warm-up results (notes): large-stone gap 4.25 -> 4.54 pp", round(gl_raw, 2), 4.25, 1e-9)
+c.close("Warm-up results (notes): large-stone gap after the pull 4.54", round(gl_post, 2), 4.54, 1e-9)
+c.true("Warm-up results: slide rounding 6.4 -> 5.7 and 4.3 -> 4.5",
+       (round(gs_raw, 1), round(gs_post, 1), round(gl_raw, 1), round(gl_post, 1)) == (6.4, 5.7, 4.3, 4.5))
+c.true("Warm-up results: the flat prior shrinks the small-stone gap but widens the large-stone gap",
+       gs_post < gs_raw and gl_post > gl_raw)
+c.close("Warm-up results (notes): A-small drops about 1 point (0.97)", 100 * pull[0], 0.97, 0.01)
+c.close("Warm-up results (notes): B-large drops about half a point (0.46)", 100 * pull[3], 0.46, 0.01)
+c.close("Warm-up results (notes): net 0.51 x 5.74 + 0.49 x 4.54 = 5.15", 358 / 702 * gs_post + 344 / 702 * gl_post, 5.15, 0.005)
+_wr = slide("Warm-up: the results")
+c.true("Warm-up results: slide explains the uneven pulls (no 'shrinks every effect' reading)",
+       "**shrinks** the small-stone gap (6.4 → 5.7 pp)" in _wr and "**widens** the large one (4.3 → 4.5)" in _wr)
+# Warm-up: 'Beta(1, 1) acts like one imaginary success and one imaginary failure: mean (s + 1)/(n + 2)'
+c.true("Warm-up: Beta(1 + s, 1 + f) posterior mean equals (s + 1)/(n + 2) in all four cells",
+       np.allclose(mu0, (SUCC + 1) / (TOT + 2)))
+c.close("Warm-up results (notes): A-small posterior mean 82/89 = 92.1 %", round(100 * mu0[0], 1), 92.1, 1e-9)
+c.close("Warm-up results (notes): A-small raw rate 81/87 = 93.1 %", round(100 * SUCC[0] / TOT[0], 1), 93.1, 1e-9)
+c.close("Warm-up results (notes): 6 % of the posterior lies below 0", round(100 * (1 - P0_0)), 6, 1e-9)
+c.true("Warm-up results (notes): that 6 % exceeds the 2.5 % the interval leaves out below", 1 - P0_0 > 0.025)
+c.true("Warm-up: slide states the pseudo-count reading of the flat prior",
+       "one imaginary success and one imaginary failure" in slide("Warm-up: the kidney stones, the Bayesian way"))
 # >= 10^6-draw Monte Carlo cross-check of the exact grid (the deck's R recipe, numpy RNG)
 K = 2_000_000
 th = np.column_stack([NP.beta(al[k], be[k], K) for k in range(4)])
@@ -362,8 +388,25 @@ c.true("Live widget readout: mean, SD, P(tau>0), P(tau>2) all fall monotonically
        all(np.diff(means) < 0) and all(np.diff(sds) < 0) and all(np.diff(p0s) < 0) and all(np.diff(p2s) < 0))
 c.true("Live widget readout 'mass stays mostly right of 0': P(tau > 0) >= 0.75 for every a",
        min(p0s) >= 0.75, f"min {min(p0s):.4f}")
-c.true("Live widget readout 'direction robust, size not': relative fall of mean > relative fall of P(tau>0)",
-       (1 - means[-1] / means[0]) > 2 * (1 - p0s[-1] / p0s[0]))
+c.true("Live widget readout 'P(tau > 0) falls far more slowly than the mean': relative fall of mean > 2x that of P(tau>0)",
+       all((1 - means[i] / means[0]) > 2 * (1 - p0s[i] / p0s[0]) for i in range(1, len(sweep))))
+c.true("Live widget notes 'mean and spread both shrink, the mean faster': mean/SD falls monotonically in a",
+       all(np.diff(np.array(means) / np.array(sds)) < 0))
+c.true("Live widget readout no longer claims the direction is 'robust'",
+       "The <i>direction</i> is robust" not in DECK and "much less sensitive to the prior than the <i>size</i>" in DECK)
+# Readout branches: a <= 20 'mild ... shrinks a little'; 20 < a < 100 'moderate: tau shrinks noticeably,
+# P(tau > 0) only a little'; a >= 100 'strong ... the mean shrinks a lot'
+_fall = {a: 1 - e.mean / sweep[0][1].mean for a, e in sweep}
+_pfall = {a: (1 - sweep[0][1].cdf(0.0)) - (1 - e.cdf(0.0)) for a, e in sweep}
+c.true("Live widget readout 'mild skeptic ... shrinks a little': mean falls under a fifth for a <= 20",
+       all(_fall[a] < 0.2 for a in _fall if 0 < a <= 20), str({a: round(_fall[a], 3) for a in (10, 20)}))
+c.true("Live widget readout 'moderate skeptic: tau shrinks noticeably, P(tau > 0) only a little' for 20 < a < 100",
+       all(0.15 < _fall[a] < 0.5 and _pfall[a] < 0.07 for a in _fall if 20 < a < 100),
+       str({a: (round(_fall[a], 3), round(_pfall[a], 3)) for a in (30, 90)}))
+c.true("Live widget readout 'strong skeptic ... the mean shrinks a lot' for a >= 100 (at least 45 %)",
+       all(_fall[a] >= 0.45 for a in _fall if a >= 100), f"a=100: {_fall[100]:.3f}")
+c.true("Live widget readout: with Adjust off the labels say 'crude A − B (not τ)', not τ",
+       'Posterior mean of ${byAdj ? "τ" : "the crude A − B (not τ)"}' in DECK and 'byAD < 100 ? "A moderate skeptic' in DECK)
 print(f"      info: 'mild skeptic ... shrinks a little' boundary a = 50: mean {100 * means[5]:.2f} pp = "
       f"{means[5] / means[0]:.0%} of flat; P(tau>2) {p2s[5]:.2f}")
 pu500 = W[(500, False)]["pPos"]
@@ -803,4 +846,10 @@ else:
     print("SKIP  Rscript not found")
 
 print(f"\nruntime {time.time() - T0:.1f} s")
+# Live widget, Adjust off: legend, fill and ariaLabel name the crude difference, not tau
+_hist = DECK[DECK.find('Plot.rectY(byDraws'):DECK.find('Plot.rectY(byDraws') + 400]
+c.true("Bayesian kidney stones, live: with Adjust off the legend says 'crude', not tau",
+       'byAdj ? ["τ ≤ 0: B better", "τ > 0: A better"] : ["crude ≤ 0: B looks better", "crude > 0: A looks better"]' in DECK
+       and '(byAdj ? "τ > 0: A better" : "crude > 0: A looks better")' in _hist
+       and '${byAdj ? "the effect τ" : "the crude A − B difference, which is not τ,"}' in DECK)
 c.done()
