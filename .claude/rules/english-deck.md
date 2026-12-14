@@ -23,9 +23,11 @@ Clarity comes first: the author found an earlier, heavier version "didn't go dow
 
 Before the first section, the opening runs: title, motivation, **The objective**, **Course outline** (one row per
 section: the question it answers, what you learn, its data), the anatomy of an analysis, **The data in this deck** (the
-four real datasets, one column each: source, rows, $T$, $Y$, $X$, the question, where used) and **Which method when?**
-(the decision map, `#method-map`). Then seven `#` sections, each with `##` slides, a pipeline strip showing its stage,
-and a `{.recap}` slide:
+four real datasets, one column each: source, rows, $T$, $Y$, $X$, the question, where used), **Every method in this
+deck, on one map** (the clickable mind map, `#methods-mindmap`: families by the problem they solve, colour = classical,
+Bayesian or either school, size = core or optional) and **Which method when?** (the decision map, `#method-map`).
+OJS widgets in the opening use the `fd` prefix. Then seven `#` sections, each with `##` slides, a pipeline strip showing
+its stage, and a `{.recap}` slide:
 
 | Section | OJS prefix |
 |:--|:--|
@@ -42,8 +44,9 @@ When you add, move or remove a slide, also update:
 - the Course outline slide (titles must match the section titles; `verify/18_opening.py` checks);
 - the section's recap;
 - the Anatomy slide, if the slide adds a method;
-- the method map (opening), "A map of the methods" and "Which estimator should you prefer?" (Section 7), if it adds a
-  method or a design;
+- the mind map's `fdMmData` and the decision map (opening), "A map of the methods" and "Which estimator should you
+  prefer?" (Section 7), if it adds a method or a design. The mind map's notes quote its counts; `verify/18_opening.py`
+  checks each node's slide, section, school and core/optional flag against the deck, and those counts;
 - the data slide and a `[Dataset N · …]{.datatag}` on its first slide, if it adds a real dataset that students analyse
   (published cases keep their `.casetag`);
 - the notation appendix, if it adds a symbol;

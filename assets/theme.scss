@@ -504,6 +504,25 @@ $presentation-h2-font-size: 1.45em;
 .reveal .intro-eg { grid-column: 4; display: flex; align-items: center; color: $muted; font-size: 0.92em; }
 .reveal .intro-no { grid-column: 1; text-align: center; color: $muted; font-weight: 600; font-size: 0.85em; line-height: 1.1; }
 .reveal .intro-head { color: $muted; font-size: 0.85em; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+/* "Every method in this deck, on one map": the fdMm mind map (OJS). Fill = school, size = core or optional */
+.reveal .fd-mm svg.fd-mm-map { display: block; width: 100%; height: auto; overflow: visible; font-family: "Source Sans 3", sans-serif; }
+.reveal .fd-mm-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.8em; }
+.reveal .fd-mm-bar .es-btns { margin: 0; align-items: center; }
+.reveal .fd-mm-bar .es-head { margin: 0 0.2em 0 0; }
+.reveal .fd-mm-bar .es-btn { padding: 0.12em 0.7em; }
+.reveal .fd-mm-key { color: $muted; font-size: 0.82em; white-space: nowrap; }
+.reveal .fd-mm-node { cursor: pointer; }
+.reveal .fd-mm-node:focus { outline: none; }
+/* SVG <g>s get no CSS outline in WebKit: mark keyboard focus on the shapes inside instead */
+.reveal .fd-mm-node:focus-visible > rect, .reveal .fd-mm-node:focus-visible > circle { stroke: $accent-text; stroke-width: 3px; }
+.reveal .fd-mm-fade { transition: opacity 0.2s; }
+@media (prefers-reduced-motion: reduce) { .reveal .fd-mm-fade { transition: none; } }
+.reveal .smaller .readout.fd-mm-readout { font-size: 0.8em; margin-top: 0.2em; min-height: 3.9em; }
+.reveal .fd-mm-tag { font-weight: 700; }
+.reveal .fd-mm-C { color: #1f5f8b; }
+.reveal .fd-mm-B { color: $alert; }
+.reveal .fd-mm-I { color: $navy; }
+.reveal .fd-mm-rel { color: $muted; }
 /* The four datasets, side by side: one column per dataset */
 .reveal table.intro-data, .reveal .intro-data table { font-size: 0.76em; }
 .reveal .intro-data td, .reveal .intro-data th { padding: 0.22em 0.5em; vertical-align: top; line-height: 1.22; }
