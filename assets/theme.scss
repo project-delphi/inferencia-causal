@@ -513,7 +513,8 @@ $presentation-h2-font-size: 1.45em;
 .reveal .fd-mm-key { color: $muted; font-size: 0.82em; white-space: nowrap; }
 .reveal .fd-mm-node { cursor: pointer; }
 .reveal .fd-mm-node:focus { outline: none; }
-.reveal .fd-mm-node:focus-visible { outline: 3px solid $accent-text; outline-offset: 2px; }
+/* SVG <g>s get no CSS outline in WebKit: mark keyboard focus on the shapes inside instead */
+.reveal .fd-mm-node:focus-visible > rect, .reveal .fd-mm-node:focus-visible > circle { stroke: $accent-text; stroke-width: 3px; }
 .reveal .fd-mm-fade { transition: opacity 0.2s; }
 @media (prefers-reduced-motion: reduce) { .reveal .fd-mm-fade { transition: none; } }
 .reveal .smaller .readout.fd-mm-readout { font-size: 0.8em; margin-top: 0.2em; min-height: 3.9em; }

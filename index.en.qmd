@@ -156,7 +156,7 @@ Four real datasets carry the deck; the decision map two slides on uses three of 
 | | 1 · Kidney stones | 2 · Berkeley admissions | 3 · NSW job training | 4 · NHEFS smokers |
 |:--|:--|:--|:--|:--|
 | **Source** | Charig et al. (1986), *BMJ* | Bickel, Hammel & O'Connell (1975) | LaLonde (1986); Dehejia & Wahba (1999) | Hernán & Robins, *What If* (2020) |
-| **Rows** | 700 patients | 4,526 applicants to the six largest graduate departments, fall 1973 | 445 men in a lottery for places (185 won, 260 lost); plus 2,490 men who never applied, from a national survey (PSID), put in place of the 260 to test whether adjusting for $X$ recovers the lottery's answer | 1,629 smokers aged 25–74 in a US national health survey, weighed in 1971–75; 1,566 weighed again in 1982 |
+| **Rows** | 700 patients | 4,526 applicants to the six largest graduate departments, fall 1973 | 445 men in a lottery for places (185 won, 260 lost); plus 2,490 men who never applied, from a national survey, put in place of the 260 to test whether adjusting for $X$ recovers the lottery's answer | 1,629 smokers aged 25–74 in a US national health survey, weighed in 1971–75; 1,566 weighed again in 1982 |
 | **Treatment $T$** | open surgery (A) or keyhole surgery (B), chosen by doctors | the applicant's gender (nobody can assign it: see Section 1) | a place in the program: a guaranteed job for 9 to 18 months | quitting smoking by 1982 |
 | **Outcome $Y$** | **success**: three months later, the stone gone or only fragments under 2 mm (millimetres) left | **admitted** or not | **earnings in 1978**, in 1982 dollars (adjusted for inflation) | **weight change**, 1971 to 1982, in kg |
 | **Recorded before $T$** | stone size: under 2 cm, or 2 cm and over | nothing: department is chosen *after* gender | age, schooling, race, marriage, degree, earnings in 1974 and 1975 | sex, race, age, education, cigarettes a day, years smoked, exercise, activity, 1971 weight |
@@ -231,7 +231,7 @@ viewof fdMm = {
     a.textContent = f.name;
     const b = el("text", {x: f.x, y: f.y + 14, "text-anchor": "middle", fill: "#f3c99b", "font-size": 12.5, "font-style": "italic"}, g);
     b.textContent = f.problem;
-    button(g, `Family: ${f.name}. The problem: ${f.problem}`, () => set({f: "all", sel: root.value.sel === "fam:" + f.id ? null : "fam:" + f.id}));
+    button(g, `Family: ${f.name}. The problem: ${f.problem}`, () => set({sel: root.value.sel === "fam:" + f.id ? null : "fam:" + f.id}));
   }
   // Methods: fill = school, size = core or optional
   for (const m of ms) {
@@ -243,7 +243,7 @@ viewof fdMm = {
     m.text = el("text", {x: m.x + m.sx * (m.r + 9), y: m.y + 5, "text-anchor": m.sx < 0 ? "end" : "start",
       fill: m.core ? "#14213d" : "#5b6478", "font-size": m.core ? 15 : 13.5}, g);
     m.text.textContent = m.label + (m.core ? "" : "°");
-    button(g, `${m.label}: ${SCHOOL[m.school]}, ${m.core ? "core path" : "optional"}`, () => set({f: "all", sel: root.value.sel === m.id ? null : m.id}));
+    button(g, `${m.label}: ${SCHOOL[m.school]}, ${m.core ? "core path" : "optional"}`, () => set({sel: root.value.sel === m.id ? null : m.id}));
   }
   // Filter pills double as the colour legend
   const sw = (school, r = 7) => `<svg width="${2 * r + 4}" height="${2 * r + 4}" aria-hidden="true" style="vertical-align:-0.15em"><circle cx="${r + 2}" cy="${r + 2}" r="${r}" fill="${FILL[school]}" stroke="${school === "I" ? "#14213d" : "#fff"}" stroke-width="${school === "I" ? 2 : 1.5}"/></svg>`;
@@ -266,7 +266,7 @@ viewof fdMm = {
     const near = new Set([selM, ...rel.flatMap(l => l.slice(0, 2))]);
     pills.forEach(b => { b.classList.toggle("on", b.dataset.f === f); b.setAttribute("aria-pressed", b.dataset.f === f); });
     for (const m of ms) {
-      let op = show(m) ? 1 : 0.15;
+      let op = show(m) || (selM && near.has(m.id)) ? 1 : 0.15;
       if ((selF && m.fam !== selF) || (selM && !near.has(m.id))) op = Math.min(op, 0.3);
       m.g.style.opacity = m.edge.style.opacity = op;
       m.ring.setAttribute("visibility", m.id === selM ? "visible" : "hidden");
@@ -397,7 +397,7 @@ fdMmData = ({
 ```
 
 ::: {.notes}
-A picture of the whole toolbox, before the next slide asks which tool to pick. Walk the encodings once. The centre is the one question every method answers: the effect of T on Y. Each navy box is a family of methods, and under its name is the problem it solves (a coin chose who got T; all common causes were measured; a common cause was never measured; and so on). Colour is the school, as this deck teaches each method: blue is classical (frequentist), orange is Bayesian, and hollow nodes are identification and design tools that need no probability model of their own, so either school uses them. Size is the route through the deck: big nodes are on the core path, small ones with a degree sign are on optional slides. Tell students that every name is a label for now; nobody is expected to know them yet. Clicking a method or a family resets the filter to All.
+A picture of the whole toolbox, before the next slide asks which tool to pick. Walk the encodings once. The centre is the one question every method answers: the effect of T on Y. Each navy box is a family of methods, and under its name is the problem it solves (a coin chose who got T; all common causes were measured; a common cause was never measured; and so on). Colour is the school, as this deck teaches each method: blue is classical (frequentist), orange is Bayesian, and hollow nodes are identification and design tools that need no probability model of their own, so either school uses them. Size is the route through the deck: big nodes are on the core path, small ones with a degree sign are on optional slides. Tell students that every name is a label for now; nobody is expected to know them yet. A filter stays on while you click a method or family: the selected method and its linked methods show at full strength; the centre clears both.
 
 The numbers: 30 methods in 7 families; 16 classical, 6 Bayesian, 8 identification and design tools; 20 on the core path, 10 optional. Ask the room the readout's question first and take a vote. The kidney stones are in Adjustment (all common causes measured: stone size), and a Bayesian analysis of the same records stays there: Bayesian g-computation is in the same family. Then press Bayesian: the 6 orange nodes sit in 4 different families (adjustment, natural experiments, stress tests, beyond the average), and no family is orange throughout. That is the lesson of the slide. The family is chosen by the question you face: how the treatment was assigned, what to adjust for, how wrong you could be, who benefits. Classical or Bayesian is a later choice about how to estimate and how to state uncertainty, and almost every node could be done either way (the deck shows the Bayesian versions where they teach something new). Press Classical: 16 methods in 6 families (all but stress tests). Press Either school: 8 tools in 4 families; point out that the backdoor criterion and the E-value need no model of their own, and that this is where most of the real arguing happens. Two placements to explain if asked: target trial emulation sits with the g-methods under "Treatment in time" because both are about when treatment starts and how it unfolds (its own assumption is the same as adjustment's), and "Decide with the posterior" sits under "Beyond the average" because it asks a question the average effect alone does not answer: what to do.
 

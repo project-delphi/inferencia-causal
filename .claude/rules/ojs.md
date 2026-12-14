@@ -65,7 +65,8 @@ change a helper, change the port too and run `verify/run_all.sh`.
   3. Speaker notes with the numbers to expect.
 - **Accessibility:**
   - Give every `Plot.plot({...})` an `ariaLabel` (one sentence: what the chart shows).
-  - Give hand-made `<svg>`s `role="img"` and an `aria-label`.
+  - Give hand-made `<svg>`s `role="img"` and an `aria-label`. An SVG whose parts are buttons (the opening mind map)
+    is `role="group"` instead, since `role="img"` hides its children from screen readers.
   - Readouts are announced automatically (`assets/three-body.html` makes their cells `aria-live`).
 - **Speed:** keep each update under about 150 ms. Students run the deck on laptops and phones. Precompute what you can.
 - **Axes:** label every axis in words.
