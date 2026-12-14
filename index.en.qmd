@@ -3486,7 +3486,7 @@ This slide is the reason the section exists. In the kidney stones there was a si
 An SCM has three ingredients:
 
 1. the variables we model (here $X$, $T$, $Y$);
-2. background factors $U_X, U_T, U_Y$ with a distribution $P(U)$: each variable's own unrecorded causes, assumed **independent of each other** unless the graph says otherwise;
+2. background factors $U_X, U_T, U_Y$: each variable's own unrecorded causes, **independent** of each other (no red arrow);
 3. one assignment per modeled variable $V$, ${V := f_V(\mathrm{pa}_V, U_V)}$, where $\mathrm{pa}_V$ are the **parents** (direct causes) of $V$.
 :::
 :::
@@ -3500,12 +3500,12 @@ Joint distribution, one factor per mechanism:
 ${P(x, t, y) = P(x)\,P(t \mid x)\,P(y \mid t, x)}$
 :::
 
-[Foundations' $U$ (everything unrecorded) is split here into each variable's own part. The red arrow of the roles slide, an unrecorded cause of both $T$ and $Y$, would make $U_T$ and $U_Y$ dependent.]{.small}
+[Foundations' $U$ is split into each variable's own part. The roles slide's red arrow would make $U_T$ and $U_Y$ dependent.]{.small}
 :::
 ::::
 
 ::: {.block .intuition data-title="In plain words"}
-Each line is a **mechanism**: read ":=" as "is produced by"; its arguments are the arrows into $V$. The chain rule gives this product in *any* model. What independent background factors (no red arrow) add is that each factor **is** one mechanism: $P(y \mid t, x)$ is how $Y$ responds, not a blend of response and selection. So an intervention can swap one factor and keep the rest (next slide).
+Each line is a **mechanism**: read ":=" as "is produced by"; its arguments are the arrows into $V$. The chain rule gives this product in any model; independent background factors make each factor **one mechanism** ($P(y \mid t, x)$ is how $Y$ responds), so an intervention can swap one and keep the rest.
 :::
 
 ::: {.notes}
@@ -3575,9 +3575,7 @@ $${P(y \mid t) = \textstyle\sum_x \color{#d1495b}{P(x \mid t)}\,P(y \mid t, x)}$
 Cutting the arrows into $T$ leaves $X$'s own mechanism alone, so $X$ keeps its population mix $\color{#2e8b57}{P(x)}$. Seeing instead uses the mix of *who happened to get* $t$, $\color{#d1495b}{P(x \mid t)}$. The success rates $P(y \mid t, x)$ are the same in both.
 :::
 
-[Kidney stones: the Foundations numbers, A at 78.0 % (seeing) vs **83.3 % (doing), +5.4 pp over B**. What is new is *why* the weights are $P(x)$: they fall out of the surgery.]{.small}
-
-[This derivation adjusts for the **parents** of $T$, the arrows into it. That works whenever every parent is measured. The backdoor criterion, later in this section, says what to do when a parent is unmeasured or there are many candidates, like the five columns.]{.small .muted}
+[Kidney stones: A at 78.0 % (seeing) vs **83.3 % (doing), +5.4 pp over B**. New: *why* the weights are $P(x)$. This adjusts for the **parents** of $T$; when a parent is unmeasured, or there are many candidates, the backdoor criterion (later) takes over.]{.small}
 
 ::: {.notes}
 The numbers here are not new: students computed them on the Foundations standardization slide. What is new is the derivation. Start from the truncated factorization on the previous slide, P(x, y | do(t)) = P(x) P(y | t, x), and add it up over x: that is the whole proof of the doing formula. Then contrast it with seeing, which is the law of total probability over x applied to the observed P(y | t), so its weights are P(x | t). The surgery is what replaces P(x | t) by P(x): with the arrow from X into T cut, knowing t tells us nothing about x any more. If students ask why P(y | t, x) is the same in both: Y's mechanism was not touched by the surgery, and in this graph nothing else links T and Y once X is fixed. Arithmetic for the curious, A: seeing 0.25 × 93.1 + 0.75 × 73.0 = 78.0 %; doing 0.51 × 93.1 + 0.49 × 73.0 = 83.3 %.
@@ -4018,17 +4016,17 @@ The only backdoor path is $T \leftarrow X \to Y$. Conditioning on stone size $X$
 ## The backdoor adjustment formula
 
 ::: {.block .theorem data-title="Theorem 9 (Backdoor adjustment)"}
-If a set $X$ of measured variables satisfies the backdoor criterion for $(T, Y)$ (Definition 8 with $S = X$) and $P(t \mid x) > 0$ wherever $P(x) > 0$ (positivity), then
+If a set $X$ of measured variables satisfies the backdoor criterion ($S = X$) and $P(t \mid x) > 0$ wherever $P(x) > 0$ (positivity), then
 $$P(y \mid \operatorname{do}(t)) = \sum_x P(y \mid t, x)\, P(x),$$
-summing over every combination of values $x$ of the variables in $X$. This is also called the **g-formula** (Robins, 1986).
+summing over all values of $X$: the **g-formula** (Robins, 1986).
 :::
 
 ::: {.block .intuition data-title="In plain words"}
 **Compare treated and untreated within each level of $X$, then average over the whole population's $X$.** Everything on the right is observable: the causal question has become a statistical one.
 :::
 
-- This is the "doing" formula from *Comparing like with like*. What is new: the criterion tells you **which** $X$ makes it valid. Kidney stones, $X$ = stone size: **+5.4 pp** for A.
-- In potential-outcome language it delivers conditional ignorability, $(Y(0), Y(1)) \perp\!\!\!\perp T \mid X$. Section 4's estimators (regression, weighting, matching) all rest on it.
+- The "doing" formula of *Comparing like with like*; new is that the criterion says **which** $X$ makes it valid. Kidney stones: **+5.4 pp** for A.
+- In potential outcomes: ignorability given $X$, which all of Section 4 rests on.
 
 ::: {.notes}
 Callback to the opening hospital example: "were they already sicker?" is exactly the back door T ← severity → Y, and this formula is how you close it. For continuous X the sum becomes an integral. Point out that we have now derived the same formula three ways: by intuition (compare like with like), from potential outcomes (the identification theorem), and from the graph (truncated factorization plus the backdoor criterion). That convergence is the reassurance that these frameworks agree. The practical payoff: ignorability was an assumption stated in the abstract; the backdoor criterion lets you argue for it with an explicit story that colleagues can criticize arrow by arrow. Regression, IPW and matching are the estimators of Section 4.
@@ -4047,15 +4045,12 @@ Callback to the opening hospital example: "were they already sicker?" is exactly
 | **Cause of $T$ only** $Z$ | $Z \to T \to Y$ | no need | adds variance; if some $U$ still confounds, it usually makes that bias **larger**: fixing $Z$ removes the clean part of $T$'s variation |
 :::
 
-- **Mediator:** for a stroke drug that lowers blood pressure, comparing patients with equal *post-treatment* pressure hides that part of its effect.
-- **Collider:** analyzing only patients who came back for follow-up, when treatment and recovery both affect who comes back.
-
 ::: {.block .alert data-title="A tempting rule that is wrong"}
 Timing rules things **out**: never adjust for anything $T$ causes. It does not rule everything **in**: "adjust for everything measured before treatment" fails under M-bias (usually only a little). **The graph decides** (Cinelli, Forney & Pearl, 2022).
 :::
 
 ::: {.notes}
-Walk the rows with the backdoor criterion in hand. Confounder: the classic good control — it sits on a back door. Mediator and collider: both are descendants of T, so rule (i) already forbids them. Pre-treatment collider: C is a collider of two unmeasured causes; the path T ← U1 → C ← U2 → Y is blocked as long as you leave C alone, and adjusting for C opens it. "M-bias" refers to the shape of the drawn graph, not to the mediator M. In practice M-bias is often small, and if C is also a confounder there is a genuine trade-off. Cause of Y only (like the gene): no back door runs through it, so adjusting adds no bias, and because it explains part of Y's noise it usually tightens the estimate. Cause of T only (like the doctor on call): no back door runs through it, so it is not needed; adjusting for it removes useful variation in T and, if any unmeasured confounding remains, amplifies that bias.
+Walk the rows with the backdoor criterion in hand, using the five columns as examples. Mediator: for a stroke drug that lowers blood pressure, comparing patients with equal post-treatment pressure hides that part of its effect. Collider: analysing only patients who came back for follow-up, when treatment and recovery both affect who comes back. Confounder: the classic good control — it sits on a back door. Mediator and collider: both are descendants of T, so rule (i) already forbids them. Pre-treatment collider: C is a collider of two unmeasured causes; the path T ← U1 → C ← U2 → Y is blocked as long as you leave C alone, and adjusting for C opens it. "M-bias" refers to the shape of the drawn graph, not to the mediator M. In practice M-bias is often small, and if C is also a confounder there is a genuine trade-off. Cause of Y only (like the gene): no back door runs through it, so adjusting adds no bias, and because it explains part of Y's noise it usually tightens the estimate. Cause of T only (like the doctor on call): no back door runs through it, so it is not needed; adjusting for it removes useful variation in T and, if any unmeasured confounding remains, amplifies that bias.
 :::
 
 ## Check your understanding: adjust or not? {.smaller}
@@ -4703,12 +4698,12 @@ Orient what the data leave open, and veto the impossible, with knowledge: **time
 [**Your turn:** talent, looks, fame (*Collider bias*): which row is it, and which arrows would data find? **Kidney stones:** every pair is dependent, so data alone cannot orient a single arrow. Ours came from medicine and time order.]{.small}
 
 ::: {.notes}
-This slide is on the core path: the rest of the section assumed the graph was given, and students always ask where it comes from. Answer: mostly from knowledge, but data can narrow the options, and that is what causal discovery does. It is a genuinely different activity from everything else in the deck: instead of estimating an effect given a graph, it proposes the graph. The engine is d-separation used in reverse. Walk the four rows. In both chains and in the fork, A and C are dependent (the path through B is open) and become independent once you condition on B (the middle of a chain or fork blocks the path). Three different causal stories, one pattern of independences: they are Markov equivalent, and no amount of data from this system can tell them apart. The collider is the exception: A and C are independent (the path is blocked at B), and conditioning on B makes them dependent. That different fingerprint is why colliders, called v-structures when the two parents are not joined, are what data can detect. Verma and Pearl (1990) proved that two DAGs are Markov equivalent exactly when they have the same skeleton and the same v-structures. Two assumptions make the step from data to graph: faithfulness (if two variables are independent in the data, it is because the graph says so, not because two paths happen to cancel, like a drug that raises blood pressure through one route and lowers it by exactly as much through another) and no hidden common causes. Under them, data identify the equivalence class, drawn as a CPDAG. Ask the room: in the talent, looks and fame example of the collider-bias slide, which row is it? The collider: talent and looks are independent, dependent among the famous, so data alone would find the arrows into fame. Then the kidney stones. In the population every pair of the three variables is dependent, the skeleton is complete, there is no v-structure, so all six orderings of the three variables fit equally well: the arrows we drew came from medicine and time order, not from the table. (The optional PC slide adds a warning: in the actual sample it is worse. Treatment and success differ by only 4.6 points overall (A 78.0 %, B 82.6 %), and with 350 patients per arm a test of their independence gives p = 0.13 (likelihood-ratio test; 0.18 within stone sizes). At the usual 5 % level the PC algorithm of the next slide therefore deletes the treatment–success edge, sees stone size between two "independent" variables, and orients treatment → size ← success: treatment and success causing stone size. Nobody would believe that, because size is settled before treatment; that is the alert box in action: discovery output is a set of hypotheses to defend or reject with knowledge; time order and forbidden edges often orient what the data leave open.)
+This slide is on the core path: the rest of the section assumed the graph was given, and students always ask where it comes from. Answer: mostly from knowledge, but data can narrow the options, and that is what causal discovery does. It is a genuinely different activity from everything else in the deck: instead of estimating an effect given a graph, it proposes the graph. The engine is d-separation used in reverse. Walk the four rows. In both chains and in the fork, A and C are dependent (the path through B is open) and become independent once you condition on B (the middle of a chain or fork blocks the path). Three different causal stories, one pattern of independences: they are Markov equivalent, and no amount of data from this system can tell them apart. The collider is the exception: A and C are independent (the path is blocked at B), and conditioning on B makes them dependent. That different fingerprint is why colliders, called v-structures when the two parents are not joined, are what data can detect. Verma and Pearl (1990) proved that two DAGs are Markov equivalent exactly when they have the same skeleton and the same v-structures. Two assumptions make the step from data to graph: faithfulness (if two variables are independent in the data, it is because the graph says so, not because two paths happen to cancel, like a drug that raises blood pressure through one route and lowers it by exactly as much through another) and no hidden common causes. Under them, data identify the equivalence class, drawn as a CPDAG. Ask the room: in the talent, looks and fame example of the collider-bias slide, which row is it? The collider: talent and looks are independent, dependent among the famous, so data alone would find the arrows into fame. Then the kidney stones. In the population every pair of the three variables is dependent, the skeleton is complete, there is no v-structure, so all six orderings of the three variables fit equally well: the arrows we drew came from medicine and time order, not from the table. (The optional PC slide's notes add a warning: in the actual sample it is worse. Treatment and success differ by only 4.6 points overall (A 78.0 %, B 82.6 %), and with 350 patients per arm a test of their independence gives p = 0.13 (likelihood-ratio test; 0.18 within stone sizes). At the usual 5 % level the PC algorithm of the next slide therefore deletes the treatment–success edge, sees stone size between two "independent" variables, and orients treatment → size ← success: treatment and success causing stone size. Nobody would believe that, because size is settled before treatment; that is the alert box in action: discovery output is a set of hypotheses to defend or reject with knowledge; time order and forbidden edges often orient what the data leave open.)
 :::
 
 ## The PC algorithm, live {.smaller .deeper data-menu-title="PC algorithm: live"}
 
-PC returns the equivalence class as a **CPDAG**: arrows where every equivalent graph agrees, plain lines where they differ. **Kidney stones, a warning:** the treatment–success gap has $p = 0.13$; a 5 % test treats "not rejected" as "independent", so PC would report *treatment → size ← success*, which is impossible.
+PC returns a **CPDAG**: arrows where every equivalent graph agrees, plain lines where they differ.
 
 **Predict first:** with $n = 50$, which true edge will PC lose first? Then set $n = 1000$ and $\alpha = 0.20$: what kind of mistake appears?
 
@@ -4961,7 +4956,7 @@ grCdRun = {
 ```
 
 ::: {.notes}
-Optional slide. The PC algorithm (Spirtes and Glymour 1991; the "PC" is Peter and Clark) is the classic constraint-based discovery method, and with five variables students can watch every step. The true graph: age lowers exercise; exercise lowers weight and a poor diet raises it; weight raises blood pressure, and diet also raises blood pressure directly, but weakly (partial correlation of diet and blood pressure given weight 0.24 in the population). The data are 2,000 simulated people from that linear-Gaussian model; the n buttons use the first n of them, so larger n adds data to the same sample. Each test is Fisher's z on a partial correlation; p ≥ α means "independent", and the edge goes. The best PC can ever do is the CPDAG: the skeleton, the collider at weight, then two Meek orientations. Age — exercise can never be oriented from data alone; knowledge does it. Expected numbers with the default sample. n = 500, α = 0.05: everything right, 48 tests; separating sets age ⊥ diet given nothing, exercise ⊥ diet given nothing, age ⊥ weight given exercise, age ⊥ blood pressure given exercise, exercise ⊥ blood pressure given weight. The first four are d-separations of the true graph. The last one is not quite: conditioning on weight, a collider, opens exercise → weight ← diet → blood pressure, a faint path (partial correlation 0.08) that n = 500 cannot see. It does no harm here, because the edge really is absent; at n = 2000 PC finds the exact set, diet and weight. n = 50: PC misses diet → blood pressure (the test diet ⊥ blood pressure given weight has r = 0.225, p = 0.12), everything else is still right, and weight → blood pressure is still oriented by R1. n = 30: errors cascade: age ⊥ weight is accepted with nothing conditioned on (r = 0.34, p = 0.066), so exercise looks like a collider (age → exercise ← weight), the exercise–weight arrow flips, and both diet edges are lost. n = 1000, α = 0.20: an extra edge age — weight survives every test (a false alarm), and with it false colliders that flip weight → blood pressure. Over 400 fresh samples (the first 400 presses of New sample) at α = 0.05, PC gets the whole CPDAG right 94 % of the time at n = 500 but only once in 400 at n = 50, where it misses the diet → blood pressure edge 57 % of the time; at n = 1000, raising α from 0.05 to 0.20 raises the chance of at least one extra edge from 8 % to 40 %. The lessons: a missed edge comes from too little data (low power); an extra edge from too large an α; and one wrong test can flip arrows far away, because orientations propagate. The skeleton step is the order-independent "PC-stable" variant of Colombo and Maathuis (2014); conflicting colliders are shown as ↔, and Meek's (1995) rules R1–R3 do the propagation.
+Optional slide. A warning to give with it, on the kidney stones: the treatment–success gap has p = 0.13, and a 5 % test treats "not rejected" as "independent", so PC would report treatment → size ← success, which is impossible (details in the notes of the previous slide). The PC algorithm (Spirtes and Glymour 1991; the "PC" is Peter and Clark) is the classic constraint-based discovery method, and with five variables students can watch every step. The true graph: age lowers exercise; exercise lowers weight and a poor diet raises it; weight raises blood pressure, and diet also raises blood pressure directly, but weakly (partial correlation of diet and blood pressure given weight 0.24 in the population). The data are 2,000 simulated people from that linear-Gaussian model; the n buttons use the first n of them, so larger n adds data to the same sample. Each test is Fisher's z on a partial correlation; p ≥ α means "independent", and the edge goes. The best PC can ever do is the CPDAG: the skeleton, the collider at weight, then two Meek orientations. Age — exercise can never be oriented from data alone; knowledge does it. Expected numbers with the default sample. n = 500, α = 0.05: everything right, 48 tests; separating sets age ⊥ diet given nothing, exercise ⊥ diet given nothing, age ⊥ weight given exercise, age ⊥ blood pressure given exercise, exercise ⊥ blood pressure given weight. The first four are d-separations of the true graph. The last one is not quite: conditioning on weight, a collider, opens exercise → weight ← diet → blood pressure, a faint path (partial correlation 0.08) that n = 500 cannot see. It does no harm here, because the edge really is absent; at n = 2000 PC finds the exact set, diet and weight. n = 50: PC misses diet → blood pressure (the test diet ⊥ blood pressure given weight has r = 0.225, p = 0.12), everything else is still right, and weight → blood pressure is still oriented by R1. n = 30: errors cascade: age ⊥ weight is accepted with nothing conditioned on (r = 0.34, p = 0.066), so exercise looks like a collider (age → exercise ← weight), the exercise–weight arrow flips, and both diet edges are lost. n = 1000, α = 0.20: an extra edge age — weight survives every test (a false alarm), and with it false colliders that flip weight → blood pressure. Over 400 fresh samples (the first 400 presses of New sample) at α = 0.05, PC gets the whole CPDAG right 94 % of the time at n = 500 but only once in 400 at n = 50, where it misses the diet → blood pressure edge 57 % of the time; at n = 1000, raising α from 0.05 to 0.20 raises the chance of at least one extra edge from 8 % to 40 %. The lessons: a missed edge comes from too little data (low power); an extra edge from too large an α; and one wrong test can flip arrows far away, because orientations propagate. The skeleton step is the order-independent "PC-stable" variant of Colombo and Maathuis (2014); conflicting colliders are shown as ↔, and Meek's (1995) rules R1–R3 do the propagation.
 :::
 
 ## Breaking the symmetry, and the wider family {.smaller .deeper data-menu-title="LiNGAM and other methods"}
@@ -5060,14 +5055,13 @@ Optional slide. Two ideas. First, a way around Markov equivalence: the left widg
 - $\operatorname{do}(T = t)$ is **graph surgery**: delete arrows into $T$. Seeing weights by $P(x \mid t)$, doing by $P(x)$. $Y(t)$ is $Y$ in the $\operatorname{do}(T{=}t)$ world.
 - **Chains, forks** carry association until you condition on the middle; **colliders** block it until you do. Keeping only survivors, patients or responders is conditioning on a collider.
 - **Backdoor criterion:** block every back door into $T$, adjust for nothing $T$ causes (kidney stones: adjust for stone size → A beats B by 5.4 pp).
-- **One formula, many names:** standardization = backdoor adjustment = g‑formula; g‑computation and IPW (Section 4) *estimate* it.
-- **No adjustment set** (an unmeasured $U$ on a back door)? Find a design or bound the damage (Section 5). **Causal discovery** proposes graphs, only up to an equivalence class.
+- **One formula, many names:** standardization = backdoor adjustment = g‑formula. **No adjustment set** (unmeasured $U$ on a back door)? A design, or bound the damage (Section 5).
 
 [**Test yourself:** of the five columns (severity, doctor on call, gene, blood pressure, came back), which would you now put in the regression? And name a *pre-treatment* variable you must not adjust for.]{.small}
 
 <details class="answer"><summary>Show the answer</summary>
 
-Severity, yes; gene, optional and usually yes; doctor on call, better left out; blood pressure and came back, never (the drug changes both). A **pre-treatment collider** of two unobserved causes (M-bias: $T \leftarrow U_1 \to C \leftarrow U_2 \to Y$). The path is blocked at $C$; adjusting for $C$ opens it. A cause of $T$ only (the doctor on call) is also better left out, though it adds no bias unless there is unmeasured confounding.
+Severity, yes; gene, optional and usually yes; doctor on call, better left out (no bias, but more variance); blood pressure and came back, never (the drug changes both). A **pre-treatment collider** of two unobserved causes (M-bias: $T \leftarrow U_1 \to C \leftarrow U_2 \to Y$): blocked at $C$ until you adjust for $C$.
 
 </details>
 
@@ -5132,15 +5126,11 @@ $$Y = \alpha + \beta_T\, T + X^\top \beta + \varepsilon$$
 
 [We call the coefficient $\beta_T$, not $\tau$: whether it equals the ATE $\tau$ is exactly the question.]{.small .muted}
 
-- $\hat\beta_T$ compares treated and untreated units **with the same $X$**, lined up by the linear model.
-- Kidney stones: OLS of success (0/1) on $T$ and a large-stone dummy, a *linear probability model*: coefficients are differences in success rates, $\hat\beta_T = 5.4$ pp.
-
-::: {.block .intuition data-title="In plain words"}
-*If* ignorability holds given $X$, comparing units with the same $X$ is fair. Regression does it with a formula instead of strata, but it **cannot tell you** whether ignorability holds: that comes from the graph.
-:::
+- $\hat\beta_T$ compares treated and untreated units **with the same $X$**, lined up by the linear model. *If* ignorability holds given $X$, that is fair; regression **cannot tell you** whether it holds: that comes from the graph.
+- Kidney stones: OLS of success (0/1) on $T$ and a large-stone dummy (a *linear probability model*): $\hat\beta_T = 5.4$ pp.
 
 ::: {.block .alert data-title="The catch: one coefficient, the wrong average"}
-If the effect differs by stone size (+6.4 small, +4.3 large), $\hat\beta_T$ is a weighted average of the two, but **not** with the population's 51/49 mix: it favours the group where treatment was split nearest 50/50. Here that barely matters (5.38 vs 5.37 pp). Had 98 % of large-stone patients got A, $\hat\beta_T$ would be **6.2** pp, not 5.4. The fix is **g-computation**, next.
+If the effect differs by stone size (+6.4 small, +4.3 large), $\hat\beta_T$ averages the two, but **not** with the population's 51/49 mix: it favours the group where treatment was split nearest 50/50. Here: 5.38 vs 5.37 pp. Had 98 % of large-stone patients got A: **6.2** pp, not 5.4. The fix: **g-computation**, next.
 :::
 
 ::: {.notes}
@@ -5304,17 +5294,17 @@ The "g" stands for "generalized": Robins (1986) introduced the g-formula, which 
 $e(x) = P(T = 1 \mid X = x)$: the probability that a unit with covariates $x$ receives the treatment.
 :::
 
-**Why model the treatment at all?** g-computation is only as good as $\hat\mu_t$, and outcomes are often hard to model. Who gets treated is sometimes easier: a doctor's rule, a policy. So the second strategy models **that** instead. We met $e(x)$ under positivity (Definition 4). Kidney stones: $e(\text{small}) = 0.24$ but $e(\text{large}) = 0.77$ — large-stone patients were about three times as likely to get A.
+**Why model the treatment?** g-computation is only as good as $\hat\mu_t$. Who gets treated is sometimes easier to model (a doctor's rule, a policy). Kidney stones: $e(\text{small}) = 0.24$ but $e(\text{large}) = 0.77$ — large-stone patients were about three times as likely to get A.
 
 ::: {.block .theorem data-title="Theorem 13 (Rosenbaum–Rubin, 1983)"}
 If $(Y(0), Y(1)) \perp\!\!\!\perp T \mid X$ and $0 < e(X) < 1$, then $(Y(0), Y(1)) \perp\!\!\!\perp T \mid e(X)$.
 :::
 
 ::: {.block .intuition data-title="In plain words"}
-Among units with the same propensity score, who got treated is as good as a coin flip that lands "treated" with probability $e(x)$ — a mini randomized experiment. So to make treated and untreated comparable, it is enough to make them comparable on **one number**, $e(X)$, instead of on every covariate.
+Among units with the same propensity score, who got treated is as good as a coin flip that lands "treated" with probability $e(x)$. So treated and untreated need to be made comparable on **one number**, $e(X)$, not on every covariate.
 :::
 
-[In practice $e(x)$ must be estimated (often by logistic regression), and it balances only the covariates you put into it.]{.small .muted}
+[Met under positivity (Definition 4). Estimated in practice (often by logistic regression), it balances only the covariates you put in.]{.small .muted}
 
 ::: {.notes}
 The kidney-stone numbers are 87/357 and 263/343. The propensity score is the second strategy's workhorse. The definition is just a conditional probability; the theorem is what makes it useful. Its real content: whatever adjustment works with the full covariate vector X also works with the scalar e(X). That reduction from many dimensions to one is why propensity scores became so popular for matching and weighting. Common student question: "Does the propensity score remove confounding by unmeasured variables?" No — it only balances what is in X. If doctors also used unrecorded frailty, the propensity score built from stone size cannot account for it.
@@ -5432,13 +5422,13 @@ $$
 \hat\tau_{\text{IPW}} = \frac{1}{n} \sum_{i=1}^n \left[ \frac{T_i Y_i}{\hat e(X_i)} - \frac{(1-T_i) Y_i}{1 - \hat e(X_i)} \right]
 $$
 
-This is the *Horvitz–Thompson* IPW estimator (it divides each arm's weighted sum by $n$). Read it as: reweighted treated mean minus reweighted control mean, where each unit is weighted by the **inverse probability** of the treatment it actually got.
+The *Horvitz–Thompson* IPW estimator: reweighted treated mean minus reweighted control mean, each unit weighted by the **inverse probability** of the treatment it actually got, divided by $n$.
 
 ::: {.block .intuition data-title="In plain words"}
 A treated unit that had probability $e$ of being treated represents $1/e$ units like it. On average, the weights exactly undo the selective assignment.
 :::
 
-- The weights in each arm add up to about $n$ (kidney stones: $357 + 343 = 700$), so dividing by $n$ is dividing by the total weight; Hájek weights (*Remedies*, a few slides on) do that exactly.
+- Each arm's weights add up to about $n$ (kidney stones: exactly 700); Hájek weights (*Remedies*) divide by the actual total.
 - Under ignorability and positivity, with the true $e$, IPW is **unbiased** for the ATE (proof on the next slide).
 - We must divide by $e(X)$ and $1 - e(X)$: if either is 0 the formula breaks — that is positivity again.
 
@@ -6350,8 +6340,8 @@ viewof esLlCtl = {
 
 ::: {.block .intuition data-title="Try this"}
 1. Press **demographics**, then **earnings** (each replaces the set). What moves the dot?
-2. **All ten**: which estimators and rules hit the band?
-3. **Placebo:** make the outcome **1975** earnings, measured *before* anyone enrolled. The program cannot have changed them, so the true "effect" is $0. A clearly nonzero estimate is confounding your $X$ left behind.
+2. **All ten**: which estimators hit the band?
+3. **Placebo:** outcome **1975**, before anyone enrolled: the truth is $0. Clearly nonzero = confounding left behind.
 :::
 :::
 ::: {.column width="57%"}
@@ -7806,7 +7796,36 @@ If students remember one thing from this section: the estimators differ in which
 ```
 
 ::: {.notes}
-Everything in the last section assumed we had measured every confounder. This section is about what to do when we know we haven't. There are two answers: find a natural experiment that sidesteps the unmeasured confounder, or ask how strong that confounder would have to be to change our conclusion. Stages 3 to 5 of the pipeline are all in play.
+Everything in the last section assumed we had measured every confounder. This section is about what to do when we know we haven't. There are two answers: ask how strong that confounder would have to be to change our conclusion (first), or find a natural experiment that sidesteps it (then). Stages 3 to 5 of the pipeline are all in play.
+:::
+
+## Two answers to an unmeasured $U$ {data-menu-title="Section 5 roadmap"}
+
+Section 4 assumed every confounder was measured. For the kidney stones that means stone size **and nothing else** drove both the choice and the success. If doctors also acted on an unrecorded frailty $U$, Section 3 showed that **no column of the data can close that back door**. Two responses:
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {.block data-title="1 · How wrong could we be?"}
+Keep the estimate; ask how strong $U$ would need to be to overturn it, and look for an effect that *cannot* exist.
+
+→ the **E-value**, **negative controls** (next three slides)
+:::
+:::
+::: {.column width="50%"}
+::: {.block data-title="2 · Sidestep U with a design"}
+Find something other than $U$ that moved $T$: a policy change, a lottery, a cutoff. Compare along it.
+
+→ **DiD**, **IV**, **RDD**, **synthetic control**, then a casebook
+:::
+:::
+::::
+
+::: {.block .alert data-title="No free lunch"}
+Each design **trades** "no unmeasured $U$" for a different untestable assumption, and answers a narrower question. Keep asking: *what does it assume, and for whom is the effect?*
+:::
+
+::: {.notes}
+Signpost slide. The kidney stones motivate the first answer: we have no design (doctors chose freely), so the honest move is to ask how fragile +5.4 pp is. The second answer is where most applied work in economics and policy lives. The alert box is the thread for the whole section: designs do not remove assumptions, they swap them. The summary slide "What each design trades away", after the last design, collects the swaps in one table. Ask the room before moving on: for the kidney stones, which response is open to us? Only the first.
 :::
 
 ## Sensitivity analysis: the E-value {.smaller data-menu-title="Sensitivity: the E-value"}
@@ -7828,7 +7847,7 @@ Our **+5.4 pp** rests on "stone size is the only confounder", which the data can
 ::: {.column width="52%"}
 ::: {.block .intuition data-title="Step 2: the E-value (VanderWeele & Ding 2017)"}
 $$\text{E-value} = \text{RR} + \sqrt{\text{RR}\,(\text{RR} - 1)} = 1.32 + \sqrt{1.32 \times 0.32} = 1.97.$$
-A hidden yes/no confounder $U$ has two links, beyond the measured $X$: $\text{RR}_{TU} = P(U{=}1 \mid T{=}0, X) / P(U{=}1 \mid T{=}1, X)$, how many times more common $U$ is under B, and $\text{RR}_{UY} = P(\text{fail} \mid U{=}1, T, X) / P(\text{fail} \mid U{=}0, T, X)$, how many times it multiplies the risk of failure. It can erase the effect only if $\text{RR}_{TU}\,\text{RR}_{UY} / (\text{RR}_{TU} + \text{RR}_{UY} - 1) \ge \text{RR}$: the left side is the most such a confounder can inflate the observed risk ratio by (VanderWeele & Ding prove it). Set both links equal to $E$ and solve $E^2/(2E - 1) = \text{RR}$: that is the formula above. Both links below $E$: it cannot. Both at $E$ or above: it can. Mixed: the curve on the next slide.
+**In words:** a hidden confounder $U$ has two links, beyond stone size: how many times more common it is among B's patients ($T{=}0$) than A's ($T{=}1$), and how many times it multiplies the risk of failure. The E-value is the strength, on the risk-ratio scale, that **both links** would need to erase the effect. Both below it: they cannot. Both at it or above: they can. One strong and one weak: the curve on the next slide.
 :::
 
 **Kidney stones:** frailty fits the role: frail patients may be steered to the gentler keyhole B, and frailty itself makes failure likelier. Frailty about **twice** as common among B's patients (within each stone size) *and* doubling the risk of failure could erase the effect: the result is fragile. The CI [−1.2, 12.0] pp already includes 0, so for the interval (the same formula applied to the CI limit nearest "no effect") the E-value is **1**: no confounding at all is needed to make "no effect" fit the data.
@@ -7878,12 +7897,31 @@ Each point is a possible hidden confounder $U$. **Shaded** points are strong eno
 }
 ```
 
-**Predict first:** if the observed RR rose from 1.32 to 3, would the E-value double, triple or quadruple? Then drag.
+**Predict first:** if the observed RR rose from 1.32 to 3, would the E-value roughly double, roughly triple, or more than quadruple? Then drag.
 :::
 ::::
 
 ::: {.notes}
-Read the plot: any point on or above the curve is a confounder strong enough to wipe out the observed association; the E-value is the point on the curve where both strengths are equal. At the kidney-stone value 1.32 the E-value is 1.97. Drag to 3: the E-value rises to about 5.4, so a confounder would need to more than quintuple the risk and be over five times as common in one arm, or be even stronger on one side to make up for a weaker other side. Larger observed effects are harder to explain away.
+Read the plot: any point on or above the curve is a confounder strong enough to wipe out the observed association; the E-value is the point on the curve where both strengths are equal. At the kidney-stone value 1.32 the E-value is 1.97. Drag to 3: the E-value rises to about 5.4 (5.45), nearly triple the 1.97, so "roughly triple" is the closest option; so a confounder would need to more than quintuple the risk and be over five times as common in one arm, or be even stronger on one side to make up for a weaker other side. Larger observed effects are harder to explain away.
+:::
+
+## Where the E-value comes from {.smaller .deeper data-menu-title="E-value: the derivation"}
+
+Make the two links precise. For a hidden yes/no confounder $U$, beyond the measured $X$:
+
+- $\text{RR}_{TU} = P(U{=}1 \mid T{=}0, X) / P(U{=}1 \mid T{=}1, X)$: how many times more common $U$ is under B ($T{=}0$) than under A;
+- $\text{RR}_{UY} = P(\text{fail} \mid U{=}1, T, X) / P(\text{fail} \mid U{=}0, T, X)$: how many times $U$ multiplies the risk of failure, within an arm.
+
+::: {.block .theorem data-title="The bias bound (VanderWeele & Ding, 2017)"}
+Such a $U$ can inflate the observed risk ratio by a factor of at most
+$$B = \frac{\text{RR}_{TU}\,\text{RR}_{UY}}{\text{RR}_{TU} + \text{RR}_{UY} - 1}.$$
+So it can erase the effect only if $B \ge \text{RR}$.
+:::
+
+**The E-value** is the smallest equal strength that does it: set $\text{RR}_{TU} = \text{RR}_{UY} = E$ and solve $E^2/(2E - 1) = \text{RR}$, a quadratic whose larger root is $E = \text{RR} + \sqrt{\text{RR}(\text{RR} - 1)}$. Kidney stones: $1.97^2 / (2 \times 1.97 - 1) = 3.88 / 2.94 = 1.32$ ✓.
+
+::: {.notes}
+Optional slide. The bound B is the maximum factor by which a confounder with these two strengths can push the observed risk ratio away from the true one, over all prevalences of U; VanderWeele and Ding prove it. Two things to point at. First, B is symmetric in the two links and grows in each, which is why the E-value plot on the previous slide has a curve, not a single point: a very strong link on one side can make up for a weaker one on the other. Second, solving B = RR with both links equal gives the E-value formula: E² = RR (2E − 1), so E² − 2 RR E + RR = 0, and the larger root is RR + sqrt(RR² − RR). The outcome link must be measured within an arm (and within stone size): a confounder's association with failure overall would mix in the treatment's own effect.
 :::
 
 ## Negative controls: look for an effect that cannot exist {.smaller data-menu-title="Negative controls"}
@@ -7896,7 +7934,7 @@ Read the plot: any point on or above the curve is a confounder strong enough to 
 - **Negative-control exposure:** a "treatment" that cannot affect $Y$ but shares the confounders of $T$.
 
 ::: {.block .example data-title="Flu vaccines and the deaths they could not have prevented"}
-72,527 seniors followed for eight years (you met them in *Spot the flaw*). Death rates, vaccinated ÷ unvaccinated: 0.39 **before** the flu season, when there was no flu for it to act on (a negative-control outcome), and 0.56 during it. The "protection" was largest when there was nothing to protect against: frail seniors near death were less likely to get vaccinated.
+72,527 seniors followed for eight years (you met them in *Spot the flaw*). Death hazard ratios, vaccinated vs unvaccinated: 0.39 **before** the flu season, when there was no flu for it to act on (a negative-control outcome), and 0.56 during it. The "protection" was largest when there was nothing to protect against: frail seniors near death were less likely to get vaccinated.
 :::
 
 [Jackson et al. (2006), *Int J Epidemiol*: hazard ratios of death, vaccinated vs unvaccinated, adjusted for age and sex: 0.39 (95 % CI 0.33–0.47) before, 0.56 (0.52–0.61) during and 0.74 (0.67–0.80) after the flu season.]{.realdata}
@@ -7921,7 +7959,7 @@ quiz(dzNcQ, "Their anxiety the year before they installed the app", {
   "Their anxiety one week after installing it": "The app may already work within a week, so a difference here could be a real effect, not bias."})
 ```
 
-[**Kidney stones:** had kidney function on admission been recorded, the surgery could not have changed it. If A and B patients with the same stone size differed on it, doctors used more than stone size to choose, and if it also affects success, the +5.4 pp is biased.]{.small}
+[**Kidney stones:** had kidney function on admission been recorded, the surgery could not have changed it. If A and B patients with the same stone size differed on it (used as a *check*, not adjusted for), doctors used more than stone size to choose, and if it also affects success, the +5.4 pp is biased.]{.small}
 :::
 ::::
 
@@ -7980,12 +8018,12 @@ The E-value said our +5.4 pp is fragile. Adjustment needs **every** confounder m
 | Design | Compare… | Works if… | Estimates | Classic example |
 |:--|:--|:--|:--|:--|
 | **Difference in differences** | the *change* from before to after, treated vs. untreated group | both groups would have changed equally without treatment | effect on the treated (ATT) | minimum wage: New Jersey vs. Pennsylvania (Card & Krueger 1994) |
-| **Instrumental variables** | people nudged toward treatment vs. not nudged | the nudge is random and affects $Y$ only through $T$ | effect for the people the nudge moves (*compliers*, defined below) | the Vietnam draft lottery (Angrist 1990) |
+| **Instrumental variables** | people nudged toward treatment vs. not nudged | the nudge is random, actually moves $T$, and affects $Y$ only through $T$ | effect for the people the nudge moves (*compliers*, defined below) | the Vietnam draft lottery (Angrist 1990) |
 | **Regression discontinuity** | just above vs. just below a cutoff | nothing except treatment jumps at the cutoff | effect *at* the cutoff | merit awards above a test score (Thistlethwaite & Campbell 1960) |
 | **Synthetic control** | one treated unit vs. a weighted blend of untreated units | the blend that tracked it before would have kept tracking | effect on that unit, over time | California's 1988 tobacco program (Abadie, Diamond & Hainmueller 2010) |
 
 ::: {.block .example data-title="Could a design rescue the kidney stones?"}
-Our data have no before/after periods (no DiD), no cutoff rule (no RDD) and one study (no untreated units tracked over time, so no synthetic control). But suppose the surgeon on call partly decided A vs. B (Section 3's "doctor on call", which we assumed affects only $T$). The rota is unrelated to stone size or frailty, so **independence** is plausible. It is an instrument only if the surgeon's *skill* does not affect success directly (**exclusion**), and even then it gives the effect only for patients whose surgery the rota decided (the **compliers**, defined below).
+Our data have no before/after periods (no DiD), no cutoff rule (no RDD) and one study (no untreated units tracked over time, so no synthetic control). But suppose the surgeon on call partly decided A vs. B (Section 3's "doctor on call", which we assumed affects only $T$). The rota is unrelated to stone size or frailty, so **independence** is plausible. It is an instrument only if the surgeon's *skill* does not affect success directly (**exclusion**), and no patient does the *opposite* of what the rota suggests (**monotonicity**); even then it gives the effect only for patients whose surgery the rota decided (the **compliers**, defined below).
 :::
 
 ::: {.notes}
@@ -8035,6 +8073,8 @@ Plot.plot({
 ```
 :::
 ::: {.column width="42%"}
+*Story:* one town (treated) makes its high street car-free; a similar town (control) does not. The treated town starts **higher** and both towns' sales **rise over time**, so neither simple comparison works. DiD uses the control town's change (+3) as a stand-in for how the treated town would have changed without treatment.
+
 ```{ojs}
 html`<div class="readout">
   DiD estimate: <b>${dzDid.did.toFixed(2)}</b> &nbsp;(true effect: 5)<br>
@@ -8045,7 +8085,6 @@ html`<div class="readout">
 </div>`
 ```
 
-*Story:* one town (treated) makes its high street car-free; a similar town (control) does not. The treated town starts **higher** and both towns' sales **rise over time**, so neither simple comparison works. DiD uses the control town's change (+3) as a stand-in for how the treated town would have changed without treatment.
 
 **Predict:** set the extra rise to +2. What will DiD report? Then check.
 :::
@@ -8102,7 +8141,9 @@ This slide is the proof of Theorem 15, and it is worth doing slowly because each
 ## Difference in differences in practice {.smaller}
 
 - **Check pre-trends.** With several periods before treatment, plot the treated–control gap period by period (an *event study*). If the gap was already drifting before the policy, parallel trends is in doubt. It is DiD's best diagnostic, but it can't prove the trends would have *stayed* parallel.
-- **Estimate with a regression.** With one treated group, one control group and two periods, fit $Y = \alpha + \beta_T\,T + \beta_{\text{post}}\,\text{post} + \beta_{T\times\text{post}}\,T\cdot\text{post} + \varepsilon$. On the widget's numbers: $\alpha = 10$ (control, before), $\beta_T = 4$ (the level gap, $14 - 10$; here not the effect, because $T$ marks the group), $\beta_{\text{post}} = 3$ (the control's change), and $\beta_{T\times\text{post}} = 5$: the coefficient on the product *is* the DiD.
+- **Estimate with a regression.** With one treated group, one control group and two periods, fit $Y = \alpha + \gamma_{\text{group}}\,T + \gamma_{\text{post}}\,\text{post} + \beta_{\text{DiD}}\,T\cdot\text{post} + \varepsilon$. On the widget's numbers: $\alpha = 10$ (control, before), $\gamma_{\text{group}} = 4$ (the level gap, $14 - 10$: not an effect, because $T$ here marks the group), $\gamma_{\text{post}} = 3$ (the control's change), and $\beta_{\text{DiD}} = 5$: the coefficient on the product *is* the DiD.
+- **Fix the scale first.** Parallel trends in levels and in percentages are different assumptions; choose before looking at the data.
+- **Different start dates** (*staggered adoption*): compare each unit only with units **not yet** treated. Next slide: what goes wrong otherwise.
 
 ::: {.block .alert data-title="Back to the cameras"}
 Cameras usually go where crashes just spiked. Part of that spike would have faded anyway (regression to the mean), so camera sites would *not* have trended like other sites: parallel trends fails, and DiD overstates the effect.
@@ -8130,28 +8171,9 @@ print(fit.params["treated:post"])   # the 2x2 DiD estimate
 The camera example from the opening slide is the classic failure mode: units are selected into treatment because of a temporary shock, and the shock reverses on its own. Labor economists call the same thing Ashenfelter's dip: people join job-training programs right after their earnings fall, and earnings would have recovered anyway. Students met it on the LaLonde slides: the enrollees' mean earnings fell by a quarter from 1974 to 1975 (the turned-away applicants' by 40 %), while the PSID men's barely moved. For the regression, check the four coefficients against the four dots on the widget: the control group before is 10 (alpha); the treated group before is 10 + 4 = 14; the control group after is 10 + 3 = 13; the treated group after is 10 + 4 + 3 + 5 = 22. Four cells, four coefficients, so the regression fits the four means exactly. In the code, the coefficient on the interaction treated:post is exactly the 2×2 DiD from the formal slide; clustering by unit accounts for repeated observations of the same unit.
 :::
 
-## Staggered adoption {.smaller .deeper}
+## Staggered adoption: how TWFE goes wrong {.smaller data-menu-title="Staggered: worked example"}
 
-Often units start treatment at **different times** (states adopt a policy in different years).
-
-- The traditional tool is the **two-way fixed-effects** (TWFE) regression: regress $Y$ on a dummy for each unit (soaks up each unit's own level), a dummy for each period (soaks up shocks shared by everyone that period), and an indicator for "treated now". These dummies are the *fixed effects*.
-- With staggered timing, TWFE quietly uses **already-treated** units as controls for later adopters. If effects grow or shrink over time, the estimate can be badly biased — even the wrong sign (Goodman-Bacon 2021; de Chaisemartin & D'Haultfœuille 2020). Next slide: a three-period example.
-- Modern estimators (Callaway & Sant'Anna 2021; Sun & Abraham 2021) compare each adoption **cohort** (the units that start treatment in the same period) only with **not-yet-treated or never-treated** units, then average.
-
-```r
-library(did)   # Callaway & Sant'Anna (2021); first_treat = period first treated, 0 if never
-out <- att_gt(yname = "y", tname = "year", idname = "id", gname = "first_treat",
-              data = panel, control_group = "notyettreated")
-ggdid(aggte(out, type = "dynamic"))   # event study: pre-treatment estimates should hover near 0
-```
-
-::: {.notes}
-Why does TWFE go wrong? A unit treated in 2015 serves as a "control" for a unit treated in 2018 — but by 2018 the first unit's outcome already contains its own (possibly growing) treatment effect, so subtracting its change removes part of the effect we are trying to measure. The fix is conceptually simple: only compare against units that are not yet treated. The did package does this and then aggregates the cohort-specific effects into an event-study plot. Define the two terms out loud: a cohort is a group of units that start treatment in the same period; fixed effects are just dummy variables, one per unit and one per period.
-:::
-
-## Staggered adoption: how TWFE goes wrong {.smaller .deeper data-menu-title="Staggered: worked example"}
-
-Two units, three periods, and no trend at all: without treatment every outcome is 0, $Y(0) = 0$. **Bold** cells are treated.
+Units often start treatment at **different times**. The usual tool, the **two-way fixed-effects (TWFE)** regression, fits a level per unit, a level per period, and one "treated now" coefficient. Two units, three periods, and no trend at all: without treatment every outcome is 0, $Y(0) = 0$. **Bold** cells are treated.
 
 | | Period 1 | Period 2 | Period 3 |
 |:--|:-:|:-:|:-:|
@@ -8169,8 +8191,29 @@ TWFE averages the two (here with equal weights): $(+1 - 1)/2 = \mathbf{0}$. Runn
 An already-treated unit is a fair control only if its effect stays constant. Here E's effect grows from +1 to +3, so E's change contains *effect growth*, and DiD subtracts it from L as if it were a trend.
 :::
 
+[**The fix:** compare each unit only with units **not yet** (or never) treated. Modern estimators do this; see the optional slides.]{.small}
+
 ::: {.notes}
-Walk the table. Untreated, everyone sits at zero, so any change is treatment. The first comparison is legitimate: in period 2 L is still untreated, so its change (zero) is a valid stand-in for E's untreated change, and we get E's first-period effect, +1. The second comparison is the "forbidden" one: in period 3, E is used as the control for L. But E's outcome rises by 2 between periods 2 and 3, purely because its effect grows from 1 to 3. DiD reads that rise as the trend L would have followed and subtracts it: 1 − 2 = −1. The regression averages the clean and forbidden comparisons and lands on zero. Goodman-Bacon (2021) shows that every TWFE estimate is such a weighted average of all the 2×2 comparisons in the data. The modern estimators simply drop the forbidden ones. The next slide lets students make the effect grow and watch TWFE fall below zero.
+Walk the table. Untreated, everyone sits at zero, so any change is treatment. The first comparison is legitimate: in period 2 L is still untreated, so its change (zero) is a valid stand-in for E's untreated change, and we get E's first-period effect, +1. The second comparison is the "forbidden" one: in period 3, E is used as the control for L. But E's outcome rises by 2 between periods 2 and 3, purely because its effect grows from 1 to 3. DiD reads that rise as the trend L would have followed and subtracts it: 1 − 2 = −1. The regression averages the clean and forbidden comparisons and lands on zero. Goodman-Bacon (2021) shows that every TWFE estimate is such a weighted average of all the 2×2 comparisons in the data. The modern estimators simply drop the forbidden ones (optional slide next, with code); the live slide after it lets students make the effect grow and watch TWFE fall below zero. On the core path, the last line of the slide is all students need: compare only with units not yet treated.
+:::
+
+## Staggered adoption: the modern estimators {.smaller .deeper data-menu-title="Staggered: modern estimators"}
+
+Often units start treatment at **different times** (states adopt a policy in different years).
+
+- The traditional tool is the **two-way fixed-effects** (TWFE) regression: regress $Y$ on a dummy for each unit (soaks up each unit's own level), a dummy for each period (soaks up shocks shared by everyone that period), and an indicator for "treated now". These dummies are the *fixed effects*.
+- With staggered timing, TWFE quietly uses **already-treated** units as controls for later adopters. If effects grow or shrink over time, the estimate can be badly biased — even the wrong sign (Goodman-Bacon 2021; de Chaisemartin & D'Haultfœuille 2020), as the previous slide's three-period example showed.
+- Modern estimators (Callaway & Sant'Anna 2021; Sun & Abraham 2021) compare each adoption **cohort** (the units that start treatment in the same period) only with **not-yet-treated or never-treated** units, then average.
+
+```r
+library(did)   # Callaway & Sant'Anna (2021); first_treat = period first treated, 0 if never
+out <- att_gt(yname = "y", tname = "year", idname = "id", gname = "first_treat",
+              data = panel, control_group = "notyettreated")
+ggdid(aggte(out, type = "dynamic"))   # event study: pre-treatment estimates should hover near 0
+```
+
+::: {.notes}
+Why does TWFE go wrong? A unit treated in 2015 serves as a "control" for a unit treated in 2018 — but by 2018 the first unit's outcome already contains its own (possibly growing) treatment effect, so subtracting its change removes part of the effect we are trying to measure. The fix is conceptually simple: only compare against units that are not yet treated. The did package does this and then aggregates the cohort-specific effects into an event-study plot. Define the two terms out loud: a cohort is a group of units that start treatment in the same period; fixed effects are just dummy variables, one per unit and one per period.
 :::
 
 ## Staggered adoption, live: watch TWFE flip sign {.smaller .deeper data-menu-title="Staggered: live"}
@@ -8467,6 +8510,8 @@ viewof dzIvDraw = Inputs.button("Draw 500 new studies")
 
 [Same lottery as before: 15 % volunteers with a \$4k head start, a true effect of −\$2k for compliers. Now each man's earnings also vary (SD \$3k), and each "study" draws $n$ men. The histogram shows the IV estimate from 500 separate studies.]{.small .muted}
 
+[**First-stage $F$:** how clearly $Z$ moves $T$ in a sample, (difference in treatment rates ÷ its standard error)². Rule of thumb: worry when $F < 10$ (Staiger & Stock 1997).]{.small}
+
 **Predict first:** halve the complier share from 0.2 to 0.1. Does the histogram get twice as wide, or more? Then try 0.03, and press the button a few times.
 :::
 ::: {.column width="60%"}
@@ -8524,7 +8569,7 @@ ${dzIvS.fMed < 10 ? "⚠️ <b>Weak instrument (F < 10):</b> the estimates scatt
 ::::
 
 ::: {.notes}
-This is the previous widget with sampling noise added. Each of the 500 studies draws n men, flips the lottery coin for each, and computes the Wald ratio from its own sample. Defaults (n = 1000, 20 % compliers): estimates cluster around −2, the middle 90 % spans roughly −4 to 0, and the first-stage F is about 57. Halve the complier share to 0.1: the spread roughly doubles (the denominator halves) and F falls to about 16. At 0.03 the histogram explodes: about a quarter of the studies fall off the chart, F is below 2, and the median slides toward the naive value (around −1 instead of −2; at n = 500 it is near 0). That last part surprises students: with a weak instrument, IV is biased toward the confounded comparison even if exclusion holds perfectly. The reason: in a given sample, by chance a few more volunteers land in the eligible group; that raises both the denominator and the numerator together, and when the true denominator is tiny, these chance imbalances dominate the ratio, so the ratio behaves like the confounded comparison. Raising n helps: the spread falls like 1 over the square root of n, which is why weak-instrument problems are worst in small studies. The first-stage F here is the squared t-statistic of the difference in service rates between the two arms; the rule of thumb F > 10 on the next slide comes from exactly this behavior. Toggle exclusion failing: the whole histogram shifts to −2 − 0.5 / c, and at small c that target runs off the chart.
+This is the previous widget with sampling noise added. Each of the 500 studies draws n men, flips the lottery coin for each, and computes the Wald ratio from its own sample. Defaults (n = 1000, 20 % compliers): estimates cluster around −2, the middle 90 % spans roughly −4 to 0, and the first-stage F is about 57. Halve the complier share to 0.1: the spread roughly doubles (the denominator halves) and F falls to about 16. At 0.03 the histogram explodes: about a quarter of the studies fall off the chart, F is below 2, and the median slides toward the naive value (around −1 instead of −2; at n = 500 it is near 0). That last part surprises students: with a weak instrument, IV is biased toward the confounded comparison even if exclusion holds perfectly. The reason: in a given sample, by chance a few more volunteers land in the eligible group; that raises both the denominator and the numerator together, and when the true denominator is tiny, these chance imbalances dominate the ratio, so the ratio behaves like the confounded comparison. Raising n helps: the spread falls like 1 over the square root of n, which is why weak-instrument problems are worst in small studies. The first-stage F here is the squared t-statistic of the difference in service rates between the two arms; the rule of thumb F > 10 (Staiger and Stock 1997), defined on the slide, comes from exactly this behavior. Toggle exclusion failing: the whole histogram shifts to −2 − 0.5 / c, and at small c that target runs off the chart.
 :::
 
 ## Instrumental variables in practice {.smaller .deeper}
@@ -8565,6 +8610,8 @@ With **running variable** $R$ (here, the exam score) and **cutoff** $c = 80$, th
 $$\tau_{\text{RD}} = \lim_{r \downarrow c} \mathbb{E}[Y \mid R = r] - \lim_{r \uparrow c} \mathbb{E}[Y \mid R = r] = \mathbb{E}[Y(1) - Y(0) \mid R = c].$$
 [$r \downarrow c$: approaching the cutoff from above (just right of it); $r \uparrow c$: from below.]{.small .muted}
 
+**Numbers first** (illustrative): students scoring 78–79.9 average a **2.90**; those scoring 80–81.9 average **3.20**. The jump, **0.30** grade points, estimates the scholarship's effect for students near 80. Part of it may be the ordinary rise of grades with scores, so the formal version shrinks the window to zero:
+
 **Why the jump is an effect.** Above $c$ everyone is treated, so we see $Y(1)$; below $c$, $Y(0)$. **Continuity** ($\mathbb{E}[Y(t) \mid R = r]$ changes smoothly in $r$ at $c$: no jump without the scholarship) lets both limits meet at $c$, so the jump $= \mathbb{E}[Y(1) - Y(0) \mid R = c]$.
 
 ::: {.block .intuition data-title="In plain words"}
@@ -8572,7 +8619,7 @@ $$\tau_{\text{RD}} = \lim_{r \downarrow c} \mathbb{E}[Y \mid R = r] - \lim_{r \u
 :::
 
 ::: {.notes}
-RDD is often the most credible observational design because the assumption is so visual: you can literally see whether there's a jump. Emphasize the limit notation: we compare the average just to the right of c with the average just to the left. We call the score R rather than X to keep it distinct from the covariates X of earlier sections. Walk the identification argument: just above 80 every student is treated, so the observed average there is the average of Y(1); just below, Y(0). If both potential-outcome curves are continuous at 80, the two one-sided limits are E[Y(1) | R = 80] and E[Y(0) | R = 80], and their difference is the effect for students right at the cutoff. Connect back to the propensity-score section: there, positivity required both treatments to be possible at every X; here the propensity score is exactly 0 or 1, the most extreme failure of overlap possible. RDD works anyway because continuity lets us extrapolate an infinitesimal distance instead of comparing at the same R.
+The 'numbers first' line is illustrative (made-up averages, like the DiD widget's town sales): it shows the comparison before the limits formalize it, and its caveat, that grades rise with scores anyway, is why we shrink the window or fit lines on each side (the live slide). RDD is often the most credible observational design because the assumption is so visual: you can literally see whether there's a jump. Emphasize the limit notation: we compare the average just to the right of c with the average just to the left. We call the score R rather than X to keep it distinct from the covariates X of earlier sections. Walk the identification argument: just above 80 every student is treated, so the observed average there is the average of Y(1); just below, Y(0). If both potential-outcome curves are continuous at 80, the two one-sided limits are E[Y(1) | R = 80] and E[Y(0) | R = 80], and their difference is the effect for students right at the cutoff. Connect back to the propensity-score section: there, positivity required both treatments to be possible at every X; here the propensity score is exactly 0 or 1, the most extreme failure of overlap possible. RDD works anyway because continuity lets us extrapolate an infinitesimal distance instead of comparing at the same R.
 :::
 
 ## Regression discontinuity in practice {.smaller}
@@ -8669,11 +8716,12 @@ The true jump is 0.5, and the true curve is an S-shaped cubic: it bends upward t
 ::: {.column width="54%"}
 **Setting:** *one* treated unit (California, whose tobacco-control program, Proposition 99, was passed in 1988) and many untreated units (other states). No single state looks like California, but a **weighted blend** might — say, a mix of Utah, Nevada, Colorado, Montana and Connecticut.
 
-- **Choose the weights** to make the blend's pre-program path match California's. In its simplest form, with $Y_j^{\text{yr}}$ = state $j$'s outcome in a year (time goes in a superscript, as in DiD):
+- **The assumption:** without the program, California would have kept following the blend that tracked it before. Untestable, like parallel trends; a long, close pre-program fit is its evidence.
+- **Choose the weights** to match California's pre-program path (the program took effect in January 1989). Simplest form, with $Y_j^{\text{yr}}$ = state $j$'s outcome in a year:
 $$\min_{w}\ \sum_{\text{yr} \le 1988} \Big(Y_{\text{CA}}^{\text{yr}} - \sum_j w_j Y_j^{\text{yr}}\Big)^2 \quad \text{with } w_j \ge 0,\ \textstyle\sum_j w_j = 1.$$
 The constraints keep the blend *between* real states, so it never extrapolates.
-- **The counterfactual** "California without the program" is the blend's outcome, $\sum_j w_j Y_j^{\text{yr}}$. The effect in each year is the gap between California and the blend: an estimate of $Y^{\text{yr}}(1) - Y^{\text{yr}}(0)$ for California.
-- **Inference by placebo:** pretend each untreated state was treated and rerun the method. If California's gap is extreme compared with these placebo gaps, that is evidence of a real effect.
+- **The counterfactual** "California without the program" is the blend's outcome, $\sum_j w_j Y_j^{\text{yr}}$. Each year's gap estimates $Y^{\text{yr}}(1) - Y^{\text{yr}}(0)$ for California.
+- **Inference by placebo:** rerun the method pretending each untreated state was treated. California's gap should be extreme among these placebo gaps.
 :::
 ::: {.column width="46%"}
 ```{=html}
@@ -8847,7 +8895,7 @@ dzScPlacebo
 Simulated data, not California: six donor states with different levels and trends, and a treated state whose program lowers sales by 1.5 packs in its first year, 3 in its second, and so on (an average of −5.25 over years 11 to 16). Start with equal weights: the blend is the plain average of the donors, about 11 packs off before the program, and its "effect" is about −16, three times the truth. Let a student try by hand: it is surprisingly hard to get below 1. Then press Optimize: it solves the least-squares problem from the previous slide exactly, over the years before the program, under the constraints. The pre-period miss drops to about 0.3 and the estimated effect is about −5.0, close to the truth. The weights it finds are not the ones we used to build the data (with straight-line trends, several blends fit equally well); what matters is the fit. Then turn on the placebo test: for each donor, pretend it was treated and build its synthetic control from the other five. Plot every gap. Our state's gap opens after year 10; the placebo gaps don't. Some donors (the highest and lowest) can't be matched well even before year 10, because the blend cannot extrapolate beyond the other states; that is why we compare the ratio of post- to pre-program errors rather than the raw gaps. Our state has the largest ratio, rank 1 of 7, so the permutation p-value is 1/7 ≈ 0.14. That is not below 0.05, and it never can be with six donors: inference in synthetic control needs many donors. California's study had 38 donor states, so its smallest possible p-value was 1/39 ≈ 0.026.
 :::
 
-## Check your understanding: which design fits? {.smaller}
+## Check your understanding: which design, which threat? {.smaller data-menu-title="Check: design and threat"}
 
 :::: {.columns}
 ::: {.column width="50%"}
@@ -8865,10 +8913,18 @@ quiz(dzQ1, "RDD", {
 })
 ```
 
-**2.** A city introduces a soda tax. You have soda sales for that city and for a similar neighboring city, for the year before and the year after.
+**2.** A city paints bike lanes on the streets where cycling was **already rising fastest**, then compares cycling on them with other streets, before and after. Which assumption is most at risk?
 
 ```{ojs}
-viewof dzQ2 = Inputs.radio(["DiD", "IV", "RDD", "Synthetic control"], {value: null})
+viewof dzQ2 = Inputs.radio(["Parallel trends", "Exclusion", "Continuity at a cutoff", "Positivity"], {value: null})
+```
+```{ojs}
+quiz(dzQ2, "Parallel trends", {
+  "Parallel trends": "The lanes went where cycling was already rising faster, so those streets would have kept rising faster without lanes. DiD credits that extra rise to the lanes: the camera problem again.",
+  "Exclusion": "Exclusion is an instrumental-variables assumption; this is a before/after comparison of two groups of streets, a DiD.",
+  "Continuity at a cutoff": "No score with a cutoff decided which streets got lanes.",
+  "Positivity": "Both kinds of street exist, before and after; the problem is how they would have trended, not whether they overlap."
+})
 ```
 ```{ojs}
 quiz(dzQ2, "DiD", {
@@ -8911,12 +8967,34 @@ quiz(dzQ4, "Synthetic control", {
 ::::
 
 ::: {.notes}
-Give students a minute in pairs. Question 1 is a real guideline threshold (LDL of 190 mg/dL); in practice doctors don't follow it perfectly, so the analysis would be a fuzzy RDD, but the design is still regression discontinuity. Question 3 is a randomized experiment with imperfect compliance, the textbook IV setting: comparing winners with losers gives the intention-to-treat effect, and dividing by the difference in enrollment gives the complier effect. Question 4 could be done as DiD, but with one treated unit and many donors, synthetic control's weighting makes the parallel-trends idea more believable.
+Give students a minute in pairs. Question 1 is a real guideline threshold (LDL of 190 mg/dL); in practice doctors don't follow it perfectly, so the analysis would be a fuzzy RDD, but the design is still regression discontinuity. Question 2 asks which assumption fails rather than which design fits: it is a DiD, and choosing streets because cycling was already rising there breaks parallel trends, exactly like speed cameras placed after a spike in crashes. Question 3 is a randomized experiment with imperfect compliance, the textbook IV setting: comparing winners with losers gives the intention-to-treat effect, and dividing by the difference in enrollment gives the complier effect. Question 4 could be done as DiD, but with one treated unit and many donors, synthetic control's weighting makes the parallel-trends idea more believable.
+:::
+
+## What each design trades away {.smaller data-menu-title="Designs: the trade-offs"}
+
+Every design swaps "no unmeasured $U$" for **another** untestable assumption, answers a **narrower** question, and comes with a **check** that can expose it:
+
+::: {.compact style="font-size: 1.02em"}
+| Design | Replaces "no unmeasured $U$" with | Effect for whom | Its check | Breaks when |
+|:--|:--|:--|:--|:--|
+| **DiD** | parallel trends, no anticipation | the treated (ATT) | pre-trends (event study) | units chosen *because* of a recent spike (cameras, bike lanes) |
+| **IV** | random nudge that moves $T$, reaches $Y$ only via $T$, no defiers | compliers (LATE) | first-stage $F$; balance of $X$ across $Z$ | the nudge reaches $Y$ another way; weak first stage |
+| **RDD** | nothing else jumps at the cutoff | units at the cutoff | covariates smooth; no bunching; fake cutoffs | people sort across the cutoff |
+| **Synthetic control** | the pre-period blend would have kept tracking | one unit, over time | placebo units; pre-period fit | poor pre-fit; too few donors |
+| **Sensitivity** | (no swap: keeps adjustment) | as adjusted | E-value; negative controls | — it bounds, it does not fix |
+:::
+
+::: {.block .example data-title="Kidney stones: the honest report"}
+No design applies (no before/after, no cutoff, no lottery). So report **+5.4 pp** with how strong a hidden confounder would need to be: one about **twice** as common under B and doubling the risk of failure (E-value **1.97**) *could* erase it, and nothing weaker could. For the interval, which already includes 0, the E-value is **1**.
+:::
+
+::: {.notes}
+A consolidation slide: no new ideas, the section on one page. Go down the "Replaces" column and ask, for each design, whether that assumption is more believable than "we measured every confounder" in the case at hand; that is the whole craft. Then the "Its check" column: every design has a falsification test, the negative-control idea from the start of the section in a design-specific form. None of them proves the assumption; each can expose a failure. The "Effect for whom" column is the price: designs buy credibility by answering a narrower question (compliers, the cutoff, one state). The kidney-stone box closes the running example for this section: with no design available, the honest report is the adjusted estimate plus its E-value. The same sentence appears in the Section 7 summary.
 :::
 
 ## Casebook: real programs, real problems, real fixes {.smaller data-menu-title="Casebook: overview"}
 
-Governments rarely flip coins, and they rarely record everything that drove who got a program. Each case on the next slides has one problem and one fix. **For each: name $T$, $Y$, $X$, $U$ and the threat, pick the design, then open the answer.**
+Policymakers and firms rarely flip coins, and they rarely record everything that drove who got a program. Each case on the next slides has one problem and one fix. **For each: name $T$, $Y$, $X$, $U$ and the threat, pick the design, then open the answer.**
 
 ::: {.compact style="font-size: 0.98em"}
 | | Country | Program or decision | The question |
@@ -8936,8 +9014,10 @@ Governments rarely flip coins, and they rarely record everything that drove who 
 | 13 | USA | Rolling out an AI assistant to support agents | How much does it raise productivity? |
 :::
 
+[Core: cases 1–2, 4–7 and 9–11. Optional extras for pair work: 3 (with vs without a coin), 8 (interference), 12–13 (outside government).]{.small .muted}
+
 ::: {.notes}
-This is the map for the casebook. Every case is a published study with real data; the citation is at the bottom of each slide. The format is the same throughout: a short story, a question to answer with a click, and a hidden answer with what the study found. Use them as a pair exercise: give pairs one slide each, five minutes, then have them explain their case to the room in the four-question format from Foundations (T, Y, X, U, then what goes wrong and what fixes it). Several cases are deliberately paired: Colombia and Mexico solved the same problem with and without a coin; Germany shows three different designs on three different questions.
+This is the map for the casebook. Every case is a published study with real data; the citation is at the bottom of each slide. The format is the same throughout: a short story, a question to answer with a click, and a hidden answer with what the study found. Use them as a pair exercise: give pairs one slide each, five minutes, then have them explain their case to the room in the four-question format from Foundations (T, Y, X, U, then what goes wrong and what fixes it). The slides with cases 3, 8 and 12–13 are marked optional: use them for pair work or skip them. Case 8 (France) is a randomized experiment about interference, a threat none of this section's designs fixes. Several cases are deliberately paired: Colombia and Mexico solved the same problem with and without a coin; Germany shows three different designs on three different questions.
 :::
 
 ## Colombia: vouchers by lottery, scholarships by cutoff {.smaller .case data-menu-title="Casebook: Colombia I"}
@@ -8965,7 +9045,7 @@ quiz(csQ1, "IV: winning is the instrument", {
 
 **Roles.** $T$ = using a private-school voucher · $Y$ = finishing 8th grade, test scores · $X$ = age, sex, city, parents' schooling · $U$ = family ambition for the child · lottery win = the instrument $Z$.
 
-Winners were **10 pp** more likely to finish 8th grade (fewer repeated grades) and scored **0.2 SD** higher. Divided by the first stage, 10 / 0.66 ≈ 15: the effect of *using* a voucher is about **13–15 pp** (the paper's 2SLS estimates).
+Winners were **10 pp** more likely to finish 8th grade (fewer repeated grades) and scored **0.2 SD** higher. Divided by the first stage (how much winning raised voucher use, 0.66): 10 / 0.66 ≈ 15, so the effect of *using* a voucher is about **13–15 pp** (the paper's two-stage least squares, the regression version of the IV ratio).
 
 </details>
 :::
@@ -8989,7 +9069,7 @@ quiz(csQ2, "RDD at each cutoff", {
 
 <details class="answer"><summary>What they found, and the manipulation check</summary>
 
-**Roles.** $T$ = eligibility for the loan-scholarship · $Y$ = enrolling in university (a high-quality one) · $X$ = Saber 11 score, SISBEN score, region · $U$ = motivation, family support · the two scores are the *running variables*.
+**Roles.** $T$ = eligibility for the loan-scholarship · $Y$ = enrolling in university (a high-quality one) · $R_1$ = Saber 11 score (cutoff 310), $R_2$ = SISBEN score (cutoff 57.21): the two *running variables* · $X$ = region · $U$ = motivation, family support.
 
 Eligibility raised immediate enrollment by **57–87 %** in relative terms (within 1.5 years: about **+19 pp** at the exam cutoff, **+13 pp** at the SISBEN cutoff), mostly in high-quality private universities. Could students game a cutoff? Not the exam score: the program was announced about **two months after** the exam.
 
@@ -9018,7 +9098,7 @@ Be honest about the picture: the surface is illustrative. Only the average jump 
 Things to try live: hold SISBEN above 57.21 and walk across 310: no jump, because eligibility needs both conditions. Hold the exam score below 310 and walk across the SISBEN cutoff: again nothing. Rotate to look straight down on the floor: the orange square is the eligible region, and its two edges are the only places where a fair comparison exists.
 :::
 
-## Paying poor families to send children to school {.smaller .case data-menu-title="Casebook: Colombia vs Mexico"}
+## Paying poor families to send children to school {.smaller .case .deeper data-menu-title="Casebook: Colombia vs Mexico"}
 
 [3 · *Familias en Acción* (Colombia) and PROGRESA (Mexico)]{.casetag}
 
@@ -9085,7 +9165,7 @@ quiz(csQ4, "A nudge on T, like an instrument", {
 
 **Roles.** $T$ = eating out under the scheme · $Y$ = new COVID-19 infection clusters · $X$ = area, restaurant density, earlier case rates · $U$ = how sociable and mobile an area's people are · rain at mealtimes = the nudge $Z$.
 
-Areas with rain during scheme hours saw about **20 % fewer** new clusters afterwards. That is a *reduced form* (the effect of $Z$ on $Y$, the IV numerator), not divided by how much rain cut scheme meals, so it is not an effect per meal. The scheme may have caused **8–17 %** of newly detected infections in that period.
+Areas with rain during scheme hours saw about **20 % fewer** new clusters afterwards. That is only the IV **numerator** (the effect of $Z$ on $Y$), not divided by how much rain cut scheme meals, so it is not an effect per meal. The scheme may have caused **8–17 %** of newly detected infections in that period.
 
 </details>
 :::
@@ -9102,7 +9182,7 @@ viewof csQ5 = Inputs.radio(["Compare areas with and without centres", "DiD: comp
 ```{ojs}
 quiz(csQ5, "DiD: compare changes as coverage grew at different times", {
   "Compare areas with and without centres": "Poorer areas got centres first; their children are hospitalized more anyway. That comparison is confounded by poverty.",
-  "DiD: compare changes as coverage grew at different times": "Each area is compared with itself before and after, and with areas that had not yet expanded: a staggered DiD (the Staggered adoption slide).",
+  "DiD: compare changes as coverage grew at different times": "Each area is compared with itself before and after, and with areas that had not yet expanded: a staggered DiD (*Staggered adoption: how TWFE goes wrong*).",
   "RDD at the poverty line": "No sharp cutoff decided who got a centre.",
   "Nothing: it is hopelessly confounded": "Timing helps: areas that expanded later are a comparison for areas that expanded earlier."})
 ```
@@ -9147,24 +9227,24 @@ quiz(csQ12, "Scotland's change vs England's change", {
 
 **Roles.** $T$ = the ban · $Y$ = heart-attack admissions · $X$ = region, month, age, sex, smoking status before the ban · $U$ = other trends in heart health.
 
-Scotland **−17 %** vs England **−4 %**: a rough DiD of −17 − (−4) ≈ **−13** points: Scotland fell about 13 % more than England. Scotland's usual fall was 3 % a year. **Warning:** one small town (Helena, Montana) reported a fall from 40 to 24 admissions; a national US study found no significant effect, and in small samples large *increases* were as common as the decreases that got published.
+Scotland **−17 %** vs England **−4 %**: a rough DiD on the percentage scale of −17 − (−4) ≈ **−13 percentage points**: Scotland's admissions fell about 13 points more than England's. Scotland's usual fall was 3 % a year. **Warning:** one small town (Helena, Montana) reported a fall from 40 to 24 admissions; a national US study found no significant effect, and in small samples large *increases* were as common as the decreases that got published.
 
 </details>
 :::
 ::: {.column width="50%"}
 [7 · Soft Drinks Industry Levy · announced 2016, in force April 2018]{.casetag}
 
-A tax on soft drinks with more than **5 g** of sugar per 100 ml. Companies had two years to cut sugar before it began. Researchers compared children's obesity after the levy with the trend projected from the years before it.
+A tax on soft drinks with more than **5 g** of sugar per 100 ml. Companies had two years to cut sugar before it began. Researchers compared children's obesity after the levy with the trend projected from the years before it: an *interrupted time series*, a before/after comparison with no control group.
 
 **Name $T$, $Y$, $X$, $U$. What design is this, and its weakness?**
 
 ```{ojs}
-viewof csQ13 = Inputs.radio(["Before vs. the projected pre-levy trend: anything else that changed at the same time is credited to the levy", "RDD: drinks just above vs below 5 g", "A randomized trial"], {value: null})
+viewof csQ13 = Inputs.radio(["Interrupted time series: before vs the projected trend", "RDD at 5 g of sugar", "A randomized trial"], {value: null})
 ```
 ```{ojs}
-quiz(csQ13, "Before vs. the projected pre-levy trend: anything else that changed at the same time is credited to the levy", {
-  "Before vs. the projected pre-levy trend: anything else that changed at the same time is credited to the levy": "This design is called an interrupted time series: the pre-levy trend, extended, is the counterfactual. Other policies or habits changing at the same time would be counted as levy effects; the authors say so.",
-  "RDD: drinks just above vs below 5 g": "A neat idea for drink recipes, but children drink many drinks: their obesity has no cutoff.",
+quiz(csQ13, "Interrupted time series: before vs the projected trend", {
+  "Interrupted time series: before vs the projected trend": "Right. Its weakness: anything else that changed at the same time is credited to the levy. In an interrupted time series the pre-levy trend, extended, is the counterfactual. Other policies or habits changing at the same time would be counted as levy effects; the authors say so.",
+  "RDD at 5 g of sugar": "A neat idea for drink recipes, but children drink many drinks: their obesity has no cutoff.",
   "A randomized trial": "The whole country was taxed at once."})
 ```
 
@@ -9184,13 +9264,13 @@ The share of drinks above 5 g fell **34 pp** as firms reformulated. Obesity in y
 Two UK health policies with two different comparisons. Scotland's smoke-free legislation took effect in March 2006. Pell et al. (2008) studied nine hospitals covering 64 % of Scottish admissions for acute coronary syndrome: admissions fell 17 % in the 10 months after the ban, compared with the same months a year earlier, against a 4 % fall in England over the same period and a mean annual fall of 3 % in Scotland over the previous decade. Two thirds of the decrease involved non-smokers, consistent with second-hand smoke as the mechanism. The cautionary tale is Helena, Montana: a single small hospital reported 24 admissions during the ban against an average of 40, widely publicized. Shetty et al. (2011), using national US data, found no statistically significant short-term declines, and showed by resampling that large short-term increases in small samples were as common as the large decreases reported. Small studies plus publication bias can manufacture effects. The Soft Drinks Industry Levy was announced in March 2016 and took effect in April 2018, with a lower rate for 5 to 8 g of sugar per 100 ml and a higher rate above 8 g. Scarborough et al. (2020) found the share of drinks above 5 g fell by 33.8 percentage points as manufacturers reformulated. Rogers et al. (2023) used an interrupted time series on the National Child Measurement Programme and found obesity in year-6 girls 1.6 percentage points (8 %) below the counterfactual trend, about 5,234 cases a year, with no change for boys or reception-age children; the authors warn the design is vulnerable to co-interventions and time-varying confounding.
 :::
 
-## France: when helping some people hurts others {.smaller .case data-menu-title="Casebook: France"}
+## France: when helping some people hurts others {.smaller .case .deeper data-menu-title="Casebook: France"}
 
 [8 · Job-search coaching for young graduates]{.casetag}
 
 :::: {.columns}
 ::: {.column width="50%"}
-France offered intensive job-search coaching to young unemployed graduates. A plain experiment (coach a random half) would compare the coached with the uncoached **in the same job market**. Coached job seekers might simply get jobs that the uncoached would have got.
+*A threat no design in this section fixes: interference (SUTVA, Section 2).* France offered intensive job-search coaching to young unemployed graduates. A plain experiment (coach a random half) would compare the coached with the uncoached **in the same job market**. Coached job seekers might simply get jobs that the uncoached would have got.
 
 **Name $T$, $Y$, $X$, $U$.** Which assumption would a plain experiment violate?
 
@@ -9249,7 +9329,7 @@ quiz(csQ7, "Parents shifted births across the cutoff", {
 
 <details class="answer"><summary>What they found</summary>
 
-**Roles.** $T$ = the new benefit · $Y$ = mother's employment after birth · $X$ = birth date (the running variable), mother's earnings and education · $U$ = how much a family planned around the money.
+**Roles.** $T$ = the new benefit · $Y$ = mother's employment after birth · $R$ = birth date (the running variable, cutoff 1 January 2007) · $X$ = mother's earnings and education · $U$ = how much a family planned around the money.
 
 More than **1,000** births were moved from December 2006 to January 2007. Fixes: drop the days around the cutoff, or compare births a few weeks either side. Result: mothers worked **less** in the year after birth and **more** once the benefit ended.
 
@@ -9288,7 +9368,7 @@ One treated unit (West Germany), no twin country. **Name $T$, $Y$, $X$, $U$. Whi
 Three German policies, three designs. Elterngeld is an RDD on birth date with a real manipulation problem: Tamm (2013) estimates that more than 1,000 parents postponed the delivery of their children from December 2006 to January 2007, presumably by timing planned inductions and caesarean sections. That breaks the key RDD assumption that units cannot sort themselves to one side of the cutoff, and the sorters are not a random group: they are parents with more to gain, typically higher earners. Kluve and Tamm handle it by comparing births in a window around the cutoff (for example the first quarter of 2007 with the last quarter of 2006, or February to March with October to November) rather than the days right next to it. They find mothers reduced employment during the benefit year and increased it after the benefit expired. The minimum wage study is a difference in differences in which the treatment intensity is the bite: how far below 8.50 euros a worker's wage was. Hourly wage growth for workers previously below the threshold rose from 20.6 % to 26.6 %, there was no detectable loss of employment, and worker upgrading to more productive firms accounts for up to 17 % of the wage increase. Reunification is the synthetic-control example from the designs section, applied to Germany: a weighted blend of OECD countries tracks West German GDP per capita before 1990, and the gap afterwards is about 1,600 US dollars a year on average over 1990 to 2003, roughly 8 % of the 1990 level.
 :::
 
-## Bond markets and AI: the same designs, outside government {.smaller .case data-menu-title="Casebook: bonds and AI"}
+## Bond markets and AI: the same designs, outside government {.smaller .case .deeper data-menu-title="Casebook: bonds and AI"}
 
 :::: {.columns}
 ::: {.column width="50%"}
@@ -9351,14 +9431,13 @@ Two non-government cases with the same designs. The ECB's Corporate Sector Purch
 
 ## Recap: designs and sensitivity {.recap}
 
-- When a confounder is unmeasured, adjustment cannot save you: look for a **natural experiment**.
-- **DiD:** the controls' change stands in for the treated's missing trend (levels may differ).
-- **IV:** a random nudge that reaches $Y$ only through $T$ identifies the effect for **compliers**.
-- **RDD:** just above vs. just below a cutoff. **Synthetic control:** a blend of untreated units.
-- Each design rests on an untestable assumption: **sensitivity analysis** asks how wrong it can be; **negative controls** look for an effect that cannot exist.
-- **Casebook:** lotteries (Colombia), cutoffs (*Ser Pilo Paga*, *Elterngeld*), rollouts (Sure Start), randomizing twice (France): each with its own threat.
+- When a confounder is unmeasured, adjustment cannot save you: **bound the damage** (E-value, negative controls) or look for a **natural experiment**.
+- **DiD:** the controls' change stands in for the treated's missing trend (levels may differ). Staggered starts: compare only with units **not yet** treated.
+- **IV:** a random nudge that reaches $Y$ only through $T$: the effect for **compliers**. **RDD:** just above vs. below a cutoff. **Synthetic control:** a blend of untreated units.
+- Each design **trades** "no unmeasured $U$" for its own untestable assumption, a narrower question, and its own check.
+- **Kidney stones:** no design applies; report +5.4 pp with its E-value (1.97), and say what would change your mind.
 
-[**Test yourself:** draft lottery: IV says serving cost **−\$2k** a year; naive veterans vs non-veterans says serving *raised* earnings. Two reasons they differ? Whose effect does each measure?]{.small}
+[**Test yourself:** *suppose* draft-lottery data give IV **−\$2k** a year (the IV slides' illustrative number), while the naive veterans-vs-non-veterans gap says serving *raised* earnings. Two reasons they can differ? Whose effect does each measure?]{.small}
 
 <details class="answer"><summary>Show the answer</summary>
 
@@ -11644,6 +11723,7 @@ Reference slide for the take-home exercises in Section 7 (causaldata supplies th
 | hat: $\hat\tau, \hat e, \hat\mu_t$ | estimated from data | |
 | $n_t, \bar Y_t, s_t$ | subscript $1$/$0$ on a group summary = the arm $T{=}1$/$T{=}0$ | $\bar Y_1 = 0.78$ |
 | $Y^{\text{pre}}, Y^{\text{post}}$ | outcome before / after (time goes in a superscript) | |
+| $\beta_{\text{DiD}}$; $\gamma_{\text{group}}, \gamma_{\text{post}}$ | DiD regression: the coefficient on $T \cdot \text{post}$ (the effect); the group and period terms (not effects) | |
 :::
 :::
 ::: {.column width="44%"}

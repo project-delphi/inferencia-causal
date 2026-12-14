@@ -191,9 +191,9 @@ Xd = [[1, tg, po, tg * po] for tg in (0, 1) for po in (0, 1)]
 yd = [10, 13, 14, 22]
 b = ols_fit(Xd, yd)
 c.close(f"{T}: alpha 10", b[0], 10, 1e-9)
-c.close(f"{T}: beta_T 4", b[1], 4, 1e-9)
-c.close(f"{T}: beta_post 3", b[2], 3, 1e-9)
-c.close(f"{T}: beta_Txpost 5 = the 2x2 DiD", b[3], 5, 1e-9)
+c.close(f"{T}: gamma_group 4", b[1], 4, 1e-9)
+c.close(f"{T}: gamma_post 3", b[2], 3, 1e-9)
+c.close(f"{T}: beta_DiD 5 = the 2x2 DiD", b[3], 5, 1e-9)
 
 T = "Difference in differences: the formal statement"
 # Monte Carlo: levels differ by group, common trend, heterogeneous effects -> DiD hits ATT, not ATE
