@@ -39,6 +39,9 @@ its stage, and a `{.recap}` slide:
 | Bayesian Causal Inference | `by` |
 | Comparison and Takeaways (synthesis) | `sy` |
 
+Section 3 goes on after its recap with seven optional slides on foundation models for tables (`grTf…`). They share one toy
+SCM (`grTfRun`, `grTfRows`) and must stay in order; `verify/19_foundation_models.py` checks them.
+
 When you add, move or remove a slide, also update:
 
 - the Course outline slide (titles must match the section titles; `verify/18_opening.py` checks);

@@ -125,7 +125,7 @@ Seven sections. Each answers one question; the last column says which data it us
 [**How this deck works.** Live simulations: drag a slider or press a button and watch the conclusion change; everything runs in your browser. 3D scenes: drag to rotate. Code in R and Python, in tabs. [Going deeper · optional]{.intro-badge} marks slides you can skip on a first pass. Press **S** for speaker notes, **M** for the menu. Every symbol is in the [notation appendix](#notation). Companion base-R scripts: [`kidney_stones.R`](code/kidney_stones.R) (the kidney-stone numbers) and [`inferencia_causal.R`](code/inferencia_causal.R) (every estimator, on simulated data); the [original Spanish slides](original/Inferencia_causal_clasica_y_bayesiana.pdf).]{.small .muted}
 
 ::: {.notes}
-Walk down the middle column: these seven questions are the course. Sections 2 and 3 are two languages for the same thing: potential outcomes define effects, graphs encode assumptions. Sections 4 and 6 are two philosophies of estimation, classical and Bayesian. Section 5 covers what to do when the most important variables were never measured, and Section 7 pulls it together into a map, a workflow and exercises. Each section adds a few recent tools where they serve a stage of the pipeline (target trial emulation, double machine learning and TMLE, causal forests, g-methods, causal discovery), most of them on optional slides. Point at the badge: on a first pass, or in a short lecture, skip those slides without losing the thread. The notation appendix collects every symbol in one table; students can jump to it at any time. Runnable base-R scripts: code/kidney_stones.R reproduces the core kidney-stone numbers, code/lalonde.R and code/take_home.R the real-data exercises, and code/inferencia_causal.R runs every estimator on simulated data (comments in Spanish). The original Spanish slides are in original/.
+Walk down the middle column: these seven questions are the course. Sections 2 and 3 are two languages for the same thing: potential outcomes define effects, graphs encode assumptions. Sections 4 and 6 are two philosophies of estimation, classical and Bayesian. Section 5 covers what to do when the most important variables were never measured, and Section 7 pulls it together into a map, a workflow and exercises. Each section adds a few recent tools where they serve a stage of the pipeline (target trial emulation, double machine learning and TMLE, causal forests, g-methods, causal discovery, foundation models for tables), most of them on optional slides. Point at the badge: on a first pass, or in a short lecture, skip those slides without losing the thread. The notation appendix collects every symbol in one table; students can jump to it at any time. Runnable base-R scripts: code/kidney_stones.R reproduces the core kidney-stone numbers, code/lalonde.R and code/take_home.R the real-data exercises, and code/inferencia_causal.R runs every estimator on simulated data (comments in Spanish). The original Spanish slides are in original/.
 :::
 
 ## The anatomy of a causal analysis {data-menu-title="Anatomy of an analysis"}
@@ -5084,13 +5084,13 @@ Optional slide. Two ideas. First, a way around Markov equivalence: the left widg
 
 ## Recap: Causal graphs {.recap}
 
-- A **DAG** writes down your causal story; **missing arrows are the strong assumptions**. Data can propose a graph only up to Markov equivalence; knowledge orients the rest.
+- A **DAG** writes down your causal story; **missing arrows are the strong assumptions**. Independence tests propose a graph only up to Markov equivalence; knowledge orients the rest.
 - $\operatorname{do}(T = t)$ is **graph surgery**: delete arrows into $T$. Seeing weights by $P(x \mid t)$, doing by $P(x)$. $Y(t)$ is $Y$ in the $\operatorname{do}(T{=}t)$ world.
-- **Chains, forks** carry association until you condition on the middle; **colliders** block it until you do. Keeping only survivors, patients or responders is conditioning on a collider.
+- **Chains, forks** carry association until you condition on the middle; **colliders** block it until you do. Keeping only survivors, patients or responders can condition on a collider.
 - **Backdoor criterion:** block every back door into $T$, adjust for nothing $T$ causes (kidney stones: adjust for stone size → A beats B by 5.4 pp).
 - **One formula, many names:** standardization = backdoor adjustment = g‑formula. **No adjustment set** (unmeasured $U$ on a back door)? A design, or bound the damage (Section 5).
 
-[**Test yourself:** of the five columns (severity, doctor on call, gene, blood pressure, came back), which would you now put in the regression? And name a *pre-treatment* variable you must not adjust for.]{.small}
+[**Test yourself:** adjust for severity, doctor on call, gene, blood pressure, came back? What kind of *pre-treatment* variable must stay out?]{.small}
 
 <details class="answer"><summary>Show the answer</summary>
 
@@ -5100,6 +5100,693 @@ Severity, yes; gene, optional and usually yes; doctor on call, better left out (
 
 ::: {.notes}
 Ask students to state the backdoor criterion in one sentence without notation before moving on — "close every back door, don't touch anything T causes" is the target. Test-yourself answer: a pre-treatment collider of two unobserved causes, as in M-bias (T ← U1 → C ← U2 → Y): adjusting for C opens a path that was blocked. (A cause of T only, like the doctor on call, is better left out too, but adjusting for it adds no bias unless there is unmeasured confounding.) Then bridge: identification gave us a formula in terms of observable probabilities, and even with unobserved confounders other routes (frontdoor, do-calculus) sometimes deliver one. The next section is about estimating that formula well when X has many values or is continuous, where we cannot just make a table.
+
+Seven optional slides come first: how SCMs write the tables that train "foundation models" for tabular data, and what such a model can and cannot say about a causal effect. To skip them, press M and choose Classical Estimation.
+:::
+
+## Foundation models learn from SCMs: draw one {.smaller .deeper .grTf data-menu-title="Foundation models 1: draw the SCM"}
+
+A **tabular foundation model** (TFM) is a large neural network: a very flexible regression whose coefficients, its **weights**, are learned once and then reused to fill in missing outcomes in a *new* table. Two TFMs, TabPFN (2025) and Causilo, learned from millions of tables that nobody collected: each was **simulated from an SCM**. On these seven slides you do the same by hand.
+
+:::: {.columns}
+::: {.column width="51%"}
+[Letters: on these slides $S$ (severity) plays the part of $X$; $U$ and $E$ are Definition 6's $U_T$ and $U_Y$, not Foundations' $U$, the possible common cause.]{.small .muted}
+
+::: {.block data-title="A toy SCM: three independent 0/1 variables, two assignments"}
+$$T := S \oplus U \qquad\qquad Y := \mathbf{1}[\,2T - S + E > 0\,]$$
+:::
+
+::: {.grTf-key}
+| | In words | Recorded? |
+|:--|:----------------------------------------|:------|
+| $S$ | **severity**: 1 = a severe case | yes |
+| $U$ | **assignment noise**: 1 = the doctor departs from the usual rule | no |
+| $E$ | **outcome noise**: 1 = something unrecorded helps recovery | no |
+| $T$ | **treatment**: 1 when exactly one of $S$ and $U$ is 1 ($\oplus$, *exclusive or*). The usual rule treats severe cases only; $U = 1$ flips it | yes |
+| $Y$ | **recovery**: 1 if the condition in $\mathbf{1}[\cdot]$ holds, otherwise 0. Treatment adds 2, severity takes away 1, $E$ adds 1 | yes |
+:::
+:::
+::: {.column width="49%"}
+**Your turn: draw it.** Click every arrow the assignments create.
+
+```{ojs}
+// The toy SCM of these seven slides (doT replaces T's assignment: graph surgery), and its four rows
+grTfRun = (S, U, E, doT = null) => {
+  const T = doT === null ? S ^ U : doT, score = 2 * T - S + E;     // S ^ U: exclusive or
+  return {S, U, E, T, score, Y: score > 0 ? 1 : 0};
+}
+grTfRows = [[0, 0, 0], [1, 0, 0], [1, 1, 1], [0, 1, 0]].map((c, i) => ({row: i + 1, ...grTfRun(...c)}))
+// The graph over S, U, E, T, Y. arrows: [tail, head, kind], kind = ok | effect | bad | cut; doT draws T as a box fixed at that value
+grTfGraph = (arrows, {label = "", doT = null, small = false} = {}) => {
+  const P = {U: [78, 56], S: [280, 56], E: [482, 56], T: [150, 156], Y: [410, 156]}, R = small ? 35 : 27, k = small ? 1.5 : 1;
+  const COL = {ok: "#14213d", effect: "#2e8b57", bad: "#d1495b", cut: "#b9c1d0"};
+  const CAP = {U: "assignment noise", S: "severity", E: "outcome noise", T: "treatment", Y: "recovery"};
+  const both = arrows.some(d => d[0] === "T" && d[1] === "Y") && arrows.some(d => d[0] === "Y" && d[1] === "T");
+  const arrow = ([a, b, kind = "ok"]) => {
+    const [x1, y1] = P[a], [x2, y2] = P[b], L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+    const o = both && a + b !== "SU" && y1 === y2 ? 9 : 0, ox = -uy * o, oy = ux * o, h = 13 * k, cut = kind === "cut";
+    const sx = x1 + ux * (R + 2) + ox, sy = y1 + uy * (R + 2) + oy, ex = x2 - ux * (R + 4) + ox, ey = y2 - uy * (R + 4) + oy;
+    const hx = ex - ux * h, hy = ey - uy * h, w = 6.5 * k, dash = cut || kind === "bad" ? `stroke-dasharray="8 6"` : "";
+    return `<line x1="${sx}" y1="${sy}" x2="${cut ? ex : hx}" y2="${cut ? ey : hy}" stroke="${COL[kind]}" stroke-width="${(kind === "effect" ? 3.4 : 2.5) * k}" ${dash}/>` +
+      (cut ? `<text x="${(sx + ex) / 2}" y="${(sy + ey) / 2}" fill="#d1495b" font-size="${26 * k}" text-anchor="middle" dominant-baseline="central">✂</text>`
+           : `<path d="M${ex},${ey} L${hx - uy * w},${hy + ux * w} L${hx + uy * w},${hy - ux * w} z" fill="${COL[kind]}"/>`);
+  };
+  const node = v => {
+    const [x, y] = P[v], hid = v === "U" || v === "E", box = v === "T" && doT !== null, tone = `stroke-width="${2.2 * k}"`;
+    return (box ? `<rect x="${x - R}" y="${y - R}" width="${2 * R}" height="${2 * R}" rx="7" fill="#f8e3cf" stroke="#c8742b" ${tone}/>`
+        : `<circle cx="${x}" cy="${y}" r="${R}" fill="${v === "T" ? "#f8e3cf" : hid ? "#fff" : "#eef1f7"}" stroke="${v === "T" ? "#c8742b" : hid ? "#5b6478" : "#14213d"}" ${tone} ${hid ? `stroke-dasharray="6 4"` : ""}/>`) +
+      `<text x="${x}" y="${y}" font-size="${small ? 38 : 25}" ${box ? "" : `font-style="italic"`} fill="#14213d" text-anchor="middle" dominant-baseline="central">${box ? doT : v}</text>` +
+      (small ? "" : `<text x="${x}" y="${y < 100 ? y - 38 : y + 46}" font-size="16.5" fill="#5b6478" text-anchor="middle">${CAP[v]}</text>`);
+  };
+  const box = document.createElement("div");
+  box.innerHTML = `<svg role="img" aria-label="${label}" viewBox="${small ? "36 14 488 184" : "0 4 560 204"}" width="100%" style="display:block;font-family:'Source Sans 3',sans-serif">${arrows.map(arrow).join("")}${["U", "S", "E", "T", "Y"].map(node).join("")}</svg>`;
+  return box.removeChild(box.firstChild);          // detached: OJS prints, not draws, a node that still has a parent
+}
+grTfPill = (label, fn) => {                          // a pill button; Space and Enter press it without turning the slide
+  const b = html`<button type="button" class="es-btn">${label}</button>`;
+  b.onclick = fn;
+  b.onkeydown = e => { if (e.key === " " || e.key === "Enter") e.stopPropagation(); };
+  return b;
+}
+```
+
+```{ojs}
+{
+  const A = [   // ok: the tail stands on the right-hand side of the head's assignment
+    {a: "S", b: "U", ok: false, why: "S and U are independent, and U has no assignment: nothing in the model produces it."},
+    {a: "S", b: "T", ok: true, why: "S is on the right-hand side of T's assignment."},
+    {a: "E", b: "T", ok: false, why: "E does not appear in T's assignment."},
+    {a: "U", b: "T", ok: true, why: "U is on the right-hand side of T's assignment."},
+    {a: "T", b: "Y", ok: true, kind: "effect", why: "T is on the right-hand side of Y's assignment. This is the effect we would want to know."},
+    {a: "Y", b: "T", ok: false, why: "Y does not appear in T's assignment. “:=” runs one way: treatment first, recovery after."},
+    {a: "S", b: "Y", ok: true, why: "S is on the right-hand side of Y's assignment, with a minus sign: severity lowers the score."},
+    {a: "U", b: "Y", ok: false, why: "U does not appear in Y's assignment. It reaches Y only through T."},
+    {a: "E", b: "Y", ok: true, why: "E is on the right-hand side of Y's assignment."}];
+  const on = new Set(), fig = html`<div></div>`, out = html`<div class="readout"></div>`;
+  let last = null;
+  const pills = A.map((d, i) => grTfPill(`${d.a} → ${d.b}`, () => { on.has(i) ? on.delete(i) : on.add(i); last = i; draw(); }));
+  function draw() {
+    const drawn = A.filter((d, i) => on.has(i)), good = drawn.filter(d => d.ok).length, extra = drawn.length - good, d = A[last];
+    fig.replaceChildren(grTfGraph(drawn.map(d => [d.a, d.b, d.ok ? d.kind ?? "ok" : "bad"]),
+      {label: `Five nodes: U, S and E on top, T and Y below. Arrows drawn: ${drawn.map(d => `${d.a} to ${d.b}${d.ok ? "" : " (wrong)"}`).join(", ") || "none"}.`}));
+    pills.forEach((b, i) => { b.classList.toggle("on", on.has(i)); b.setAttribute("aria-pressed", on.has(i)); });
+    const msg = last === null ? "Read each assignment: every variable on its right-hand side points into the variable on its left."
+      : good === 5 && !extra ? "✓ <b>All five, and nothing extra.</b> Nothing points into S, U or E: no assignment produces them."
+      : on.has(last) ? `${d.ok ? "✓" : "✗"} <b>${d.a} → ${d.b}</b>: ${d.why}`
+      : `Removed <b>${d.a} → ${d.b}</b>. ${d.ok ? "It does belong: " : "Right: "}${d.why}`;
+    out.innerHTML = `${msg}<br><span class="grTf-count">${good} of the 5 arrows drawn${extra ? `, and ${extra} that should not be there (red, dashed)` : ""}.</span>`;
+  }
+  draw();
+  return html`<div>${fig}<div class="es-btns grTf-pills grTf-many">${pills}</div>${out}</div>`;
+}
+```
+:::
+::::
+
+<details class="answer"><summary>Show the answer</summary>
+
+::: {.grTf-flex}
+::: {.grTf-mini}
+```{ojs}
+grTfGraph([["S", "T"], ["U", "T"], ["T", "Y", "effect"], ["S", "Y"], ["E", "Y"]], {small: true, label: "The finished graph: S and U point into T; T, S and E point into Y. U and E are dashed because they are not recorded."})
+```
+:::
+
+::: {.grTf-say}
+**One arrow for each variable on a right-hand side: five.** $T$'s assignment gives $S \to T$ and $U \to T$; $Y$'s gives $T \to Y$, $S \to Y$ and $E \to Y$. Nothing points into $S$, $U$ or $E$, and nothing joins them: that is "independent". $S$ points into both $T$ and $Y$ (a fork): a **confounder**. $U$ and $E$ (dashed: unrecorded) have one arrow each, so they are not.
+:::
+:::
+
+</details>
+
+::: {.notes}
+Optional block of seven slides. It answers a question students now bring to class: what have these new "foundation models for tables" got to do with causality? The honest answer has two halves. Structural causal models write the tables these networks are trained on, and yet the trained network predicts; it does not, by itself, tell you what an intervention would do. The seven slides build that up by hand: draw an SCM, generate four rows, hide two outcomes, score two guesses and update the weights, repeat with new SCMs, ask why this works on real tables, and finally apply do(T = 1) to row three.
+
+Define the term slowly. A neural network is a regression function with very many coefficients, called weights. "Foundation model" means the weights are learned once, on a huge collection of tasks, and then reused for new ones. "Tabular" means the tasks are tables. TabPFN (Hollmann and colleagues, 2023 and 2025) and Causilo (Jeong and colleagues, 2026) are the two examples used here. The name has nothing to do with the Foundations section of this deck.
+
+The exercise: ask the room to draw the five nodes on paper and call out arrows; click what they say, including the wrong ones, because the feedback names the reason. The rule is mechanical: whatever is on the right-hand side of an assignment points into the variable on its left. The four distractors are the four usual mistakes: S → U (independence means no arrow), E → T, U → Y (U matters for recovery only through treatment) and Y → T (reading := backwards).
+
+Say the letters aloud. On these seven slides S is severity, the confounder, which plays the part of X (stone size) elsewhere in the deck; it is not the conditioning set of the d-separation slides, although we will indeed adjust for it at the end. U and E are what Definition 6 calls U_T and U_Y: each variable's own unrecorded causes, independent of each other. Expect a question about U → T, because in Foundations an arrow from U into T was the danger. That U also pointed into Y, which made it a hidden common cause. This one points into T only, so it opens no back door: it is why some mild cases are treated and some severe ones are not, much like a coin toss. The link to the kidney stones is direct: severity is stone size, the usual rule "treat the severe cases" is the doctors' habit of giving surgery A to large stones, and U is the exceptions.
+:::
+
+## Your turn: run the SCM, row by row {.smaller .deeper .grTf data-menu-title="Foundation models 2: generate rows"}
+
+An SCM is a recipe for **writing** data. For each row, draw $S$, $U$ and $E$; then run the assignments in the order of the arrows: first $T$, then $Y$.
+
+:::: {.columns}
+::: {.column width="51%"}
+**Your turn.** Click each [?]{.q} to set it (1, then 0): first $T$, then $Y$. Then check.
+
+```{ojs}
+{
+  const R = grTfRows, st = R.map(() => ({T: null, Y: null})), marked = new Set(), out = html`<div class="readout"></div>`;
+  const tab = html`<table class="grTf-tab"><tr><th>Row</th><th><em>S</em></th><th class="hid"><em>U</em></th><th class="hid"><em>E</em></th><th><em>T</em></th><th><em>Y</em></th><th>Row written (<em>S</em>, <em>T</em>, <em>Y</em>)</th></tr></table>`;
+  let asked = false;                                  // nothing is marked until the student asks; changing a row unmarks it
+  const cells = R.map((r, k) => {
+    const mk = v => {
+      const b = html`<button type="button" class="po-fill-btn" aria-label="Row ${r.row}, ${v}"></button>`;
+      b.onclick = () => { const c = st[k][v]; st[k][v] = c === null ? 1 : c === 1 ? 0 : null; marked.delete(k); asked = false; draw(); };
+      b.onkeydown = e => { if (e.key === " " || e.key === "Enter") e.stopPropagation(); };
+      return b;
+    };
+    const T = mk("T"), Y = mk("Y"), w = html`<td class="grTf-w"></td>`, td = b => { const c = html`<td></td>`; c.append(b); return c; };
+    tab.append(html`<tr><td>${r.row}</td><td>${r.S}</td><td class="hid">${r.U}</td><td class="hid">${r.E}</td>${td(T)}${td(Y)}${w}</tr>`);
+    return {T, Y, w};
+  });
+  const full = k => st[k].T !== null && st[k].Y !== null, right = k => st[k].T === R[k].T && st[k].Y === R[k].Y;
+  const check = grTfPill("Check my rows", () => { asked = true; R.forEach((r, k) => { if (full(k)) marked.add(k); }); draw(); });
+  function draw() {
+    cells.forEach((c, k) => {
+      for (const v of ["T", "Y"]) { c[v].textContent = st[k][v] ?? "?"; c[v].classList.toggle("set", st[k][v] !== null); }
+      const m = marked.has(k), row = `${R[k].S}${st[k].T}${st[k].Y}`;
+      c.w.textContent = !full(k) ? "…" : !m ? row : right(k) ? `✓ ${row}` : `✗ check ${st[k].T !== R[k].T ? "T" : "Y"}`;
+      c.w.className = "grTf-w" + (!m ? "" : right(k) ? " good" : " bad");
+    });
+    const filled = R.filter((r, k) => full(k)).length, good = [...marked].filter(right).length, bad = R.findIndex((r, k) => marked.has(k) && !right(k)), r = R[bad];
+    const msg = good === 4 ? "✓ <b>All four rows written: 000, 111, 100, 011.</b> You have just done what the simulator does, millions of times over."
+      : r && st[bad].T !== r.T ? `Row ${r.row}: S = ${r.S} and U = ${r.U}. <em>T</em> is 1 only when <b>exactly one</b> of them is 1.`
+      : r ? `Row ${r.row}: 2T − S + E = ${2 * r.T} − ${r.S} + ${r.E} = ${r.score}. Is that <b>greater</b> than 0?`
+      : asked && !marked.size ? "Nothing to check yet: a row needs both its <em>T</em> and its <em>Y</em>."
+      : filled === 4 ? "All filled in. Press <b>Check my rows</b>."
+      : "<em>T</em>: is exactly one of <em>S</em>, <em>U</em> equal to 1? <em>Y</em>: is 2T − S + E above 0?";
+    out.innerHTML = `${msg}<br><span class="grTf-count">${marked.size ? `${good} of 4 rows right` : `${filled} of 4 rows filled in`}.</span>`;
+  }
+  draw();
+  return html`<div>${tab}<div class="es-btns grTf-pills">${check}</div>${out}</div>`;
+}
+```
+:::
+::: {.column width="49%"}
+::: {.block .example data-title="One row, worked: draw (S, U, E) = (1, 0, 1)"}
+| **First $T$:** $\;1 \oplus 0 = 1$, exactly one of the two is 1. This severe case is treated.
+| **Then $Y$:** $\;2T - S + E = 2 - 1 + 1 = 2 > 0$, so $Y := 1$: recovery.
+| **Write down** $(S, T, Y) = (1, 1, 1)$, or **111** for short.
+:::
+
+::: {.block .intuition data-title="What the table keeps, and what it loses"}
+Only $S$, $T$ and $Y$ are written down. $U$ and $E$ did their work and are thrown away: a reader of the table never sees them, just as nobody recorded the kidney-stone patients' luck. The simulator, though, **knows everything**: the equations, $U$, $E$ and every outcome. That is what makes it useful for teaching a network.
+:::
+:::
+::::
+
+<details class="answer"><summary>Show the answer</summary>
+
+::: {.grTf-key}
+| Row | Draws $(S, U, E)$ | $T := S \oplus U$ | $2T - S + E$ | Greater than 0? | Written $(S, T, Y)$ |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| 1 | $(0, 0, 0)$ | $0 \oplus 0 = 0$ | $0 - 0 + 0 = 0$ | no: $Y := 0$ | **000** |
+| 2 | $(1, 0, 0)$ | $1 \oplus 0 = 1$ | $2 - 1 + 0 = 1$ | yes: $Y := 1$ | **111** |
+| 3 | $(1, 1, 1)$ | $1 \oplus 1 = 0$ | $0 - 1 + 1 = 0$ | no: $Y := 0$ | **100** |
+| 4 | $(0, 1, 0)$ | $0 \oplus 1 = 1$ | $2 - 0 + 0 = 2$ | yes: $Y := 1$ | **011** |
+:::
+
+</details>
+
+::: {.notes}
+Optional slide. Students run the model by hand. Do the worked row first (it is deliberately not one of the four), then give the room two minutes. The two places where people slip are both worth a sentence. Row 3: both S and U are 1, so exclusive or gives 0, not 1; the doctor departed from the usual rule and a severe patient went untreated. Rows 1 and 3: the sum is exactly 0, and 0 is not greater than 0, so Y is 0.
+
+The answers, as (S, T, Y): row 1 is 000, row 2 is 111, row 3 is 100, row 4 is 011. Nothing is marked until they press Check my rows, so students commit before they are told; the first wrong row then gets a hint with its own numbers.
+
+Two points to make from the finished table. First, order matters: T is computed before Y because the arrow runs from T to Y. That is all "simulating from an SCM" means. Second, look at the worked row and row 2: the draws (1, 0, 1) and (1, 0, 0) both write 111. So the table does not reveal E. The analyst sees S, T and Y; only the simulator knows U and E. Keep that in mind for the last slide of the seven, where we need row three's own background factors.
+
+Likely question: "Where do the draws come from?" The computer draws them at random. For these four rows the values were chosen, so that everyone gets the same table. On later slides, when a probability matters, S and E are fair coins and U is 1 for one patient in five: the doctors usually follow the rule, so severity and treatment go together.
+:::
+
+## Hide two outcomes: context and query rows {.smaller .deeper .grTf data-menu-title="Foundation models 3: context and query"}
+
+The network gets the table, never the equations, $U$ or $E$. Rows 1 and 2, the **context**, keep their $Y$. In rows 3 and 4, the **query**, we hide it.
+
+:::: {.columns}
+::: {.column width="46%"}
+**Your turn.** Play the network: forget the equations. Can rows 1 and 2 alone settle $Y$ in rows 3 and 4? Decide, then test two rules.
+
+```{ojs}
+{
+  const R = grTfRows, out = html`<div class="readout"></div>`, fig = html`<div></div>`, tried = new Set();
+  const RULE = {T: r => r.T, S: r => r.S};
+  let pick = null;
+  const set = v => () => { pick = v; if (v) tried.add(v); draw(); };
+  const pills = {T: grTfPill("“Y copies T”", set("T")), S: grTfPill("“Y copies S”", set("S")), none: grTfPill("Hide again", set(null))};
+  function draw() {
+    fig.replaceChildren(html`<table class="grTf-tab"><tr><th>Row</th><th>Role</th><th><em>S</em></th><th><em>T</em></th><th><em>Y</em></th></tr>
+      ${R.map((r, k) => `<tr class="${k < 2 ? "ctx" : "qry"}"><td>${r.row}</td><td>${k < 2 ? "context: <em>Y</em> shown" : "query: <em>Y</em> hidden"}</td><td>${r.S}</td><td>${r.T}</td>${
+        k < 2 ? `<td><b>${r.Y}</b></td>` : pick ? `<td class="guess">${RULE[pick](r)}?</td>` : `<td class="unk">?</td>`}</tr>`).join("")}</table>`);
+    for (const v of ["T", "S"]) { pills[v].classList.toggle("on", pick === v); pills[v].setAttribute("aria-pressed", pick === v); }
+    const says = pick && `For the query it says <b>${RULE[pick](R[2])}</b> in row 3 and <b>${RULE[pick](R[3])}</b> in row 4.`;
+    out.innerHTML = pick === null ? "Two labelled rows, two hidden outcomes. Guess first, then press a rule."
+      : `<b>Y copies ${pick}</b> gets both context rows right. ${says}` +
+        (tried.size === 2 ? "<br>Both fit the context, and they disagree on the query. Which do you trust?" : "");
+  }
+  draw();
+  return html`<div>${fig}<div class="es-btns grTf-pills">${Object.values(pills)}</div>${out}</div>`;
+}
+```
+
+<details class="answer"><summary>Show the answer</summary>
+
+**The two context rows cannot decide.** In both of them $S = T = Y$, so the two rules fit equally well, then predict $(0, 1)$ and $(1, 0)$ for rows 3 and 4. The hidden truth, from the last slide: $Y_3 = 0$, $Y_4 = 1$, so "copies $T$" was right here. What breaks such ties is **experience**: which mechanisms turned up often in the network's training tables. In Bayes' terms that is its prior, stored in its weights.
+
+</details>
+:::
+::: {.column width="54%"}
+**Using a trained TFM is this exercise on your own table.** Context: the 700 kidney-stone patients, outcomes known. Query: the next patient.
+
+::: {.grTf-key}
+| | Logistic regression | A trained TFM |
+|:------------|:-----------------|:------------------------|
+| Your context rows | **set** its coefficients | are part of its **input** |
+| Its weights | a few, fitted to your table | already set: 275 million in Causilo 1.5's classifier |
+| It returns | $P(Y{=}1 \mid S, T)$ for each query row | the same, after reading the context |
+| Reach for it when | you want coefficients to read | you want good predictions from a small or medium table |
+:::
+
+::: {.panel-tabset}
+### Python · TabPFN
+
+```python
+from tabpfn import TabPFNClassifier
+tfm = TabPFNClassifier()                      # arrives with its weights trained
+tfm.fit(context[["S", "T"]], context["Y"])    # stores the rows; no weight changes
+tfm.predict_proba(query[["S", "T"]])          # P(Y = 0), P(Y = 1) for each query row
+```
+
+### R · tabpfn
+
+```r
+library(tabpfn)                               # an R front end to the same Python model
+tfm <- tab_pfn(Y ~ S + T, data = context)     # Y a factor; stores the rows only
+predict(tfm, query, type = "prob")            # P(Y = 0), P(Y = 1) for each query row
+```
+:::
+
+[The columns are named as in the toy. Causilo's `CausiloClassifier` is used the same way.]{.small .muted}
+:::
+::::
+
+::: {.notes}
+Optional slide, and the one about how these models are used. Two words to fix: context rows come with their outcome, query rows do not. In ordinary machine-learning language, context is the training set and query is the test set; the new names signal that nothing is trained.
+
+Run the exercise before touching the buttons. Students worked out both outcomes a minute ago, so ask them to play the network, which never sees the equations: do the two context rows settle rows 3 and 4? Take a show of hands, and ask those who say yes what rule they used. In both context rows S, T and Y are equal (000 and 111), so "Y copies T" and "Y copies S" are both perfect on the context. They say (0, 1) and (1, 0) for the query, so exactly one of them is right in each query row. The truth from the previous slide is Y = 0 in row 3 and Y = 1 in row 4. "Copies T" happens to be right here, but it is not the real equation: a mild, untreated patient with E = 1 recovers. Two rows are far too few, and that is the point: with little data, what you believed beforehand decides. For a network, "beforehand" is its training. TabPFN's authors describe exactly this: the network is trained to approximate Bayesian prediction under a prior over SCMs.
+
+How a TFM is used. Three lines of code. The method is called fit only because that is the scikit-learn convention: it checks and stores the context rows, and the network's weights do not move. The prediction call sends context and query through the network together. Compare with logistic regression, which students know: there your rows determine the coefficients, and the coefficients then make the prediction. Here your rows are the input. That is why the same downloaded file can serve a hospital in the morning and a bank in the afternoon. The calls follow the packages' own documentation (tabpfn for Python, tabpfn 0.4.0 on CRAN for R, causilo for Python); they were not run for this deck, because the first call downloads the trained weights. Check the licence of the weights before using them at work: several are free for non-commercial use only. The R package needs a Python installation behind it.
+
+Practical limits, if asked: TabPFN's 2025 paper is about tables of up to 10,000 rows and 500 columns; later models go further. By default the software averages several passes over differently preprocessed copies of the table.
+:::
+
+## Score the guesses, then update the weights {.smaller .deeper .grTf data-menu-title="Foundation models 4: loss and backpropagation"}
+
+:::: {.columns}
+::: {.column width="45%"}
+Step back to **training**, before anyone downloads the model. The simulator knows the hidden outcomes, so it can mark the answers. Say the network gave $P(Y{=}1) = 0.2$ in row 3 and $0.7$ in row 4 (made up). The truth was $Y_3 = 0$ and $Y_4 = 1$.
+
+::: {.block data-title="The loss: mean cross-entropy"}
+In each query row, take the probability the network gave to **what really happened** and charge $-\ln$ of it: nothing if it was certain and right, more and more the less it believed the truth. Then average over the query rows. Logistic regression minimizes the same quantity.
+:::
+
+**Your turn.** (a) Compute the loss. (b) In the diagram, row 3 wants $w_0$ lower and row 4 wants it higher. Which row wins?
+
+<details class="answer"><summary>Show the answer</summary>
+
+| **Row 3:** the truth, $Y = 0$, got $1 - 0.2 = 0.8$. Cost: $-\ln 0.8 = 0.223$.
+| **Row 4:** the truth, $Y = 1$, got $0.7$. Cost: $-\ln 0.7 = 0.357$.
+| **Loss:** $(0.223 + 0.357)/2 = \mathbf{0.290}$. Row 4, less sure of the truth, costs more.
+| (b) **Row 4:** it missed by 0.3, row 3 by 0.2. Halved, as the loss is a mean of two: $w_0$ rises by $0.15 - 0.10 = 0.05$.
+
+</details>
+:::
+::: {.column width="55%"}
+**Backpropagation** is calculus's chain rule, run backwards from the loss: *if this weight went up a little, how much would the loss go up?* That is the weight's **slope**. Each weight moves by minus its slope: gradient descent (step size 1).
+
+Our toy is only a TFM's last step: a context-blind logistic regression with three **shared weights**. In *every* row, the log-odds of $Y = 1$ are $w_0 + w_S S + w_T T$.
+
+```{ojs}
+{
+  const W0 = [0, Math.log(0.2 / 0.8), Math.log(0.7 / 0.3)], X = [[1, 1, 0], [1, 0, 1]], y = [0, 1];   // rows 3 and 4: [1, S, T]
+  const st = {w: [...W0], k: 0, n: 0, back: false, before: null};              // k updates so far, n in the last press
+  const run = w => { const p = X.map(x => expit(x[0] * w[0] + x[1] * w[1] + x[2] * w[2]));
+    const e = p.map((q, i) => (q - y[i]) / 2);                                   // slope of the loss in each row's log-odds
+    return {p, e, loss: -(Math.log(1 - p[0]) + Math.log(p[1])) / 2, g: [e[0] + e[1], e[0], e[1]]}; };
+  const step = () => { const {g} = run(st.w); st.w = st.w.map((v, j) => v - g[j]); st.k++; };          // step size 1
+  const fig = html`<div></div>`, out = html`<div class="readout"></div>`;
+  const f = (v, d = 2) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(d), s = v => { const a = Math.abs(v).toFixed(3); return (+a === 0 ? "" : v < 0 ? "−" : "+") + a; };
+  const pills = [grTfPill("Send the errors back", () => { st.back = true; draw(); }),
+    grTfPill("Update the weights", () => { st.before = run(st.w).loss; step(); Object.assign(st, {n: 1, back: false}); draw(); }),
+    grTfPill("20 more rounds", () => { st.before = run(st.w).loss; for (let i = 0; i < 20; i++) step(); Object.assign(st, {n: 20, back: false}); draw(); }),
+    grTfPill("Start again", () => { Object.assign(st, {w: [...W0], k: 0, back: false, before: null}); draw(); })];
+  function draw() {
+    const r = run(st.w), B = st.back, hide = st.k === 0 && !B, col = B ? "#c8742b" : "#14213d";
+    const wy = [38, 116, 194], ry = [70, 162], NAME = ["0", "S", "T"].map(k => `<tspan font-style="italic">w</tspan><tspan font-size="14" dy="5">${k}</tspan><tspan dy="-5">&#8203;</tspan>`);
+    const use = ["used by both rows", "used where S = 1: row 3", "used where T = 1: row 4"];
+    const got = [`slope ${s(r.e[0])} ${r.e[1] < 0 ? "−" : "+"} ${Math.abs(r.e[1]).toFixed(3)} = ${s(r.g[0])}`, `slope ${s(r.g[1])}`, `slope ${s(r.g[2])}`];
+    const link = (x1, y1, x2, y2, lab, lx, ly) => {      // forward: left to right; backward: right to left, with the error on it
+      const [ax, ay, bx, by] = B ? [x2, y2, x1, y1] : [x1, y1, x2, y2], L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L;
+      const hx = bx - ux * 11, hy = by - uy * 11;
+      return `<line x1="${ax}" y1="${ay}" x2="${hx}" y2="${hy}" stroke="${col}" stroke-width="2.4"/><path d="M${bx},${by} L${hx - uy * 5.5},${hy + ux * 5.5} L${hx + uy * 5.5},${hy - ux * 5.5} z" fill="${col}"/>` +
+        (B && lab ? `<text x="${lx}" y="${ly}" fill="#a95c16" font-size="15" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="5">${lab}</text>` : "");
+    };
+    const box = (x, yc, w, h, a, b, fill, stroke, accent) => `<rect x="${x}" y="${yc - h / 2}" width="${w}" height="${h}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+      <text x="${x + w / 2}" y="${yc - 5}" font-size="18" font-weight="700" fill="#14213d" text-anchor="middle">${a}</text><text x="${x + w / 2}" y="${yc + 16}" font-size="14.5" fill="${accent ? "#a95c16" : "#3f4757"}" ${accent ? `font-weight="700"` : ""} text-anchor="middle">${b}</text>`;
+    const e3 = s(r.e[0]), e4 = s(r.e[1]);
+    const div = document.createElement("div");
+    div.innerHTML = `<svg role="img" aria-label="${B ? "Backward pass" : "Forward pass"} of the toy network. Weights: w0 = ${f(st.w[0])}, w_S = ${f(st.w[1])}, w_T = ${f(st.w[2])}. Row 3 uses w0 and w_S and gets probability ${r.p[0].toFixed(3)}; row 4 uses w0 and w_T and gets ${r.p[1].toFixed(3)}. ${hide ? "The loss is hidden until you compute it." : `Loss ${r.loss.toFixed(3)}.`}${B ? ` Row 3 sends back ${e3}, row 4 ${e4}; the slopes are ${s(r.g[0])}, ${s(r.g[1])} and ${s(r.g[2])}.` : ""}" viewBox="0 4 660 222" width="100%" style="display:block;font-family:'Source Sans 3',sans-serif">
+      ${link(204, wy[0], 306, ry[0] - 10, e3, 256, 34)}${link(204, wy[0] + 8, 306, ry[1] - 12, e4, 262, 157)}${link(204, wy[1], 306, ry[0] + 14, e3, 230, 133)}${link(204, wy[2], 306, ry[1] + 12, e4, 256, 208)}
+      ${link(500, ry[0], 566, 108, e3, 547, 78)}${link(500, ry[1], 566, 126, e4, 547, 167)}
+      ${wy.map((yy, j) => box(4, yy, 200, 56, `${NAME[j]} = ${f(st.w[j])}`, B ? got[j] : use[j], B ? "#fbf1e7" : "#eef1f7", B ? "#c8742b" : "#14213d", B)).join("")}
+      ${ry.map((yy, i) => box(306, yy, 194, 62, `Row ${i + 3}: S = ${X[i][1]}, T = ${X[i][2]}`, `P(Y = 1) = ${r.p[i].toFixed(3)} · truth ${y[i]}`, "#fff", "#14213d")).join("")}
+      ${box(566, 117, 90, 62, "Loss", hide ? "?" : r.loss.toFixed(3), "#f8e3cf", "#c8742b")}</svg>`;
+    fig.replaceChildren(div.firstChild);
+    pills[0].classList.toggle("on", B); pills[0].setAttribute("aria-pressed", B);
+    out.innerHTML = B ? `<b>Backward.</b> Loss ${r.loss.toFixed(3)}. Each row sends back its error, (probability − truth)/2, halved because the loss averages two rows: <b>${e3}</b> from row 3, <b>${e4}</b> from row 4. A weight adds up the errors of the rows that used it.`
+      : st.k === 0 ? "<b>Forward.</b> The shared weights turn each row's <em>S</em> and <em>T</em> into a probability. Work out the loss first (left), then send the errors back."
+      : `<b>After ${st.k} update${st.k > 1 ? "s" : ""}.</b> The loss went from ${st.before.toFixed(3)} to <b>${r.loss.toFixed(3)}</b>. ${st.n === 1 ? "One change" : "Twenty changes"} to the shared weights moved <b>both</b> rows towards the truth: ${r.p[0].toFixed(3)} in row 3, ${r.p[1].toFixed(3)} in row 4.` +
+        (st.k >= 20 ? " By now the network is simply <b>memorizing</b> these two rows. The cure is on the next slide." : "");
+  }
+  draw();
+  return html`<div>${fig}<div class="es-btns grTf-pills">${pills}</div>${out}</div>`;
+}
+```
+:::
+::::
+
+[A real TFM has many more steps (*layers*) before this one, and some of them read the context. The same chain rule runs back through all of them, to every weight.]{.small .muted}
+
+::: {.notes}
+Optional slide. Two ideas: how one table is scored, and how the score changes the weights.
+
+The loss. The probabilities 0.2 and 0.7 are made up for illustration; no network produced them. For a 0/1 outcome, cross-entropy is minus the natural log of the probability given to what actually happened. Row 3: the truth is 0, which was given 1 − 0.2 = 0.8, so the cost is 0.223. Row 4: the truth is 1, given 0.7, so the cost is 0.357. The mean is 0.290. A useful yardstick: answering 0.5 everywhere costs ln 2 = 0.693, so 0.290 is already much better than a coin toss. The commonest mistake is to use −ln 0.2 = 1.609 for row 3; remind students that the probability of what happened is 0.8. Students have met this quantity: it is the average negative log-likelihood that logistic regression minimizes, and it is Eq. (1) of the Causilo 1.5 report, the mean over a table's query rows.
+
+The update. "Chain rule" here is the one from calculus, not the chain rule of probability from Foundations. Walk through it with the buttons. Forward: the weights are w0 = 0, w_S = −1.39, w_T = 0.85, chosen so that the two probabilities come out at 0.2 and 0.7. Backward: the slope of the loss in each row's log-odds is (probability − truth)/2, where 2 is the number of query rows: +0.100 for row 3 and −0.150 for row 4. The chain rule hands that error to every weight the row used, multiplied by the row's input, and adds up over rows. So w_S gets +0.100 (only row 3 has S = 1), w_T gets −0.150 (only row 4 has T = 1), and w0, which both rows use, gets the sum, −0.050. Update, with step size 1: w0 = 0.05, w_S = −1.49, w_T = 1.00. The new probabilities are 0.192 and 0.740 and the loss is 0.257. Question (b) is about exactly this: there is one set of numbers for all rows, row 3 asks for a lower w0 and row 4 for a higher one, and the larger error wins. So w0 rises, although that alone makes row 3 slightly worse; the fall in w_S more than makes up for it. This is what "shared weights" means.
+
+Press "20 more rounds": after 21 updates the probabilities are 0.074 and 0.925 and the loss is 0.077. Ask why this is not good news. The network has seen only these two query rows; it is memorizing them. It would do badly on a table with a different mechanism, which is exactly the motivation for the next slide.
+
+Likely question: "Is that really all a big network does?" The arithmetic is the same: errors flow back by the chain rule and add up at shared weights. What differs is scale (Causilo 1.5's classifier has about 275 million weights), many layers, batches of tables in each update, and a carefully chosen step size.
+:::
+
+## A new SCM for every table, then frozen weights {.smaller .deeper .grTf data-menu-title="Foundation models 5: resample, then freeze"}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {.block data-title="Training: once, by the developers"}
+Draw a **new SCM**, write one table with it, hide the query outcomes, score, update the **same** weights. Repeat: Causilo 1.5 saw about 82 million tables.
+:::
+:::
+::: {.column width="50%"}
+::: {.block .example data-title="Use: every time, by you"}
+The weights are **frozen**. Context and query go in, probabilities come out. It learns about *your* table only by reading the context: **in-context learning**.
+:::
+:::
+::::
+
+:::: {.columns}
+::: {.column width="53%"}
+**Predict first:** which SCMs break the rule "$Y$ copies $T$"? Check on new tables. Then use the network on patients and flip an outcome: what moves?
+
+```{ojs}
+// Table 1 is the students' own; table n > 1 draws a new toy SCM and four rows. T follows severity, a fair coin, or the reverse of severity.
+grTfTable = n => {
+  if (n === 1) return {n, rule: "xor", a: 2, b: -1, rows: grTfRows};
+  const r = mulberry32(3471985 + n), rule = ["xor", "coin", "nxor"][Math.floor(3 * r())];
+  const a = [2, 1, 0, -1, -2][Math.floor(5 * r())], b = [-2, -1, 0][Math.floor(3 * r())];
+  const rows = d3.range(4).map(i => {
+    const S = +(r() < 0.5), U = +(r() < (rule === "coin" ? 0.5 : 0.2)), E = +(r() < 0.5);
+    const T = rule === "coin" ? U : rule === "xor" ? S ^ U : 1 - (S ^ U);
+    return {row: i + 1, S, U, E, T, Y: +(a * T + b * S + E > 0)};
+  });
+  return {n, rule, a, b, rows};
+}
+// The best network trained on these tables: P(Y = 1) for a query (S, T) is the average over the 15 equations for Y, each weighted by how well it fits
+// the context rows. (How T is assigned drops out.) Exact, as on the next slide; verify/19
+grTfAnswer = (context, S, T) => {
+  const p1 = (a, b, r) => d3.mean([0, 1], E => +(a * r.T + b * r.S + E > 0));
+  const eqs = d3.cross([2, 1, 0, -1, -2], [-2, -1, 0]).map(([a, b]) => ({p: p1(a, b, {S, T}), fit: context.reduce((f, r) => f * (r.Y ? p1(a, b, r) : 1 - p1(a, b, r)), 1)}));
+  return d3.sum(eqs, d => d.fit * d.p) / d3.sum(eqs, d => d.fit);
+}
+{
+  const st = {n: 1, use: false, was: null}, fig = html`<div></div>`, out = html`<div class="readout"></div>`;
+  // Four kidney-stone patients: two whose outcome is known (click to flip it), two to predict
+  const known = [{row: 1, S: 1, T: 1, Y: 1}, {row: 2, S: 0, T: 1, Y: 1}], next = [{row: 3, S: 1, T: 0}, {row: 4, S: 0, T: 1}];
+  const says = () => next.map(r => grTfAnswer(known, r.S, r.T).toFixed(2)), unflip = () => { known.forEach(r => { r.Y = 1; }); st.was = null; };
+  const flip = known.map(r => {
+    const b = grTfPill("", () => { st.was = says(); r.Y = 1 - r.Y; draw(); b.focus(); });
+    b.className = "po-fill-btn set"; b.setAttribute("aria-label", `Patient ${r.row}, Y: click to flip`);
+    return b;
+  });
+  const pills = [grTfPill("New training table", () => { st.use = false; st.n++; draw(); }), grTfPill("Use it on patients", () => { st.use = true; unflip(); draw(); }),
+    grTfPill("Start again", () => { st.n = 1; st.use = false; draw(); })];
+  const term = (c, v) => c === 0 ? "" : (c < 0 ? "−" : "+") + (Math.abs(c) > 1 ? Math.abs(c) : "") + v;
+  function draw() {
+    const d = grTfTable(st.n), {rule, a, b} = d, use = st.use, now = says();
+    const sum = (term(a, "T") + term(b, "S") + "+E").replace(/^\+/, "").replace(/(?!^)([+−])/g, " $1 ");
+    const eq = use ? "<b>The SCM behind it</b><br>unknown: real data come without their equations" :
+      `<b>T</b> := ${rule === "coin" ? "U" : rule === "xor" ? "S ⊕ U" : "1 − (S ⊕ U)"}<br><b>Y</b> := <b>1</b>[${sum} > 0]`;
+    const arrows = [...(rule === "coin" ? [] : [["S", "T"]]), ["U", "T"], ...(a ? [["T", "Y", "effect"]] : []), ...(b ? [["S", "Y"]] : []), ["E", "Y"]];
+    const tab = `<table class="grTf-tab grTf-tight"><tr><th>${use ? "Patient" : "Row"}</th><th><em>S</em></th><th><em>T</em></th><th><em>Y</em></th></tr>${(use ? [...known, ...next] : d.rows).map((r, k) =>
+      `<tr class="${k < 2 ? "ctx" : "qry"}"><td>${r.row}</td><td>${r.S}</td><td>${r.T}</td><td class="${k < 2 ? "" : use ? "guess" : "unk"}">${k < 2 ? r.Y : use ? now[k - 2] : "?"}</td></tr>`).join("")}</table>`;
+    const left = html`<div class="grTf-scm"></div>`;
+    left.innerHTML = eq;
+    if (!use) left.append(grTfGraph(arrows, {small: true, label: `The SCM of table ${st.n}: arrows ${arrows.map(x => `${x[0]} to ${x[1]}`).join(", ")}.`}));
+    const right = html`<div></div>`; right.innerHTML = tab;
+    if (use) right.querySelectorAll("tr.ctx td:last-child").forEach((td, k) => { flip[k].textContent = known[k].Y; td.replaceChildren(flip[k]); });
+    const net = html`<div class="grTf-net ${use ? "frozen" : ""}"></div>`;
+    net.innerHTML = use ? `<b>Weights</b><br>frozen<br><span>no more updates</span>` : `<b>Weights</b><br>updated<br><span>${st.n} time${st.n > 1 ? "s" : ""} so far</span>`;
+    fig.replaceChildren(html`<div class="grTf-row">${left}${right}${net}</div>`);
+    pills[1].classList.toggle("on", use); pills[1].setAttribute("aria-pressed", use);
+    const who = rule === "coin" ? "treatment is a coin toss, so nothing confounds it" : rule === "xor" ? "severe cases are usually treated" : "mild cases are usually treated";
+    const eff = a > 0 ? "treatment helps" : a < 0 ? "treatment harms" : "treatment does <b>nothing</b> (no arrow T → Y)";
+    const [c1, c2, q3, q4] = d.rows, fits = c1.T === c1.Y && c2.T === c2.Y, hits = (q3.T === q3.Y) + (q4.T === q4.Y);
+    out.innerHTML = use && st.was ? `<b>The answers move, the weights stay.</b> P(Y = 1) went from ${st.was[0]} to <b>${now[0]}</b> for patient 3 and from ${st.was[1]} to <b>${now[1]}</b> for patient 4. The network learned from patients 1 and 2 by reading their rows.`
+      : use ? "<b>A table it has never seen:</b> four kidney-stone patients (S = 1 large stone, T = 1 surgery A). For patients 3 and 4: what a <b>fully trained</b> network would say (calculated). Now <b>click the outcome</b> of patient 1 or 2."
+      : `<b>Table ${st.n}${st.n === 1 ? ", the one you wrote" : ", a new SCM"}:</b> ${who}; ${eff}${b ? "" : "; severity does not matter for recovery"}. The hidden outcomes, <b>${q3.Y}</b> and <b>${q4.Y}</b>, score the network. “Y copies T” ${fits ? `fits rows 1 and 2, then gets <b>${hits} of 2</b> right` : "already fails in rows 1 and 2"}.`;
+  }
+  draw();
+  return html`<div>${fig}<div class="es-btns grTf-pills">${pills}</div>${out}</div>`;
+}
+```
+[Tables from SCMs: TabPFN (Hollmann et al., 2023, §4.3; 2025), Causilo 1.5 (Jeong et al., 2026, §2; graph redrawn from its Figure 1). Frozen weights: its §4.]{.realdata}
+:::
+::: {.column width="47%"}
+**Our toy is simpler than the real thing.** In the toy, each column of the table *is* a node and holds one 0/1 value. In Causilo 1.5:
+
+```{=html}
+<svg role="img" aria-label="Causilo 1.5's simulator, redrawn from Figure 1 of its report. Three hidden nodes: h0 points to h1 and to h2, and h1 points to h2. Dotted readout lines lead from h1 to two table columns, X1 and X2, and from h2 to the column Y. h0 supplies no column." viewBox="14 4 552 200" width="100%" style="display:block;font-family:'Source Sans 3',sans-serif">
+  <defs><marker id="grTfAhH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#14213d"/></marker></defs>
+  <g stroke="#14213d" stroke-width="2.4" fill="none">
+    <line x1="164" y1="52" x2="116" y2="88" marker-end="url(#grTfAhH)"/>
+    <line x1="208" y1="52" x2="262" y2="88" marker-end="url(#grTfAhH)"/>
+    <line x1="122" y1="106" x2="254" y2="106" marker-end="url(#grTfAhH)"/>
+  </g>
+  <g stroke="#a95c16" stroke-width="2.4" stroke-dasharray="2 5" stroke-linecap="round">
+    <line x1="82" y1="132" x2="58" y2="164"/><line x1="104" y1="132" x2="128" y2="164"/><line x1="282" y1="133" x2="282" y2="164"/>
+  </g>
+  <g fill="#fff" stroke="#5b6478" stroke-width="2.2" stroke-dasharray="6 4"><circle cx="186" cy="34" r="26"/><circle cx="94" cy="106" r="26"/><circle cx="282" cy="106" r="26"/></g>
+  <g fill="#eef1f7" stroke="#14213d" stroke-width="2"><rect x="26" y="166" width="56" height="34" rx="5"/><rect x="106" y="166" width="56" height="34" rx="5"/><rect x="254" y="166" width="56" height="34" rx="5"/></g>
+  <g fill="#14213d" font-size="21" font-style="italic" text-anchor="middle" dominant-baseline="central">
+    <text x="186" y="34">h₀</text><text x="94" y="106">h₁</text><text x="282" y="106">h₂</text><text x="54" y="183">X₁</text><text x="134" y="183">X₂</text><text x="282" y="183">Y</text>
+  </g>
+  <g font-size="17" fill="#3f4757">
+    <text x="332" y="32"><tspan font-weight="700" fill="#14213d">Hidden nodes</tspan> hold vectors,</text><text x="332" y="52">and arrows join nodes only.</text>
+    <text x="332" y="102"><tspan font-weight="700" fill="#a95c16">Readouts</tspan> turn part of a vector</text><text x="332" y="122">into a number or a category.</text>
+    <text x="332" y="177"><tspan font-weight="700" fill="#14213d">Columns</tspan> are all you see:</text><text x="332" y="197">two from <tspan font-style="italic">h₁</tspan>, none from <tspan font-style="italic">h₀</tspan>.</text>
+  </g>
+</svg>
+```
+
+**Your turn.** Type over one row's $X_1$: does its true $Y$ change?
+
+<details class="answer"><summary>Show the answer</summary>
+
+**No**, only a network's guess would. $X_1$ just *reports* on $h_1$: push a thermometer's needle and the weather stays. Yet $X_1$ predicts $Y$ well, because $h_1 \to h_2$ and $h_0$ drives both. The simulator is causal inside; the task it sets, "predict $Y$ from the other columns", is not.
+
+</details>
+:::
+::::
+
+::: {.notes}
+Optional slide. It answers two questions: why the simulator keeps changing, and what "frozen" means.
+
+Why a new SCM for every table. On the previous slide the network began to memorize one table. If every training table came from the same SCM, it would learn that one mechanism and nothing else. So each table gets its own graph and its own equations, while all the rows inside a table share them. The only thing that persists from table to table is the network's weights, so they can keep only what helps across mechanisms: how to look at a few labelled rows and work out what kind of table this is.
+
+The widget. "Y copies T" is the rule that won on the students' own table. Ask first which SCMs would break it: any in which treatment does nothing, or harms. Then press New training table. Table 1 is the students' own (T := S xor U, Y := 1[2T − S + E > 0]). Table 2: T := U with a fair coin and the same equation for Y; the arrow S → T has gone, as in a randomized trial, and the rule still works. Table 3: T := S xor U again, but Y := 1[−2S + E > 0], so treatment does nothing. Stop here. The context rows are (S, T, Y) = 000 and 011, so "Y copies T" fits them perfectly; the hidden outcomes are 0 in row 3 (S = 1, T = 1) and 1 in row 4 (S = 0, T = 0), so the rule is wrong both times. Table 4: mild cases are treated and treatment helps. Table 5: a coin toss, and treatment harms. The counter goes up by one per table; real training uses batches of many tables per update. Then press "Use it on patients": the SCM panel empties, because real data come without their equations; patients 3 and 4 get probabilities, 0.26 and 0.97; and the update counter is gone. Now flip the outcome of patient 1 (large stone, surgery A) from 1 to 0: the answers fall to 0.04 and 0.81, and the weights box does not move. That is in-context learning, and the answer to "what moves?": the answers do, the weights do not. Flip patient 2 as well and they become 0.16 and 0.09, because surgery A now looks harmful. Set patient 1 back to 1 and both become 0.50: in this simulator a treated severe case can recover while a treated mild one does not only if neither T nor S matters, and then Y is a coin.
+
+The widget is a sketch of the procedure; no network runs in the page. The probabilities do not come from the few tables you have just clicked through: they are what the best network trained on this simulator would answer, worked out exactly, as on the next slide. The four rows are possible patients (every combination occurs among the 700), and two context rows are far too few to trust: in the full kidney-stone data the success rates in the two query cells, large stone with surgery B and small stone with surgery A, are 69 % and 93 %.
+
+The figures: Causilo 1.5's classifier and regressor each saw about 82 million synthetic tables (report, §2); TabPFN's 2025 paper gives around 100 million synthetic datasets per model, "each with a unique causal structure". The 2023 TabPFN paper mixes tables from SCMs with tables from random neural networks, half and half. On frozen weights, Causilo's §4 says it "predicts query targets from a labeled context without updating its pretrained weights". Some packages also offer fine-tuning, which does update them; that is a separate, optional step.
+
+Toy versus Causilo. In our toy, S, T and Y are nodes and columns at once, each holding a single 0 or 1. In Causilo 1.5 (§2.1) the graph is over latent variables: each node holds a vector, and a readout maps part of that vector to a number or a category. In its Figure 1, h1 supplies two columns, x1 and x2; h2 supplies the target y; the root h0 supplies none (the slide writes the columns X₁, X₂ and Y, because in this deck lower case means a value). The same graph, functions and readouts generate every context and query row of a table. TabPFN's 2025 version also keeps vectors at the nodes; the 2023 version is closer to our toy, with one node per column.
+
+The question. Typing over X₁ changes a report, not the thing reported on, so the row's true Y does not change. A network's guess of Y would, and that is worth saying: students have just watched guesses move when they edited an input. It is the trap of the last slide in small. Two routes link X₁ and Y: h1 → h2, and the hidden common cause h0. The network is rewarded for using both, because its task is prediction. Two slides on, that distinction decides what a prediction can and cannot tell you.
+:::
+
+## Why do simulated tables work on real ones? {.smaller .deeper .grTf data-menu-title="Foundation models 6: why it works"}
+
+TabPFN and Causilo trained on simulated tables **only**, yet on small and medium *real* tables they often match or beat tuned older methods. Why?
+
+:::: {.columns}
+::: {.column width="49%"}
+**Your turn.** Train one network on a new SCM for every table, one on a single SCM, one on tables where $Y$ is a coin with a new bias each time. Test all on **new SCMs**: which gains nothing from more context rows?
+
+```{ojs}
+{
+  // Share (%) of hidden outcomes guessed right on new tables from the 45 toy SCMs, after 0, 1, …, 8 context rows, by the best
+  // network each kind of training could give. Exact: verify/19 lists every SCM and every possible context, and checks these numbers.
+  const NET = {
+    all: {b: "New SCM each time", c: "#2e8b57", t: "#24764a", v: [63.3, 69.6, 73.1, 75.1, 76.3, 77.0, 77.4, 77.7, 77.9], dy: -11,
+      say: "<b>New SCM each time.</b> 63% with no context, 78% with 8 rows: almost as good as knowing the equations. Shown <em>your</em> two context rows, it gives P(Y = 1) = 0.28 in row 3 and 0.94 in row 4. Experience broke the tie."},
+    one: {b: "One SCM only", c: "#d1495b", t: "#b8303f", v: d3.range(9).map(() => 53.3), dy: -11,
+      say: "<b>One SCM only.</b> Variety taken away: it knows the SCM you drew and nothing else. Right 53% of the time, with no context rows or with 8."},
+    none: {b: "Y is a coin", c: "#1f5f8b", t: "#1f5f8b", v: [50, 63.2, 63.2, 66.7, 66.7, 68.4, 68.4, 69.4, 69.4], dy: 14,
+      say: "<b>Y is a coin.</b> Arrows into <em>Y</em> taken away: <em>S</em> and <em>T</em> never mattered in its training, so it learned only to count: it repeats whichever outcome is more common in the context. 69% with 8 rows."}};
+  const seen = new Set(), fig = html`<div></div>`, out = html`<div class="readout"></div>`;
+  let last = null;
+  const pills = Object.entries(NET).map(([k, d]) => grTfPill(d.b, () => { seen.add(k); last = k; draw(); }));
+  pills.push(grTfPill("Clear", () => { seen.clear(); last = null; draw(); }));
+  function draw() {
+    const on = Object.keys(NET).filter(k => seen.has(k)), pts = on.flatMap(k => NET[k].v.map((v, n) => ({k, n, v})));
+    fig.replaceChildren(Plot.plot({
+      width: 570, height: 200, marginLeft: 48, marginBottom: 38, marginRight: 12, marginTop: 22,
+      ariaLabel: `Share of hidden outcomes guessed right on new tables, against the number of context rows. Knowing the equations gives 78 percent. Shown: ${on.map(k => `${NET[k].b}, from ${NET[k].v[0]} to ${NET[k].v[8]} percent`).join("; ") || "no network yet"}.`,
+      x: {domain: [0, 8], ticks: 9, tickFormat: "d", label: "context rows shown", labelAnchor: "center", labelArrow: "none"},
+      y: {domain: [48, 81], ticks: [50, 60, 70, 80], tickFormat: d => d + "%", label: "hidden outcomes guessed right (calculated, for the best possible networks)", labelArrow: "none", grid: true},
+      marks: [
+        Plot.ruleY([78.3], {stroke: "#14213d", strokeDasharray: "6 4", strokeWidth: 1.5}),
+        Plot.text([[0, 78.3]], {text: ["knowing the equations but not E: 78%"], dy: -10, dx: 6, textAnchor: "start", fill: "#14213d", stroke: "white", strokeWidth: 5}),
+        Plot.line(pts, {x: "n", y: "v", z: "k", stroke: d => NET[d.k].c, strokeWidth: 2.8}),
+        Plot.dot(pts, {x: "n", y: "v", fill: d => NET[d.k].c, r: 3.4}),
+        ...on.map(k => Plot.text([NET[k].b], {x: 8, y: NET[k].v[8], text: d => d, fill: NET[k].t, dy: NET[k].dy, textAnchor: "end", fontWeight: 700}))
+      ]}));
+    pills.slice(0, 3).forEach((b, i) => { const k = Object.keys(NET)[i]; b.classList.toggle("on", seen.has(k)); b.setAttribute("aria-pressed", seen.has(k)); });
+    out.innerHTML = last ? NET[last].say : "Decide first. Then press: each button adds a network and its share of right guesses.";
+  }
+  draw();
+  return html`<div>${fig}<div class="es-btns grTf-pills">${pills}</div>${out}</div>`;
+}
+```
+
+<details class="answer"><summary>Show the answer</summary>
+
+**The single-SCM one.** Its context rows told it nothing new, so its weights memorized one mechanism. With a new SCM for every table, a network must **read the context**: weigh which SCMs fit it, and average their answers. Real tables need the same skill.
+
+</details>
+:::
+::: {.column width="51%"}
+::: {.block .intuition data-title="Why SCMs, of all simulators?"}
+Hospital and bank tables differ in their column names, much less in *how* columns come to be related: common causes, chains, unrecorded causes, chance. SCMs can write such patterns.
+:::
+
+::: {.grTf-key}
+| Part of the recipe | What it adds | Evidence |
+|:-----------|:-----------|:----------------------------|
+| **SCMs** write the tables | realistic patterns | one design, 66 real tables: loss 0.42 if trained on SCM tables, 0.47 to 0.52 on tables written by random if–then rules (decision trees) [1] |
+| **Variety** | it must read the context | SCMs and trees mixed: loss 0.40 [1]. TabICLv2, a TFM, gained most from a more varied simulator [2] |
+| **Known answers** | every hidden outcome is scored | about 100 million tables, none private [3] |
+| **A large network** built for tables | room to use the variety | an older design gained nothing from the better simulator [2] |
+:::
+
+[It learned how columns *go together*, not your table's causal graph.]{.hl}
+
+**Limits.** Beyond 10,000 rows, TabPFN's 2025 paper expects older methods (boosted decision trees) to win [3]. Newer models reach further.
+
+[[1] Mitra: Zhang et al. (2025), Table 6, mean cross-entropy · [2] TabICLv2: Qu et al. (2026), §7 and §8 · [3] TabPFN: Hollmann et al. (2025) · Benchmark: TabArena, Erickson et al. (2025).]{.realdata}
+:::
+::::
+
+::: {.notes}
+Optional slide, and the "why" of the seven. A student who has followed so far should be puzzled: how can a network that has only ever seen invented tables say anything about a real one?
+
+Run the exercise first. The last slide's simulator can draw 45 different SCMs: 3 rules for T (follow severity, a coin, the reverse of severity), 5 sizes of treatment effect (2, 1, 0, −1, −2) and 3 of severity (−2, −1, 0). Imagine three networks, each the best its training could possibly give, tested on new tables drawn from all 45. Take a vote on which one gains nothing from more context rows. Then press.
+
+Numbers to expect, as the share of hidden outcomes guessed right with 0, 2, 4 and 8 context rows. Trained on a new SCM for every table: 63 %, 73 %, 76 %, 78 %. Trained on the students' SCM alone: 53 % throughout. Trained on tables in which Y is a coin of its own, with a new bias in each table: 50 %, 63 %, 67 %, 69 %; the best such a network can learn is to repeat the more common outcome. The new bias matters: if Y were the same fair coin in every table, this network too would gain nothing from context. Someone who knew each table's equations would score 78.3 %, because E is a coin toss that nobody can predict. No network runs in the page. The best a network can do is to average the answers of all the SCMs it trained on, weighting each by how well it fits the context rows (Bayes' rule), and in a world of 45 SCMs that can be worked out exactly. The TabPFN authors describe their network as approximating this average for a far larger family of SCMs.
+
+Why the single-SCM network ignores the context: in its training, every table came from the same equations, so the context rows never helped and the weights had no reason to use them. On its own SCM it does very well, 80 %; on other SCMs it is often confidently wrong. Variety is what turns "learn this table's mechanism" into "learn how to read a table". This also settles the tie from the context-and-query slide. In the 45 SCMs severity never helps recovery, so "Y copies S" is an unlikely story; the ideal network says 0.28 for row 3 and 0.94 for row 4.
+
+Then the right-hand side: which parts matter on real data? Each row has published evidence. Simulator: Mitra's authors trained the same network on tables from different simulators and tested on 66 real classification tables. Mean cross-entropy was 0.416 after SCM tables and between 0.473 and 0.523 after tables from five kinds of random tree; the best mixture of SCMs and trees reached 0.396. The 2023 TabPFN paper found the same direction against random neural networks: 0.771 with SCMs, 0.811 without. Variety and network: TabICLv2's authors changed the simulator, the network and the training method one at a time and report that "the prior yields the largest effect" (the prior is the simulator). They also found that the two need each other: the older network trained on the new simulator only matched its old self, and the new network trained on the old simulator did worse than the old network. Known answers: a simulator can mark every hidden outcome, never runs out, contains nobody's private records, and cannot have leaked the benchmark's test tables.
+
+How good is "good"? TabArena, a public benchmark (some of its authors also build TabPFN), reports that foundation models lead on small datasets and that boosted trees remain strong contenders overall. TabPFN's 2025 paper covers tables up to 10,000 rows and says that for larger tables, and for regression outcomes that jump about, boosted trees are likely to do better; newer models such as TabICLv2 reach further, though its authors still call millions of rows challenging. This fits the slide's story. With few rows, what you believed beforehand matters a great deal, and practice on SCMs is a good beforehand. With very many rows, the data speak for themselves and any flexible method catches up. Causilo's report claims first place in ten benchmark comparisons; that is the developers' own result.
+
+Two limits to state. First, SCMs are flexible rather than special: some SCM can write any joint distribution of the columns, so what matters is which SCMs turn up often, namely simple ones with a few arrows, some noise and some useless columns. Second, the network was rewarded only for predicting hidden outcomes, so it has no reason to work out which arrows made your table. That is the bridge to the last slide.
+:::
+
+## $\operatorname{do}(T = 1)$ on row three: doing, not predicting {.smaller .deeper .grTf data-menu-title="Foundation models 7: do(T = 1)"}
+
+Row three is a severe patient who was **not** treated and did **not** recover: $(S, T, Y) = (1, 0, 0)$. Would this patient have recovered with $T = 1$?
+
+:::: {.columns}
+::: {.column width="50%"}
+```{ojs}
+{
+  const R = grTfRows, st = {mode: "as", y: null}, fig = html`<div></div>`, out = html`<div class="readout"></div>`;
+  const go = m => () => { st.mode = m; draw(); };
+  const pills = {as: grTfPill("As it happened", go("as")), cond: grTfPill("Condition on T = 1", go("cond")), do: grTfPill("do(T = 1) on row three", go("do"))};
+  const cell = html`<button type="button" class="po-fill-btn" aria-label="Row 3: Y after do(T = 1)">?</button>`;
+  cell.onclick = () => { st.y = st.y === null ? 1 : st.y === 1 ? 0 : null; draw(); };
+  cell.onkeydown = e => { if (e.key === " " || e.key === "Enter") e.stopPropagation(); };
+  const D = grTfRun(1, 1, 1, 1);                     // row three's own S, U, E, with T's assignment replaced by T := 1
+  function draw() {
+    const m = st.mode, tab = html`<table class="grTf-tab"><tr><th>Row</th><th><em>S</em></th><th class="hid"><em>U</em></th><th class="hid"><em>E</em></th><th><em>T</em></th><th><em>Y</em></th></tr></table>`;
+    R.forEach(r => {
+      const hit = m === "do" && r.row === 3, off = m === "cond" && r.T !== 1;      // do drops nobody
+      const tr = html`<tr class="${off ? "off" : ""} ${r.row === 3 ? "three" : ""}"><td>${r.row}</td><td>${r.S}</td><td class="hid">${r.U}</td><td class="hid">${r.E}</td><td class="${hit ? "set" : ""}">${hit ? 1 : r.T}</td></tr>`;
+      const y = html`<td>${hit ? "" : r.Y}</td>`;
+      if (hit) { cell.textContent = st.y ?? "?"; cell.classList.toggle("set", st.y !== null); y.append(cell); }
+      tr.append(y); tab.append(tr);
+    });
+    const cut = m === "do" ? "cut" : "ok";
+    const g = grTfGraph([["S", "T", cut], ["U", "T", cut], ["T", "Y", "effect"], ["S", "Y"], ["E", "Y"]], {small: true, doT: m === "do" ? 1 : null,
+      label: m === "do" ? "After surgery: the arrows from S and U into T are cut, T is a box fixed at 1, and T, S and E still point into Y." : "The toy graph: S and U point into T; T, S and E point into Y."});
+    fig.replaceChildren(html`<div class="grTf-row"><div>${tab}</div><div class="grTf-side">${g}</div></div>`);
+    for (const k in pills) { pills[k].classList.toggle("on", k === m); pills[k].setAttribute("aria-pressed", k === m); }
+    out.innerHTML = {
+      as: "<b>As it happened</b>, with the simulator's U and E. In row three U = 1 overruled the usual rule, so a severe case went untreated.",
+      cond: "<b>Conditioning filters the rows.</b> Rows 2 and 4 happened to have T = 1, so they stay. Row three is dropped: this tells you about <em>other</em> patients. No value has changed.",
+      do: "<b>Intervening rewrites a row and drops none.</b> Row three keeps its own S = 1 and E = 1. The arrows into T are cut and T := 1. Now run Y's assignment: click the <b>?</b>" +
+        (st.y === null ? "" : st.y === D.Y ? `<br>✓ 2T − S + E = 2 − 1 + 1 = ${D.score} > 0, so Y := 1.` : "<br>✗ Put T = 1, S = 1 and E = 1 into 2T − S + E. Is it greater than 0?")
+    }[m];
+  }
+  draw();
+  return html`<div><div class="es-btns grTf-pills">${Object.values(pills)}</div>${fig}${out}</div>`;
+}
+```
+
+**Your turn.** Press all three. A friend says: "Both patients with $T = 1$ recovered, so this one would have too." Right conclusion? Right reason?
+
+<details class="answer"><summary>Show the answer</summary>
+
+**Right conclusion, wrong reason.** Rows 2 and 4 are *other* patients, and row 4 is mild. Keep row three's $S$ and $E$, set $T := 1$: $Y := \mathbf{1}[2 - 1 + 1 > 0] = 1$. So 100 becomes **111**: $Y(0) = 0$, $Y(1) = 1$. One patient's what-if, a counterfactual (rung 3), needed $Y$'s equation. Real data leave it a [?]{.q}, so we average over *like* patients: **adjustment**.
+
+</details>
+["We do not perform causal inference but solve the downstream prediction task directly": TabPFN, Hollmann et al. (2023), §4.3 · Do-PFN: Robertson et al. (2025) · CausalPFN: Balazadeh et al. (2025).]{.realdata}
+:::
+::: {.column width="50%"}
+::: {.block .alert data-title="Typing T = 1 into a query row is still seeing"}
+A TFM learned to predict $Y$ in rows **as they happened**. Change $T$ in its input and it still *sees*: it estimates the recovery rate of similar patients who **got** treated, $P(Y{=}1 \mid T{=}1, S)$. That is *doing* only if $S$ meets the backdoor criterion: ignore stone size, and surgery A gets 78.0 %, not 83.3 %.
+:::
+
+**From predictions to an effect.** In our graph $S$ closes the only back door, so at a fixed $S$ seeing *is* doing. Predict every patient twice, with $T$ set to 1 and to 0, average over all patients, subtract: the ATE. That is [backdoor adjustment](#the-backdoor-adjustment-formula) with a TFM inside:
+$$P(Y{=}1 \mid \operatorname{do}(t)) = \textstyle\sum_s P(Y{=}1 \mid t, s)\,P(s)$$
+
+::: {.grTf-key}
+| Model | Trained to predict | What you still supply |
+|:------------------|:------------------|:-----------------------|
+| **TFM**: TabPFN, Causilo (despite its name) | *seeing*: a hidden $Y$, as it happened | the graph, the adjustment set, a positivity check |
+| **Causal foundation model**: Do-PFN, CausalPFN | *doing*: $Y$ after a simulated intervention, or its effect | trust that your data meet its simulator's assumptions |
+:::
+
+[A TFM can do the estimation. Identification still needs your graph.]{.hl}
+:::
+::::
+
+::: {.notes}
+Optional slide, and the punchline of the seven. Three things can be meant by "T = 1", and only one of them is an intervention.
+
+Conditioning is a filter. It keeps the rows that happened to have T = 1, here rows 2 and 4, and drops row three, who did not. Nothing is changed, so it cannot say what would have happened to this patient. That is what is wrong with the friend's reason: it is about two other people, and one of them, row 4, is a mild case. If a student objects that adjustment also uses other patients, agree: but it compares like with like (the same S), and it answers a question about the average, not about this one patient. The conclusion happens to be right, and only Y's equation can tell us so. Intervening rewrites the row. Row three keeps its own S = 1 and E = 1; the two arrows into T are cut, so U no longer matters; T is set to 1; and Y is recomputed: 2 − 1 + 1 = 2, which is greater than 0, so Y = 1. The row goes from 100 to 111. In potential-outcome language, Y(0) = 0 (observed) and Y(1) = 1. Because we kept this row's own background factors, this is the counterfactual recipe from "Counterfactuals in an SCM": abduction, action, prediction. In this particular row E does not even matter, since 2 − 1 + E is positive either way; what we could not do without is Y's equation.
+
+The third meaning is the trap, and it is where foundation models come in. Overwriting T in the input of a prediction model looks like do(T = 1), but the network was trained to predict outcomes in rows as they happened. It answers "what was Y among rows like this one that had T = 1?", which is conditioning. TabPFN's authors say so themselves: "we do not perform causal inference but solve the downstream prediction task directly". If S were missing from the table, the prediction would inherit the confounding, however accurate it was: on the kidney stones, 78.0 % (seeing) instead of 83.3 % (doing).
+
+The way back to causal inference is the one from this section. Draw the graph; find a set that closes the back doors, here S; then use the predictions as the outcome model and average over the whole population's S. Two checks are yours, because the network will not complain. Leave out every column that T causes, such as blood pressure measured after the drug; a TFM takes whatever columns it is given. And check positivity: it returns a probability for any row you type, even for a kind of patient who never got that treatment. That is the backdoor adjustment formula (follow the link), and the next section calls it g-computation. So a TFM may replace the regression, stage 4 of the pipeline. It does not replace stage 3.
+
+Causal foundation models train on the other question. Do-PFN's simulator draws an SCM, writes observational rows as context, then sets T by intervention in fresh rows and scores the network on those outcomes: what the class just did to row three, but with new patients and millions of times. It is not given the graph, and its authors note that the effect may still not be identifiable. CausalPFN trains only on simulated data that satisfy ignorability, and says that assumption is untestable in practice. So the assumptions have moved into the simulator. They have not gone away.
+
+If a student notices that seeing and doing give the same number here, they are right: with T = 1 everyone recovers in this toy (2 − S + E is always positive), so P(Y = 1 | T = 1) = P(Y = 1 | do(T = 1)) = 1. The difference shows at T = 0. With fair coins for S and E, and U = 1 for one patient in five, P(Y = 1 | T = 0) = 0.40 but P(Y = 1 | do(T = 0)) = 0.25: the untreated are mostly mild cases. So seeing says treatment adds 60 points and doing says 75. Adjusting for S recovers the 75: within mild cases the untreated recover half the time, within severe cases never, and the average over half mild and half severe is 0.25.
 :::
 
 # Classical Estimation {#classical-estimation .section-title background-color="#14213d"}
@@ -11737,6 +12424,21 @@ Reference slide for Section 4's optional machine-learning slides: the partiallin
 Reference slide for the take-home exercises in Section 7 (causaldata supplies the NHEFS data; What If, chapters 12–13, analyses them), for the LaLonde slides in Section 4 (LaLonde; Dehejia and Wahba; Smith and Todd; Imbens and Xu, with Ashenfelter's dip and Crump et al.'s overlap rule) and for causal representation learning on the frontier slide (Schölkopf et al.). The data in `data/lalonde.csv` and their provenance are described in `data/README.md`.
 :::
 
+## References XII: foundation models for tables {.smaller}
+
+- Hollmann, N., Müller, S., Eggensperger, K. and Hutter, F. (2023). TabPFN: A transformer that solves small tabular classification problems in a second. *ICLR*. arXiv:2207.01848.
+- Hollmann, N., Müller, S., Purucker, L., Krishnakumar, A., Körfer, M., Hoo, S. B., Schirrmeister, R. T. and Hutter, F. (2025). Accurate predictions on small data with a tabular foundation model. *Nature*, 637, 319–326.
+- Jeong, M., Lee, J., Choi, Y., Firisa, G., Jang, J., Lee, S., Park, J., Cho, M., Lee, D. and Yoo, J. (2026). Causilo 1.5 technical report. arXiv:2612.08668.
+- Qu, J., Holzmüller, D., Varoquaux, G. and Le Morvan, M. (2026). TabICLv2: A better, faster, scalable, and open tabular foundation model. *ICML*. arXiv:2602.11139.
+- Zhang, X., Maddix, D. C., Yin, J., Erickson, N., Ansari, A. F., Han, B., Zhang, S., Akoglu, L. et al. (2025). Mitra: Mixed synthetic priors for enhancing tabular foundation models. *NeurIPS*. arXiv:2510.21204.
+- Erickson, N., Purucker, L., Tschalzev, A., Holzmüller, D., Desai, P. M., Salinas, D. and Hutter, F. (2025). TabArena: A living benchmark for machine learning on tabular data. *NeurIPS*, Datasets and Benchmarks. arXiv:2506.16791.
+- Robertson, J., Reuter, A., Guo, S., Hollmann, N., Hutter, F. and Schölkopf, B. (2025). Do-PFN: In-context learning for causal effect estimation. *NeurIPS*. arXiv:2506.06039.
+- Balazadeh, V., Kamkari, H., Thomas, V., Li, B., Ma, J., Cresswell, J. C. and Krishnan, R. G. (2025). CausalPFN: Amortized causal effect estimation via in-context learning. *NeurIPS*. arXiv:2506.07918.
+
+::: {.notes}
+Reference slide for the seven optional slides at the end of Section 3: models trained on tables simulated from SCMs (Hollmann et al. 2023 and 2025; Jeong et al.; Qu et al.), evidence on which simulator works best (Zhang et al.; Qu et al.), a public benchmark (Erickson et al.) and models trained on simulated interventions (Robertson et al.; Balazadeh et al.).
+:::
+
 ## Appendix: notation at a glance {#notation .smaller data-menu-title="Appendix: notation"}
 
 :::: {.columns}
@@ -11988,6 +12690,8 @@ quiz = (answer, correct, feedback = {}) => answer == null
 | $M(t)$; $Y(t, m)$ | the mediator if $T$ were set to $t$; the outcome if $T$ were set to $t$ and $M$ to $m$, so $Y(t) = Y(t, M(t))$ |
 | CDE, NDE, NIE | controlled direct effect ($M$ held at $m$); natural direct and indirect effects: total effect = NDE + NIE |
 | CPDAG, PAG; $\alpha$ | the equivalence class PC returns; FCI's version, allowing hidden variables; level of each independence test |
+| $\oplus$; $\mathbf{1}[\cdot]$ or $\mathbf{1}\{\cdot\}$ | exclusive or: 1 when exactly one of the two is 1; 1 if the condition holds, otherwise 0 |
+| $S,\ U,\ E$; $w_0, w_S, w_T$ | foundation-model slides only: severity (a confounder), assignment noise, outcome noise; the toy network's weights |
 :::
 :::
 
@@ -12008,5 +12712,5 @@ quiz = (answer, correct, feedback = {}) => answer == null
 ::::
 
 ::: {.notes}
-Reference slide for the symbols that the added modules introduce: the experiment-design, mediation and discovery slides (Sections 2 and 3) on the left, and the machine-learning, heterogeneous-effects and time-varying-treatment slides (Section 4) on the right. Each follows the deck's rules: parentheses hold values we set ($Y(t, m)$, $Y(t^{\text{v1}}, t^{\text{v2}})$), time goes in a superscript, and a hat means "estimated". Two reuses are deliberate: $\delta$ in the power slide is the same "smallest effect worth caring about" as the ROPE's $\delta$ in Section 6, and $\kappa$ is the same cost as in "Decisions with the causal posterior".
+Reference slide for the symbols that the added modules introduce: the experiment-design, mediation, discovery and foundation-model slides (Sections 2 and 3) on the left, and the machine-learning, heterogeneous-effects and time-varying-treatment slides (Section 4) on the right. Each follows the deck's rules: parentheses hold values we set ($Y(t, m)$, $Y(t^{\text{v1}}, t^{\text{v2}})$), time goes in a superscript, and a hat means "estimated". Two reuses are deliberate: $\delta$ in the power slide is the same "smallest effect worth caring about" as the ROPE's $\delta$ in Section 6, and $\kappa$ is the same cost as in "Decisions with the causal posterior".
 :::
