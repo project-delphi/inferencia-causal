@@ -27,6 +27,7 @@ classes with its OJS prefix (`.po-fill-…`).
 | `.intro-map`, `.intro-q`, `.intro-yes`, `.intro-a`, `.intro-eg`, `.intro-no`, `.intro-head` | the opening "Which method when?" map (`.span4` on a question and its "yes" spans four answers) |
 | `.intro-data`, `.intro-badge` | the opening data table; an inline copy of the "Going deeper" badge |
 | `.fd-mm`, `.fd-mm-map`, `.fd-mm-bar`, `.fd-mm-key`, `.fd-mm-node`, `.fd-mm-readout`, `.fd-mm-tag`, `.fd-mm-C/B/I` | the opening mind map (`viewof fdMm`); its SVG is `role="group"` because its nodes are buttons |
+| `.grTf` on a slide title; `.grTf-tab`, `.grTf-key`, `.grTf-net`, … | the seven foundation-model slides at the end of Section 3: small context/query tables, compact reference tables, the weights panel |
 
 **Colour contrast (WCAG AA):** text needs at least 4.5:1 against its background, and graphics that carry meaning at
 least 3:1.
